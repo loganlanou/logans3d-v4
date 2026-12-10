@@ -17,6 +17,7 @@ type PageMeta struct {
 	Description  string
 	Keywords     []string
 	CanonicalURL string
+	NoIndex      bool // keep this page out of search results (cart, account, errors)
 
 	// Open Graph
 	OGType        string // "website" or "product"
@@ -46,7 +47,8 @@ type PageMeta struct {
 	SelectedVariant *VariantInfo
 
 	// Schema.org JSON-LD (pre-computed)
-	ProductSchemaJSON string
+	ProductSchemaJSON    string
+	BreadcrumbSchemaJSON string
 }
 
 // VariantInfo contains selected variant details for variant-specific sharing
@@ -144,11 +146,14 @@ func (pm PageMeta) FromProduct(product db.Product) PageMeta {
 	}
 
 	// Update all title fields
-	pm.Title = title + " - " + pm.OGSiteName
+	pm.Title = title + " | " + pm.OGSiteName
 	pm.OGTitle = title
 	pm.TwitterTitle = title
 
 	// Update all description fields
+	if !product.SeoDescription.Valid || product.SeoDescription.String == "" {
+		description = productSearchDescription(description, "3D print", pm.OGSiteName)
+	}
 	pm.Description = description
 	pm.OGDescription = description
 	pm.TwitterDescription = description
@@ -201,6 +206,7 @@ func (pm PageMeta) WithCategories(categories []db.Category) PageMeta {
 
 	// Re-generate product schema with categories if product exists
 	if pm.Product != nil {
+		pm.applyCategoryWording()
 		pm.ProductSchemaJSON = pm.generateProductSchemaJSON(*pm.Product, pm.Categories)
 	}
 
@@ -227,7 +233,7 @@ func (pm PageMeta) WithVariant(v VariantInfo) PageMeta {
 
 	// Update title to include variant: "Product Name - Color, Size"
 	variantTitle := fmt.Sprintf("%s - %s, %s", pm.Product.Name, v.StyleName, v.SizeName)
-	pm.Title = variantTitle + " - " + pm.OGSiteName
+	pm.Title = variantTitle + " | " + pm.OGSiteName
 	pm.OGTitle = variantTitle
 	pm.TwitterTitle = variantTitle
 
@@ -237,10 +243,10 @@ func (pm PageMeta) WithVariant(v VariantInfo) PageMeta {
 		float64(v.PriceCents)/100)
 	pm.TwitterDescription = pm.OGDescription
 
-	// Update URL to include variant query params
+	// Shared links keep the variant, but the canonical URL stays on the product
+	// page so search engines don't treat each color and size as a duplicate.
 	productURL := fmt.Sprintf("%s/shop/product/%s?color=%s&size=%s",
 		pm.SiteURL, pm.Product.Slug, v.StyleID, v.SizeID)
-	pm.CanonicalURL = productURL
 	pm.OGURL = productURL
 
 	// Update OG image to variant-specific generated image

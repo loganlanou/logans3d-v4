@@ -21,6 +21,9 @@ templ Base(c echo.Context, meta PageMeta) {
 			if len(meta.Keywords) > 0 {
 				<meta name="keywords" content={ meta.KeywordsString() }/>
 			}
+			if meta.NoIndex {
+				<meta name="robots" content="noindex"/>
+			}
 			<!-- Canonical URL -->
 			if meta.CanonicalURL != "" {
 				<link rel="canonical" href={ meta.CanonicalURL }/>
@@ -56,6 +59,7 @@ templ Base(c echo.Context, meta PageMeta) {
 			if meta.Product != nil {
 				@ProductSchema(meta)
 			}
+			@BreadcrumbSchema(meta)
 			@OrganizationSchema(meta)
 			<!-- Google Analytics -->
 			<script async src="https://www.googletagmanager.com/gtag/js?id=G-0DMM8W9JY7"></script>

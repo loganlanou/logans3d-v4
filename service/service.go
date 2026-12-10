@@ -121,6 +121,10 @@ func (s *Service) RegisterRoutes(e *echo.Echo) {
 	// Static files - no auth middleware
 	e.Static("/public", "public")
 
+	// Search engine files - no auth middleware
+	e.Match([]string{http.MethodGet, http.MethodHead}, "/sitemap.xml", s.handleSitemap)
+	e.Match([]string{http.MethodGet, http.MethodHead}, "/robots.txt", s.handleRobots)
+
 	// Logout - no auth middleware (must clear cookies without re-authentication)
 	e.GET("/logout", s.authHandler.HandleLogout)
 
@@ -519,8 +523,8 @@ func (s *Service) handleHome(c echo.Context) error {
 
 	// Build PageMeta for home page
 	meta := layout.NewPageMeta(c, s.storage.Queries)
-	meta.Title = "Logan's 3D Creations - Custom 3D Printed Collectibles & Dinosaurs"
-	meta.Description = "Discover unique 3D printed collectibles, dinosaurs, and custom creations. High-quality prints with expert craftsmanship and attention to detail."
+	meta = meta.WithPage("3D Printed Dragons, Dinosaurs & Custom Prints | Logan's 3D Creations",
+		"Shop 3D printed dragons, dinosaurs, animals and fidgets, or have your own idea printed. Made by Logan's 3D Creations in Cadott, Wisconsin.")
 	meta.Keywords = []string{"3D printing", "custom collectibles", "dinosaur models", "3D printed art", "collectible figurines"}
 	meta.OGType = "website"
 
@@ -529,8 +533,8 @@ func (s *Service) handleHome(c echo.Context) error {
 
 func (s *Service) handleAbout(c echo.Context) error {
 	meta := layout.NewPageMeta(c, s.storage.Queries)
-	meta.Title = "About - Logan's 3D Creations"
-	meta.Description = "Learn about Logan's 3D Creations, our mission to bring creativity to life through 3D printing, and our commitment to quality craftsmanship."
+	meta = meta.WithPage("About Us | Logan's 3D Creations",
+		"Meet Logan's 3D Creations, a 3D printing shop in Cadott, Wisconsin making collectibles, toys and custom parts.")
 	meta.Keywords = []string{"about us", "3D printing company", "Logan's 3D Creations story", "mission"}
 	meta.OGType = "website"
 	return Render(c, about.Index(c, meta))
@@ -566,8 +570,8 @@ func (s *Service) handleShop(c echo.Context) error {
 
 	// Build PageMeta for shop page
 	meta := layout.NewPageMeta(c, s.storage.Queries)
-	meta.Title = "Shop - 3D Printed Collectibles & Dinosaurs | Logan's 3D Creations"
-	meta.Description = "Browse our collection of unique 3D printed collectibles, dinosaurs, and custom creations. High-quality prints available for purchase."
+	meta = meta.WithPage("Shop 3D Printed Toys & Collectibles | Logan's 3D Creations",
+		"Browse 3D printed dragons, dinosaurs, animals, fantasy figures and fidget toys, printed in Cadott, Wisconsin by Logan's 3D Creations.")
 	meta.Keywords = []string{"buy 3D prints", "3D printed collectibles", "dinosaur models for sale", "custom 3D printing", "collectible figurines shop"}
 	meta.OGType = "website"
 
@@ -762,8 +766,8 @@ func (s *Service) handlePremium(c echo.Context) error {
 
 	// Build page metadata
 	meta := layout.NewPageMeta(c, s.storage.Queries)
-	meta.Title = "Premium Collections - Logan's 3D Creations"
-	meta.Description = "Discover our premium collection tiers with the most detailed models, bundled discounts, and exclusive variations."
+	meta = meta.WithPage("Premium 3D Printed Collections | Logan's 3D Creations",
+		"Discover our premium collection tiers with the most detailed models, bundled discounts, and exclusive variations.")
 	meta.Keywords = []string{"premium 3D prints", "collector items", "detailed models", "bundle discounts", "exclusive collections"}
 
 	return Render(c, shop.Premium(c, collections, featuredProducts, meta))
@@ -780,6 +784,11 @@ func (s *Service) handleProduct(c echo.Context) error {
 	// Get product by slug (only active products)
 	product, err := s.storage.Queries.GetProductBySlug(ctx, slug)
 	if err != nil {
+		// A renamed product: send the old link to the new one
+		if done, err := s.redirectOldSlug(c, "/shop/product/", slug, s.storage.Queries.GetProductSlugRedirect); done {
+			return err
+		}
+
 		// Product not found or inactive - show shopping-specific 404
 		slog.Info("product not found or inactive", "slug", slug)
 		return s.handleProductNotFound(c, slug)
@@ -924,6 +933,12 @@ func (s *Service) handleProduct(c echo.Context) error {
 
 	// Add category for breadcrumbs and schema
 	meta = meta.WithCategories([]db.Category{category})
+	crumbs := []layout.BreadcrumbItem{{Name: "Home", URL: "/"}, {Name: "Shop", URL: "/shop"}}
+	if category.ID != "" {
+		crumbs = append(crumbs, layout.BreadcrumbItem{Name: category.Name, URL: "/shop/category/" + category.Slug})
+	}
+	crumbs = append(crumbs, layout.BreadcrumbItem{Name: product.Name, URL: "/shop/product/" + product.Slug})
+	meta = meta.WithBreadcrumbs(crumbs...)
 
 	// If variant params provided, validate and apply variant-specific meta for sharing
 	if selectedColorID != "" && selectedSizeID != "" && variantData != nil {
@@ -990,8 +1005,8 @@ func (s *Service) handleProductNotFound(c echo.Context, slug string) error {
 
 	// Build page metadata
 	meta := layout.NewPageMeta(c, s.storage.Queries)
-	meta.Title = "Product Not Available - Logan's 3D Creations"
-	meta.Description = "This product is no longer available. Browse our other amazing 3D printed creations."
+	meta = meta.WithPage("Product Not Available - Logan's 3D Creations",
+		"This product is no longer available. Browse our other amazing 3D printed creations.").WithNoIndex()
 	meta.Keywords = []string{"3D printed", "collectibles", "custom printing"}
 
 	c.Response().Status = http.StatusNotFound
@@ -1005,6 +1020,9 @@ func (s *Service) handleCategory(c echo.Context) error {
 	// Get category by slug
 	category, err := s.storage.Queries.GetCategoryBySlug(ctx, slug)
 	if err != nil {
+		if done, err := s.redirectOldSlug(c, "/shop/category/", slug, s.storage.Queries.GetCategorySlugRedirect); done {
+			return err
+		}
 		slog.Error("failed to fetch category", "slug", slug, "error", err)
 		return echo.NewHTTPError(http.StatusNotFound, "Category not found")
 	}
@@ -1034,12 +1052,16 @@ func (s *Service) handleCategory(c echo.Context) error {
 
 	// Build PageMeta for category page
 	meta := layout.NewPageMeta(c, s.storage.Queries)
-	meta.Title = fmt.Sprintf("%s - 3D Printed Collectibles | Logan's 3D Creations", category.Name)
-	if category.Description.Valid {
-		meta.Description = category.Description.String
-	} else {
-		meta.Description = fmt.Sprintf("Browse our collection of 3D printed %s. High-quality prints with expert craftsmanship.", category.Name)
+	description := fmt.Sprintf("Shop 3D printed %s made in Cadott, Wisconsin by Logan's 3D Creations.", strings.ToLower(category.Name))
+	if category.Description.Valid && category.Description.String != "" {
+		description = category.Description.String
 	}
+	meta = meta.WithPage(fmt.Sprintf("3D Printed %s | Logan's 3D Creations", category.Name), description).
+		WithBreadcrumbs(
+			layout.BreadcrumbItem{Name: "Home", URL: "/"},
+			layout.BreadcrumbItem{Name: "Shop", URL: "/shop"},
+			layout.BreadcrumbItem{Name: category.Name, URL: "/shop/category/" + category.Slug},
+		)
 	meta.Keywords = []string{"3D printed " + category.Name, category.Name + " collectibles", "buy 3D prints", "custom 3D printing"}
 	meta.OGType = "website"
 
@@ -1050,8 +1072,8 @@ func (s *Service) handleCategory(c echo.Context) error {
 
 func (s *Service) handleCustom(c echo.Context) error {
 	meta := layout.NewPageMeta(c, s.storage.Queries)
-	meta.Title = "Custom 3D Printing Services | Logan's 3D Creations"
-	meta.Description = "Request custom 3D printing services. We bring your ideas to life with precision and quality craftsmanship."
+	meta = meta.WithPage("Custom 3D Printing in Wisconsin | Logan's 3D Creations",
+		"Have your idea 3D printed. Send us your design or describe what you need and Logan's 3D Creations in Cadott, Wisconsin will quote it for you.")
 	meta.Keywords = []string{"custom 3D printing", "personalized printing", "custom designs", "3D print service"}
 	meta.OGType = "website"
 	return Render(c, custom.Index(c, meta))
@@ -1849,8 +1871,8 @@ func (s *Service) handleCheckoutSuccess(c echo.Context) error {
 func (s *Service) handleCart(c echo.Context) error {
 	// Build page metadata
 	meta := layout.NewPageMeta(c, s.storage.Queries)
-	meta.Title = "Shopping Cart - Logan's 3D Creations"
-	meta.Description = "Review your items and proceed to checkout"
+	meta = meta.WithPage("Shopping Cart - Logan's 3D Creations",
+		"Review your items and proceed to checkout").WithNoIndex()
 	meta.Keywords = []string{"shopping cart", "checkout", "3D printed items"}
 
 	return Render(c, shop.Cart(c, meta))
@@ -1891,8 +1913,8 @@ func (s *Service) handleAccount(c echo.Context) error {
 
 	// Build page metadata
 	meta := layout.NewPageMeta(c, s.storage.Queries)
-	meta.Title = "My Account - Logan's 3D Creations"
-	meta.Description = "Manage your account and view order history"
+	meta = meta.WithPage("My Account - Logan's 3D Creations",
+		"Manage your account and view order history").WithNoIndex()
 
 	// Render account page
 	return Render(c, account.Index(c, user, orders, buyAgainItems, meta))
@@ -1972,6 +1994,7 @@ func (s *Service) handleAccountOrderDetail(c echo.Context) error {
 
 	// Build page metadata
 	meta := layout.NewPageMeta(c, s.storage.Queries)
+	meta.NoIndex = true
 	meta.Title = fmt.Sprintf("Order #%s - Logan's 3D Creations", order.ID[:8])
 	meta.Description = "View order details and tracking information"
 
@@ -2176,8 +2199,8 @@ func (s *Service) handleCreateStripeCheckoutSessionCart(c echo.Context) error {
 
 func (s *Service) handleEvents(c echo.Context) error {
 	meta := layout.NewPageMeta(c, s.storage.Queries)
-	meta.Title = "Events & Workshops | Logan's 3D Creations"
-	meta.Description = "Join us for 3D printing workshops, events, and educational programs. Learn hands-on 3D printing skills."
+	meta = meta.WithPage("Events & Workshops | Logan's 3D Creations",
+		"Join us for 3D printing workshops, events, and educational programs. Learn hands-on 3D printing skills.")
 	meta.Keywords = []string{"3D printing events", "workshops", "educational programs", "maker events"}
 	meta.OGType = "website"
 	return Render(c, events.Index(c, meta))
@@ -2185,8 +2208,8 @@ func (s *Service) handleEvents(c echo.Context) error {
 
 func (s *Service) handleContact(c echo.Context) error {
 	meta := layout.NewPageMeta(c, s.storage.Queries)
-	meta.Title = "Contact Us | Logan's 3D Creations"
-	meta.Description = "Get in touch with Logan's 3D Creations. We're here to answer your questions about our 3D printing services."
+	meta = meta.WithPage("Contact Us | Logan's 3D Creations",
+		"Questions about an order, a custom print or a bulk quote? Contact Logan's 3D Creations in Cadott, Wisconsin.")
 	meta.Keywords = []string{"contact", "get in touch", "3D printing questions", "customer support"}
 	meta.OGType = "website"
 	return Render(c, contact.Index(c, meta))
@@ -2304,8 +2327,8 @@ func (s *Service) handleContactSubmit(c echo.Context) error {
 
 func (s *Service) handlePortfolio(c echo.Context) error {
 	meta := layout.NewPageMeta(c, s.storage.Queries)
-	meta.Title = "Portfolio | Logan's 3D Creations"
-	meta.Description = "Explore our portfolio of 3D printing projects, custom designs, and creative works."
+	meta = meta.WithPage("3D Printing Portfolio | Logan's 3D Creations",
+		"Explore our portfolio of 3D printing projects, custom designs, and creative works.")
 	meta.Keywords = []string{"3D printing portfolio", "project gallery", "custom designs"}
 	meta.OGType = "website"
 	return Render(c, portfolio.Index(c, meta))
@@ -2313,8 +2336,8 @@ func (s *Service) handlePortfolio(c echo.Context) error {
 
 func (s *Service) handleInnovation(c echo.Context) error {
 	meta := layout.NewPageMeta(c, s.storage.Queries)
-	meta.Title = "Innovation | Logan's 3D Creations"
-	meta.Description = "Discover the innovative technologies and techniques we use in 3D printing."
+	meta = meta.WithPage("3D Printing Technology & Innovation | Logan's 3D Creations",
+		"Discover the innovative technologies and techniques we use in 3D printing.")
 	meta.Keywords = []string{"3D printing innovation", "technology", "advanced printing"}
 	meta.OGType = "website"
 	return Render(c, innovation.Index(c, meta))
@@ -2322,8 +2345,8 @@ func (s *Service) handleInnovation(c echo.Context) error {
 
 func (s *Service) handleManufacturing(c echo.Context) error {
 	meta := layout.NewPageMeta(c, s.storage.Queries)
-	meta.Title = "Manufacturing | Logan's 3D Creations"
-	meta.Description = "Learn about our manufacturing process and capabilities for 3D printing projects."
+	meta = meta.WithPage("3D Printing & Manufacturing Services | Logan's 3D Creations",
+		"Learn about our manufacturing process and capabilities for 3D printing projects.")
 	meta.Keywords = []string{"3D printing manufacturing", "production", "capabilities"}
 	meta.OGType = "website"
 	return Render(c, innovation.Manufacturing(c, meta))
@@ -2331,8 +2354,8 @@ func (s *Service) handleManufacturing(c echo.Context) error {
 
 func (s *Service) handlePrivacy(c echo.Context) error {
 	meta := layout.NewPageMeta(c, s.storage.Queries)
-	meta.Title = "Privacy Policy | Logan's 3D Creations"
-	meta.Description = "Read our privacy policy to understand how we protect and handle your personal information."
+	meta = meta.WithPage("Privacy Policy | Logan's 3D Creations",
+		"Read our privacy policy to understand how we protect and handle your personal information.")
 	meta.Keywords = []string{"privacy policy", "data protection", "user privacy"}
 	meta.OGType = "website"
 	return Render(c, legal.Privacy(c, meta))
@@ -2340,8 +2363,8 @@ func (s *Service) handlePrivacy(c echo.Context) error {
 
 func (s *Service) handleTerms(c echo.Context) error {
 	meta := layout.NewPageMeta(c, s.storage.Queries)
-	meta.Title = "Terms of Service | Logan's 3D Creations"
-	meta.Description = "Review our terms of service for using Logan's 3D Creations website and services."
+	meta = meta.WithPage("Terms of Service | Logan's 3D Creations",
+		"Review our terms of service for using Logan's 3D Creations website and services.")
 	meta.Keywords = []string{"terms of service", "terms and conditions", "user agreement"}
 	meta.OGType = "website"
 	return Render(c, legal.Terms(c, meta))
@@ -2349,8 +2372,8 @@ func (s *Service) handleTerms(c echo.Context) error {
 
 func (s *Service) handleShipping(c echo.Context) error {
 	meta := layout.NewPageMeta(c, s.storage.Queries)
-	meta.Title = "Shipping Policy | Logan's 3D Creations"
-	meta.Description = "Learn about our shipping policies, delivery times, and shipping costs."
+	meta = meta.WithPage("Shipping Policy | Logan's 3D Creations",
+		"Learn about our shipping policies, delivery times, and shipping costs.")
 	meta.Keywords = []string{"shipping policy", "delivery", "shipping costs"}
 	meta.OGType = "website"
 	return Render(c, legal.Shipping(c, meta))
@@ -2358,8 +2381,8 @@ func (s *Service) handleShipping(c echo.Context) error {
 
 func (s *Service) handleCustomPolicy(c echo.Context) error {
 	meta := layout.NewPageMeta(c, s.storage.Queries)
-	meta.Title = "Custom Order Policy | Logan's 3D Creations"
-	meta.Description = "Understand our custom order policy, lead times, and requirements for custom 3D printing projects."
+	meta = meta.WithPage("Custom Order Policy | Logan's 3D Creations",
+		"Understand our custom order policy, lead times, and requirements for custom 3D printing projects.")
 	meta.Keywords = []string{"custom order policy", "custom printing terms", "order requirements"}
 	meta.OGType = "website"
 	return Render(c, legal.CustomPolicy(c, meta))
@@ -2367,8 +2390,8 @@ func (s *Service) handleCustomPolicy(c echo.Context) error {
 
 func (s *Service) handleDataDeletion(c echo.Context) error {
 	meta := layout.NewPageMeta(c, s.storage.Queries)
-	meta.Title = "Data Deletion Request | Logan's 3D Creations"
-	meta.Description = "Learn how to request deletion of your personal data from Logan's 3D Creations."
+	meta = meta.WithPage("Data Deletion Request | Logan's 3D Creations",
+		"Learn how to request deletion of your personal data from Logan's 3D Creations.")
 	meta.Keywords = []string{"data deletion", "privacy", "GDPR", "data request"}
 	meta.OGType = "website"
 	return Render(c, legal.DataDeletion(c, meta))
