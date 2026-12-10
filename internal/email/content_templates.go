@@ -622,7 +622,7 @@ const quoteRequestContentTemplate = `
     <p style="margin: 5px 0;"><strong>Color:</strong> {{.Color}}</p>
     {{end}}
     {{if .Timeline}}
-    <p style="margin: 5px 0;"><strong>Timeline:</strong> {{if eq .Timeline "rush"}}Rush (24-48 hours){{else}}Standard (3-5 days){{end}}</p>
+    <p style="margin: 5px 0;"><strong>Timeline:</strong> {{if eq .Timeline "rush"}}Rush (24-48 hours){{else}}Standard{{end}}</p>
     {{end}}
     {{if or .Finishing .Painting .Rush .NeedDesign}}
     <p style="margin: 5px 0;"><strong>Options:</strong>
@@ -685,7 +685,7 @@ const quoteRequestCustomerConfirmationTemplate = `
     <p style="margin: 5px 0;"><strong>Color:</strong> {{.Color}}</p>
     {{end}}
     {{if .Timeline}}
-    <p style="margin: 5px 0;"><strong>Timeline:</strong> {{if eq .Timeline "rush"}}Rush (24-48 hours){{else}}Standard (3-5 days){{end}}</p>
+    <p style="margin: 5px 0;"><strong>Timeline:</strong> {{if eq .Timeline "rush"}}Rush (24-48 hours){{else}}Standard{{end}}</p>
     {{end}}
     {{if or .Finishing .Painting .Rush .NeedDesign}}
     <p style="margin: 5px 0;"><strong>Options:</strong>

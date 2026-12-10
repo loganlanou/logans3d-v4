@@ -1,0 +1,160 @@
+package capabilities
+
+import (
+	"github.com/labstack/echo/v4"
+	"github.com/loganlanou/logans3d-v4/views/layout"
+)
+
+type service struct {
+	Title string
+	Body  string
+	Note  string
+}
+
+type material struct {
+	Name string
+	Good string
+}
+
+type question struct {
+	Q string
+	A string
+}
+
+var services = []service{
+	{"Print your files", "Already have a 3D file? Send us an STL, 3MF, OBJ or STEP file and we'll print it in the material and color you need.", "Lowest-cost option"},
+	{"Custom branding", "Add your logo, brand colors or custom text to your parts and products.", "Great for businesses and events"},
+	{"Assembly", "Multi-part products can arrive put together and ready to use or sell.", "Ask when you request a quote"},
+	{"Design help", "Need a file made? We take on CAD projects case by case. For complex work we can bring in an outside designer, and we'll quote that before anything starts.", "Quoted by project"},
+}
+
+var materials = []material{
+	{"PLA", "Toys, display pieces, prototypes and everyday parts. Our most-printed material, with the widest choice of colors."},
+	{"ABS and ASA", "Tougher parts that handle heat. ASA also holds up to sun and weather."},
+	{"Carbon-fiber nylon (PA6-CF, PA12-CF)", "Stiff, strong functional parts, brackets and jigs."},
+	{"PETG", "Durable general-purpose parts that see some wear or moisture."},
+	{"TPU", "Flexible, rubber-like parts such as grips, bumpers and gaskets."},
+	{"PPS-CF", "Demanding parts that face high heat or chemicals."},
+}
+
+var steps = []service{
+	{Title: "Tell us what you need", Body: "Send a file, a sketch or a description, plus how many you want."},
+	{Title: "Get a quote", Body: "We price every job by material, print time and quantity."},
+	{Title: "We print it", Body: "Once you approve the quote, your job goes into production."},
+	{Title: "Pick up or ship", Body: "Pick up in Cadott by appointment, or we'll ship it to you."},
+}
+
+var questions = []question{
+	{"Is there a minimum order?", "No. We quote everything from a single part to large production runs."},
+	{"How long will my order take?", "It depends on the size of the parts, how long each takes to print, and how many you need. We'll give you a time frame with your quote."},
+	{"Can you print something longer than your printer?", "Often, yes. Our belt printer makes long parts in one piece, and larger designs can be split and joined."},
+	{"Do you paint or sand parts?", "Not at this time. Parts come as printed, and we can assemble them for you."},
+}
+
+templ Index(c echo.Context, meta layout.PageMeta) {
+	@layout.Base(c, meta) {
+		<div class="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900">
+			<!-- Hero -->
+			<section class="px-4 sm:px-8 lg:px-16 pt-32 pb-16">
+				<div class="max-w-5xl mx-auto text-center">
+					<h1 class="text-4xl sm:text-5xl lg:text-6xl font-black leading-tight tracking-tight mb-6">
+						<span class="bg-gradient-to-r from-blue-300 to-emerald-300 bg-clip-text text-transparent">3D printing, from one part to 10,000</span>
+					</h1>
+					<p class="text-lg sm:text-xl text-slate-300 max-w-3xl mx-auto mb-10 leading-relaxed">
+						Logan's 3D Creations prints custom parts, products and prototypes for people and businesses from our shop in Cadott, Wisconsin.
+					</p>
+					@quoteButtons()
+				</div>
+			</section>
+			<!-- At a glance -->
+			<section class="px-4 sm:px-8 lg:px-16 pb-20">
+				<dl class="max-w-6xl mx-auto grid grid-cols-1 sm:grid-cols-3 gap-6">
+					@fact("Largest order so far", "10,000 pieces")
+					@fact("Largest single print", "12.5 x 12.5 x 12.5 in")
+					@fact("Longer parts", "Belt printer")
+				</dl>
+			</section>
+			<!-- Services -->
+			<section class="px-4 sm:px-8 lg:px-16 py-20 border-t border-slate-700/50">
+				<div class="max-w-6xl mx-auto">
+					<h2 class="text-3xl sm:text-4xl font-bold text-white mb-10">What we can do</h2>
+					<div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+						for _, s := range services {
+							<div class="bg-slate-800/50 border border-slate-700/50 rounded-2xl p-6 sm:p-8">
+								<h3 class="text-xl font-bold text-white mb-3">{ s.Title }</h3>
+								<p class="text-slate-300 leading-relaxed mb-4">{ s.Body }</p>
+								<p class="text-sm font-semibold text-emerald-400">{ s.Note }</p>
+							</div>
+						}
+					</div>
+				</div>
+			</section>
+			<!-- Materials -->
+			<section class="px-4 sm:px-8 lg:px-16 py-20 border-t border-slate-700/50">
+				<div class="max-w-6xl mx-auto">
+					<h2 class="text-3xl sm:text-4xl font-bold text-white mb-4">Materials</h2>
+					<p class="text-lg text-slate-300 mb-10 max-w-3xl">These are the ones we're asked for most. We can print nearly any filament, so ask if yours isn't listed. Not sure what to pick? Tell us how the part will be used.</p>
+					<dl class="grid grid-cols-1 md:grid-cols-2 gap-x-12">
+						for _, m := range materials {
+							<div class="py-5 border-t border-slate-700/50">
+								<dt class="font-semibold text-white mb-1">{ m.Name }</dt>
+								<dd class="text-slate-300">{ m.Good }</dd>
+							</div>
+						}
+					</dl>
+				</div>
+			</section>
+			<!-- How it works -->
+			<section class="px-4 sm:px-8 lg:px-16 py-20 border-t border-slate-700/50">
+				<div class="max-w-6xl mx-auto">
+					<h2 class="text-3xl sm:text-4xl font-bold text-white mb-10">How it works</h2>
+					<ol class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+						for i, s := range steps {
+							<li>
+								<div class="text-3xl font-black text-emerald-400 mb-3">{ i + 1 }</div>
+								<h3 class="text-lg font-bold text-white mb-2">{ s.Title }</h3>
+								<p class="text-slate-300">{ s.Body }</p>
+							</li>
+						}
+					</ol>
+				</div>
+			</section>
+			<!-- Questions -->
+			<section class="px-4 sm:px-8 lg:px-16 py-20 border-t border-slate-700/50">
+				<div class="max-w-6xl mx-auto">
+					<h2 class="text-3xl sm:text-4xl font-bold text-white mb-10">Common questions</h2>
+					<div class="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-8">
+						for _, q := range questions {
+							<div>
+								<h3 class="text-lg font-bold text-white mb-2">{ q.Q }</h3>
+								<p class="text-slate-300 leading-relaxed">{ q.A }</p>
+							</div>
+						}
+					</div>
+				</div>
+			</section>
+			<!-- Closing call to action -->
+			<section class="px-4 sm:px-8 lg:px-16 py-20 border-t border-slate-700/50">
+				<div class="max-w-3xl mx-auto text-center">
+					<h2 class="text-3xl sm:text-4xl font-bold text-white mb-4">Have something in mind?</h2>
+					<p class="text-lg text-slate-300 mb-10">Send us the details and we'll get you a price.</p>
+					@quoteButtons()
+				</div>
+			</section>
+		</div>
+	}
+}
+
+templ quoteButtons() {
+	<div class="flex flex-col sm:flex-row gap-4 justify-center">
+		<a href="/custom" class="px-8 py-4 bg-gradient-to-r from-blue-600 to-emerald-600 text-white rounded-xl font-semibold hover:from-blue-700 hover:to-emerald-700 transition-all duration-300">Get a custom quote</a>
+		<a href="/contact" class="px-8 py-4 border border-slate-600/50 text-slate-300 hover:text-white rounded-xl font-semibold hover:bg-slate-700/50 transition-all duration-300">Ask about a large order</a>
+	</div>
+}
+
+templ fact(label string, value string) {
+	<div class="flex flex-col-reverse text-center bg-slate-800/50 border border-slate-700/50 rounded-2xl p-6">
+		<dt class="text-sm text-slate-400 mt-1">{ label }</dt>
+		<dd class="text-xl sm:text-2xl font-bold text-white">{ value }</dd>
+	</div>
+}

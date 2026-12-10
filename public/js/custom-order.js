@@ -181,16 +181,6 @@ function restoreFormState(draft) {
     }
 
     // Restore checkbox options
-    if (draft.finishing) {
-        formData.finishing = true;
-        const finishingCheckbox = document.getElementById('finishing');
-        if (finishingCheckbox) finishingCheckbox.checked = true;
-    }
-    if (draft.painting) {
-        formData.painting = true;
-        const paintingCheckbox = document.getElementById('painting');
-        if (paintingCheckbox) paintingCheckbox.checked = true;
-    }
     if (draft.rush) {
         formData.rush = true;
         const rushCheckbox = document.getElementById('rush');
