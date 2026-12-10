@@ -31,10 +31,9 @@ type sitemapURLSet struct {
 }
 
 // sitemapStaticPaths are the public pages that search engines should index.
-// /shop/premium is left out while it only shows sample content.
 var sitemapStaticPaths = []string{
-	"/", "/shop", "/custom", "/portfolio", "/innovation", "/innovation/manufacturing",
-	"/events", "/about", "/contact",
+	"/", "/shop", "/capabilities", "/custom", "/portfolio",
+	"/about", "/contact",
 	"/shipping", "/custom-policy", "/privacy", "/terms",
 }
 

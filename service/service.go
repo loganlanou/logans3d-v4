@@ -30,11 +30,10 @@ import (
 	"github.com/loganlanou/logans3d-v4/storage/db"
 	"github.com/loganlanou/logans3d-v4/views/about"
 	"github.com/loganlanou/logans3d-v4/views/account"
+	"github.com/loganlanou/logans3d-v4/views/capabilities"
 	"github.com/loganlanou/logans3d-v4/views/contact"
 	"github.com/loganlanou/logans3d-v4/views/custom"
-	"github.com/loganlanou/logans3d-v4/views/events"
 	"github.com/loganlanou/logans3d-v4/views/home"
-	"github.com/loganlanou/logans3d-v4/views/innovation"
 	"github.com/loganlanou/logans3d-v4/views/layout"
 	"github.com/loganlanou/logans3d-v4/views/legal"
 	"github.com/loganlanou/logans3d-v4/views/portfolio"
@@ -143,12 +142,20 @@ func (s *Service) RegisterRoutes(e *echo.Echo) {
 
 	// Static pages
 	withAuth.GET("/about", s.handleAbout)
-	withAuth.GET("/events", s.handleEvents)
+	// Temporary: the events page only had sample events
+	withAuth.GET("/events", func(c echo.Context) error {
+		return c.Redirect(http.StatusFound, "/contact")
+	})
 	withAuth.GET("/contact", s.handleContact)
 	withAuth.POST("/contact/submit", s.handleContactSubmit)
+	withAuth.GET("/capabilities", s.handleCapabilities)
 	withAuth.GET("/portfolio", s.handlePortfolio)
-	withAuth.GET("/innovation", s.handleInnovation)
-	withAuth.GET("/innovation/manufacturing", s.handleManufacturing)
+	// Retired pages, replaced by /capabilities
+	for _, path := range []string{"/innovation", "/innovation/manufacturing"} {
+		withAuth.GET(path, func(c echo.Context) error {
+			return c.Redirect(http.StatusMovedPermanently, "/capabilities")
+		})
+	}
 
 	// Legal pages
 	withAuth.GET("/privacy", s.handlePrivacy)
@@ -160,7 +167,10 @@ func (s *Service) RegisterRoutes(e *echo.Echo) {
 	// Shop routes
 	shop := withAuth.Group("/shop")
 	shop.GET("", s.handleShop)
-	shop.GET("/premium", s.handlePremium)
+	// Temporary: the old page only had sample collections
+	shop.GET("/premium", func(c echo.Context) error {
+		return c.Redirect(http.StatusFound, "/shop")
+	})
 	shop.GET("/product/:slug", s.handleProduct)
 	shop.GET("/category/:slug", s.handleCategory)
 
@@ -576,201 +586,6 @@ func (s *Service) handleShop(c echo.Context) error {
 	meta.OGType = "website"
 
 	return Render(c, shop.Index(c, meta, productsWithImages, categories, nil))
-}
-
-func (s *Service) handlePremium(c echo.Context) error {
-	ctx := c.Request().Context()
-
-	// Create sample premium collection tiers
-	collections := []shop.CollectionTier{
-		{
-			Name:          "Bronze",
-			Slug:          "bronze",
-			Description:   "Essential premium pieces to start your collection with high-quality detail and materials",
-			Price:         4999, // $49.99
-			OriginalPrice: 5999, // $59.99
-			Discount:      17,
-			Items:         3,
-			Color:         "amber",
-			GradientFrom:  "from-amber-600",
-			GradientTo:    "to-yellow-600",
-			IconEmoji:     "🥉",
-			Features: []string{
-				"3 carefully selected premium items",
-				"High-detail 0.2mm layer resolution",
-				"Premium PLA+ materials",
-				"Basic post-processing included",
-				"Standard shipping",
-			},
-		},
-		{
-			Name:          "Silver",
-			Slug:          "silver",
-			Description:   "Enhanced collection featuring superior detail and exclusive variations for dedicated collectors",
-			Price:         9999,  // $99.99
-			OriginalPrice: 12999, // $129.99
-			Discount:      23,
-			Items:         6,
-			Color:         "gray",
-			GradientFrom:  "from-gray-500",
-			GradientTo:    "to-slate-500",
-			IconEmoji:     "🥈",
-			Features: []string{
-				"6 premium items with exclusive variants",
-				"Ultra-high 0.15mm layer resolution",
-				"Premium PETG and ABS materials",
-				"Professional finishing included",
-				"Priority shipping",
-				"Collectible packaging",
-			},
-		},
-		{
-			Name:          "Gold",
-			Slug:          "gold",
-			Description:   "Elite tier with the most detailed models, rare materials, and collector-exclusive items",
-			Price:         19999, // $199.99
-			OriginalPrice: 27999, // $279.99
-			Discount:      29,
-			Items:         10,
-			Color:         "amber",
-			GradientFrom:  "from-amber-500",
-			GradientTo:    "to-yellow-500",
-			IconEmoji:     "🥇",
-			Features: []string{
-				"10 premium items including limited editions",
-				"Microscopic 0.1mm layer resolution",
-				"Specialty resins and metal-filled filaments",
-				"Expert hand-finishing and detailing",
-				"Express shipping with insurance",
-				"Luxury presentation boxes",
-				"Certificate of authenticity",
-			},
-		},
-		{
-			Name:          "Platinum",
-			Slug:          "platinum",
-			Description:   "Ultra-exclusive collection with master-crafted pieces and personalized touches",
-			Price:         39999, // $399.99
-			OriginalPrice: 54999, // $549.99
-			Discount:      27,
-			Items:         15,
-			Color:         "slate",
-			GradientFrom:  "from-slate-400",
-			GradientTo:    "to-gray-400",
-			IconEmoji:     "💎",
-			Features: []string{
-				"15 premium items with custom options",
-				"Museum-quality 0.05mm precision",
-				"Exotic materials including carbon fiber",
-				"Master artisan finishing and painting",
-				"White-glove delivery service",
-				"Heirloom-quality presentation",
-				"Personalized engraving available",
-				"Exclusive access to pre-releases",
-			},
-		},
-		{
-			Name:          "Titanium",
-			Slug:          "titanium",
-			Description:   "Industrial-grade collection featuring aerospace materials and cutting-edge techniques",
-			Price:         79999,  // $799.99
-			OriginalPrice: 109999, // $1099.99
-			Discount:      27,
-			Items:         20,
-			Color:         "slate",
-			GradientFrom:  "from-slate-600",
-			GradientTo:    "to-gray-600",
-			IconEmoji:     "🛡️",
-			Features: []string{
-				"20 premium items with industrial materials",
-				"Aerospace-grade titanium components",
-				"Multi-material hybrid construction",
-				"Professional-grade surface treatments",
-				"Insured courier delivery worldwide",
-				"Collector's vault storage box",
-				"Numbered limited edition pieces",
-				"Direct access to master craftsman",
-				"Annual exclusive release preview",
-			},
-		},
-		{
-			Name:          "Diamond",
-			Slug:          "diamond",
-			Description:   "The pinnacle of 3D printing excellence with precious metal inlays and gemstone accents",
-			Price:         159999, // $1599.99
-			OriginalPrice: 219999, // $2199.99
-			Discount:      27,
-			Items:         25,
-			Color:         "blue",
-			GradientFrom:  "from-blue-400",
-			GradientTo:    "to-cyan-400",
-			IconEmoji:     "💎",
-			Features: []string{
-				"25 masterpiece items with precious accents",
-				"Real gold and silver inlay options",
-				"Swarovski crystal detail work",
-				"Museum curator-level preservation",
-				"Personal delivery by master craftsman",
-				"Custom display case included",
-				"Investment-grade documentation",
-				"Lifetime warranty and restoration",
-				"VIP studio tour and consultation",
-				"Bespoke commission privileges",
-			},
-		},
-		{
-			Name:          "Collectors",
-			Slug:          "collectors",
-			Description:   "Ultimate prestige collection for serious collectors with one-of-a-kind masterpieces",
-			Price:         299999, // $2999.99
-			OriginalPrice: 399999, // $3999.99
-			Discount:      25,
-			Items:         50,
-			Color:         "purple",
-			GradientFrom:  "from-purple-600",
-			GradientTo:    "to-pink-600",
-			IconEmoji:     "👑",
-			Features: []string{
-				"50 unique collector pieces - never reproduced",
-				"Collaboration with renowned artists",
-				"Mixed media incorporating rare materials",
-				"Individual artist signature and provenance",
-				"Private viewing and selection process",
-				"Museum-quality archival storage",
-				"Comprehensive insurance coverage",
-				"Collector network membership",
-				"Priority access to artist collaborations",
-				"Legacy collection management services",
-			},
-		},
-	}
-
-	// Get some featured premium products (top 8 most expensive)
-	products, err := s.storage.Queries.ListProducts(ctx)
-	if err != nil {
-		slog.Error("failed to fetch products", "error", err)
-		return echo.NewHTTPError(http.StatusInternalServerError, "Failed to load products")
-	}
-
-	// Sort products by price descending and take top 8 (handles variants correctly)
-	featuredProducts := make([]shop.ProductWithImage, 0, 8)
-	for i, product := range products {
-		if i >= 8 {
-			break
-		}
-		featuredProducts = append(featuredProducts, shop.ProductWithImage{
-			Product:  product,
-			ImageURL: s.getProductImageURL(ctx, product),
-		})
-	}
-
-	// Build page metadata
-	meta := layout.NewPageMeta(c, s.storage.Queries)
-	meta = meta.WithPage("Premium 3D Printed Collections | Logan's 3D Creations",
-		"Discover our premium collection tiers with the most detailed models, bundled discounts, and exclusive variations.")
-	meta.Keywords = []string{"premium 3D prints", "collector items", "detailed models", "bundle discounts", "exclusive collections"}
-
-	return Render(c, shop.Premium(c, collections, featuredProducts, meta))
 }
 
 func (s *Service) handleProduct(c echo.Context) error {
@@ -2197,15 +2012,6 @@ func (s *Service) handleCreateStripeCheckoutSessionCart(c echo.Context) error {
 	return c.JSON(http.StatusOK, map[string]string{"url": session.URL})
 }
 
-func (s *Service) handleEvents(c echo.Context) error {
-	meta := layout.NewPageMeta(c, s.storage.Queries)
-	meta = meta.WithPage("Events & Workshops | Logan's 3D Creations",
-		"Join us for 3D printing workshops, events, and educational programs. Learn hands-on 3D printing skills.")
-	meta.Keywords = []string{"3D printing events", "workshops", "educational programs", "maker events"}
-	meta.OGType = "website"
-	return Render(c, events.Index(c, meta))
-}
-
 func (s *Service) handleContact(c echo.Context) error {
 	meta := layout.NewPageMeta(c, s.storage.Queries)
 	meta = meta.WithPage("Contact Us | Logan's 3D Creations",
@@ -2325,31 +2131,40 @@ func (s *Service) handleContactSubmit(c echo.Context) error {
 	return c.HTML(http.StatusOK, `<div class="mb-4 p-4 bg-emerald-500/20 border border-emerald-500/50 rounded-xl text-emerald-300 text-sm">Thank you! We've received your request and will get back to you soon.</div>`)
 }
 
+func (s *Service) handleCapabilities(c echo.Context) error {
+	meta := layout.NewPageMeta(c, s.storage.Queries)
+	meta = meta.WithPage("3D Printing Capabilities & Materials | Logan's 3D Creations",
+		"Custom 3D printing in Cadott, Wisconsin, from one part to 10,000. PLA, ABS, carbon-fiber nylon, TPU and more, plus branding and assembly.")
+	meta.Keywords = []string{"3D printing service", "custom 3D printed parts", "production 3D printing", "carbon fiber 3D printing", "Wisconsin 3D printing"}
+	meta.OGType = "website"
+	return Render(c, capabilities.Index(c, meta))
+}
+
 func (s *Service) handlePortfolio(c echo.Context) error {
-	meta := layout.NewPageMeta(c, s.storage.Queries)
-	meta = meta.WithPage("3D Printing Portfolio | Logan's 3D Creations",
-		"Explore our portfolio of 3D printing projects, custom designs, and creative works.")
-	meta.Keywords = []string{"3D printing portfolio", "project gallery", "custom designs"}
-	meta.OGType = "website"
-	return Render(c, portfolio.Index(c, meta))
-}
+	ctx := c.Request().Context()
+	products, err := s.storage.Queries.ListProducts(ctx)
+	if err != nil {
+		slog.Error("failed to fetch products for portfolio", "error", err)
+		return echo.NewHTTPError(http.StatusInternalServerError, "Failed to load portfolio")
+	}
 
-func (s *Service) handleInnovation(c echo.Context) error {
-	meta := layout.NewPageMeta(c, s.storage.Queries)
-	meta = meta.WithPage("3D Printing Technology & Innovation | Logan's 3D Creations",
-		"Discover the innovative technologies and techniques we use in 3D printing.")
-	meta.Keywords = []string{"3D printing innovation", "technology", "advanced printing"}
-	meta.OGType = "website"
-	return Render(c, innovation.Index(c, meta))
-}
+	const maxPhotos = 16
+	photos := make([]shop.ProductWithImage, 0, maxPhotos)
+	for _, product := range products {
+		if len(photos) == maxPhotos {
+			break
+		}
+		if image := s.getProductImageURL(ctx, product); image != "" {
+			photos = append(photos, shop.ProductWithImage{Product: product, ImageURL: image})
+		}
+	}
 
-func (s *Service) handleManufacturing(c echo.Context) error {
 	meta := layout.NewPageMeta(c, s.storage.Queries)
-	meta = meta.WithPage("3D Printing & Manufacturing Services | Logan's 3D Creations",
-		"Learn about our manufacturing process and capabilities for 3D printing projects.")
-	meta.Keywords = []string{"3D printing manufacturing", "production", "capabilities"}
+	meta = meta.WithPage("Our 3D Printed Work | Logan's 3D Creations",
+		"Photos of 3D printed dragons, dinosaurs, animals and more, made in Cadott, Wisconsin by Logan's 3D Creations.")
+	meta.Keywords = []string{"3D printing portfolio", "3D printed dragons", "3D printed dinosaurs"}
 	meta.OGType = "website"
-	return Render(c, innovation.Manufacturing(c, meta))
+	return Render(c, portfolio.Index(c, meta, photos))
 }
 
 func (s *Service) handlePrivacy(c echo.Context) error {

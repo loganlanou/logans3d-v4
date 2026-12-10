@@ -25,7 +25,9 @@ func TestTier1_CriticalPublicRoutes(t *testing.T) {
 
 		// Shop pages
 		{"Shop listing", "GET", "/shop", http.StatusOK},
-		{"Premium shop", "GET", "/shop/premium", http.StatusOK},
+		{"Premium shop (retired)", "GET", "/shop/premium", http.StatusFound},
+		{"Innovation (retired)", "GET", "/innovation", http.StatusMovedPermanently},
+		{"Manufacturing (retired)", "GET", "/innovation/manufacturing", http.StatusMovedPermanently},
 
 		// Cart
 		{"Cart page", "GET", "/cart", http.StatusOK},
@@ -33,6 +35,7 @@ func TestTier1_CriticalPublicRoutes(t *testing.T) {
 		// Static pages
 		{"About page", "GET", "/about", http.StatusOK},
 		{"Contact page", "GET", "/contact", http.StatusOK},
+		{"Capabilities page", "GET", "/capabilities", http.StatusOK},
 		{"Portfolio page", "GET", "/portfolio", http.StatusOK},
 
 		// Legal pages
