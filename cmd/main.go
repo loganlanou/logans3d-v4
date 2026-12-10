@@ -1,6 +1,7 @@
 package main
 
 import (
+	"context"
 	"fmt"
 	"log/slog"
 	"net/http"
@@ -37,6 +38,11 @@ func main() {
 		os.Exit(1)
 	}
 	defer db.Close()
+
+	// Keep product and category links clean; old links redirect
+	if err := storage.NormalizeSlugs(context.Background(), db.Queries); err != nil {
+		slog.Error("failed to clean up links, continuing with existing ones", "error", err)
+	}
 
 	// Initialize Echo
 	e := echo.New()
@@ -123,6 +129,7 @@ func customHTTPErrorHandler(queries *db.Queries) echo.HTTPErrorHandler {
 
 			// Build page metadata
 			meta := layout.NewPageMeta(c, queries)
+			meta.NoIndex = true
 			meta.Title = "Page Not Found - Logan's 3D Creations"
 			meta.Description = "The page you're looking for could not be found."
 
@@ -155,6 +162,7 @@ func customHTTPErrorHandler(queries *db.Queries) echo.HTTPErrorHandler {
 
 			// Build page metadata
 			meta := layout.NewPageMeta(c, queries)
+			meta.NoIndex = true
 			meta.Title = "Unauthorized - Logan's 3D Creations"
 			meta.Description = "You need to be logged in to access this page."
 

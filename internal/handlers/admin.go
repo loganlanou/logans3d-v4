@@ -21,6 +21,7 @@ import (
 	"github.com/labstack/echo/v4"
 	"github.com/loganlanou/logans3d-v4/internal/email"
 	"github.com/loganlanou/logans3d-v4/internal/shipping"
+	"github.com/loganlanou/logans3d-v4/internal/slug"
 	"github.com/loganlanou/logans3d-v4/internal/sync"
 	"github.com/loganlanou/logans3d-v4/internal/types"
 	"github.com/loganlanou/logans3d-v4/storage"
@@ -605,7 +606,7 @@ func (h *AdminHandler) HandleCreateProduct(c echo.Context) error {
 		}
 	}
 
-	slug := strings.ToLower(strings.ReplaceAll(name, " ", "-"))
+	urlSlug := slug.Make(name)
 	productID := uuid.New().String()
 	isPremiumCollection := isPremiumCollectionStr == "on" || isPremiumCollectionStr == "true"
 	hasVariants := hasVariantsStr == "on" || hasVariantsStr == "true"
@@ -613,7 +614,7 @@ func (h *AdminHandler) HandleCreateProduct(c echo.Context) error {
 	params := db.CreateProductParams{
 		ID:               productID,
 		Name:             name,
-		Slug:             slug,
+		Slug:             urlSlug,
 		Description:      sql.NullString{String: description, Valid: description != ""},
 		ShortDescription: sql.NullString{String: shortDescription, Valid: shortDescription != ""},
 		PriceCents:       int64(price * 100),
@@ -748,15 +749,15 @@ func (h *AdminHandler) HandleUpdateProduct(c echo.Context) error {
 		}
 	}
 
-	slug := strings.ToLower(strings.ReplaceAll(name, " ", "-"))
+	urlSlug := h.productSlug(c.Request().Context(), productID, name)
 	hasVariants := hasVariantsStr == "on" || hasVariantsStr == "true"
 
-	slog.Debug("parsed form values", "name", name, "price", price, "slug", slug)
+	slog.Debug("parsed form values", "name", name, "price", price, "slug", urlSlug)
 
 	params := db.UpdateProductFieldsParams{
 		ID:               productID,
 		Name:             name,
-		Slug:             slug,
+		Slug:             urlSlug,
 		Description:      sql.NullString{String: description, Valid: description != ""},
 		ShortDescription: sql.NullString{String: shortDescription, Valid: shortDescription != ""},
 		PriceCents:       int64(math.Round(price * 100)),
@@ -1294,12 +1295,12 @@ func (h *AdminHandler) HandleUpdateProductInline(c echo.Context) error {
 		return c.String(http.StatusBadRequest, "Invalid stock format")
 	}
 
-	slug := strings.ToLower(strings.ReplaceAll(name, " ", "-"))
+	urlSlug := h.productSlug(c.Request().Context(), productID, name)
 
 	params := db.UpdateProductInlineParams{
 		ID:            productID,
 		Name:          name,
-		Slug:          slug,
+		Slug:          urlSlug,
 		PriceCents:    int64(math.Round(price * 100)),
 		StockQuantity: sql.NullInt64{Int64: stockQuantity, Valid: true},
 	}
@@ -1425,12 +1426,12 @@ func (h *AdminHandler) HandleUpdateProductInlineMobile(c echo.Context) error {
 		return c.String(http.StatusBadRequest, "Invalid stock format")
 	}
 
-	slug := strings.ToLower(strings.ReplaceAll(name, " ", "-"))
+	urlSlug := h.productSlug(c.Request().Context(), productID, name)
 
 	params := db.UpdateProductInlineParams{
 		ID:            productID,
 		Name:          name,
-		Slug:          slug,
+		Slug:          urlSlug,
 		PriceCents:    int64(math.Round(price * 100)),
 		StockQuantity: sql.NullInt64{Int64: stockQuantity, Valid: true},
 	}
@@ -1487,7 +1488,7 @@ func (h *AdminHandler) HandleCreateCategory(c echo.Context) error {
 	parentID := c.FormValue("parent_id")
 	displayOrderStr := c.FormValue("display_order")
 
-	slug := strings.ToLower(strings.ReplaceAll(name, " ", "-"))
+	urlSlug := slug.Make(name)
 	categoryID := uuid.New().String()
 
 	var displayOrder sql.NullInt64
@@ -1500,7 +1501,7 @@ func (h *AdminHandler) HandleCreateCategory(c echo.Context) error {
 	params := db.CreateCategoryParams{
 		ID:           categoryID,
 		Name:         name,
-		Slug:         slug,
+		Slug:         urlSlug,
 		Description:  sql.NullString{String: description, Valid: description != ""},
 		ParentID:     sql.NullString{String: parentID, Valid: parentID != ""},
 		DisplayOrder: displayOrder,
@@ -1522,7 +1523,7 @@ func (h *AdminHandler) HandleUpdateCategory(c echo.Context) error {
 	parentID := c.FormValue("parent_id")
 	displayOrderStr := c.FormValue("display_order")
 
-	slug := strings.ToLower(strings.ReplaceAll(name, " ", "-"))
+	urlSlug := slug.Make(name)
 
 	var displayOrder sql.NullInt64
 	if displayOrderStr != "" {
@@ -1534,7 +1535,7 @@ func (h *AdminHandler) HandleUpdateCategory(c echo.Context) error {
 	params := db.UpdateCategoryParams{
 		ID:           categoryID,
 		Name:         name,
-		Slug:         slug,
+		Slug:         urlSlug,
 		Description:  sql.NullString{String: description, Valid: description != ""},
 		ParentID:     sql.NullString{String: parentID, Valid: parentID != ""},
 		DisplayOrder: displayOrder,
@@ -3613,4 +3614,13 @@ func (h *AdminHandler) HandleSyncProduct(c echo.Context) error {
 		"remote_product_id": result.ProductID,
 		"images_uploaded":   len(result.Images),
 	})
+}
+
+// productSlug picks the link for a product being saved. The link only changes
+// when the name does, so ordinary edits never move a product's page.
+func (h *AdminHandler) productSlug(ctx context.Context, productID, name string) string {
+	if existing, err := h.storage.Queries.GetProduct(ctx, productID); err == nil && existing.Name == name {
+		return existing.Slug
+	}
+	return slug.Make(name)
 }

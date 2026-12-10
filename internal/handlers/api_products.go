@@ -14,6 +14,7 @@ import (
 	"github.com/google/uuid"
 	"github.com/labstack/echo/v4"
 	"github.com/loganlanou/logans3d-v4/internal/auth"
+	"github.com/loganlanou/logans3d-v4/internal/slug"
 	"github.com/loganlanou/logans3d-v4/storage"
 	"github.com/loganlanou/logans3d-v4/storage/db"
 )
@@ -175,6 +176,8 @@ func (h *APIProductsHandler) CreateProduct(c echo.Context) error {
 
 	if req.Slug == "" {
 		req.Slug = generateSlug(req.Name)
+	} else if req.Slug = slug.Make(req.Slug); req.Slug == "" {
+		return echo.NewHTTPError(http.StatusBadRequest, "Invalid slug")
 	}
 
 	id := uuid.New().String()
@@ -307,6 +310,8 @@ func (h *APIProductsHandler) UpdateProduct(c echo.Context) error {
 	}
 	if req.Slug == "" {
 		req.Slug = existing.Slug
+	} else if req.Slug = slug.Make(req.Slug); req.Slug == "" {
+		return echo.NewHTTPError(http.StatusBadRequest, "Invalid slug")
 	}
 	if req.CategoryID == "" && existing.CategoryID.Valid {
 		req.CategoryID = existing.CategoryID.String
@@ -588,23 +593,5 @@ func productToResponse(p db.Product) ProductResponse {
 }
 
 func generateSlug(name string) string {
-	slug := strings.ToLower(name)
-	slug = strings.Map(func(r rune) rune {
-		if r >= 'a' && r <= 'z' || r >= '0' && r <= '9' {
-			return r
-		}
-		if r == ' ' || r == '-' || r == '_' {
-			return '-'
-		}
-		return -1
-	}, slug)
-
-	for strings.Contains(slug, "--") {
-		slug = strings.ReplaceAll(slug, "--", "-")
-	}
-	slug = strings.Trim(slug, "-")
-
-	slug = fmt.Sprintf("%s-%s", slug, uuid.New().String()[:8])
-
-	return slug
+	return fmt.Sprintf("%s-%s", slug.Make(name), uuid.New().String()[:8])
 }

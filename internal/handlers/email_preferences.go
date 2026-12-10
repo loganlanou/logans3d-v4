@@ -221,6 +221,7 @@ func (h *EmailPreferencesHandler) HandleEmailPreferencesPage(c echo.Context) err
 	meta := layout.NewPageMeta(c, h.queries)
 	meta.Title = "Email Preferences - Logan's 3D Creations"
 	meta.Description = "Manage your email preferences"
+	meta.NoIndex = true
 
 	return account.EmailPreferences(c, &prefs, meta).Render(c.Request().Context(), c.Response().Writer)
 }

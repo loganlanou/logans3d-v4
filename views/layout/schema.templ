@@ -20,11 +20,11 @@ type BreadcrumbItem struct {
 	URL  string
 }
 
-// BreadcrumbListSchema renders Schema.org BreadcrumbList JSON-LD
-templ BreadcrumbListSchema(siteURL string, items []BreadcrumbItem) {
-	<script type="application/ld+json">
-		{ templ.JSONString(buildBreadcrumbSchema(siteURL, items)) }
-	</script>
+// BreadcrumbSchema renders Schema.org BreadcrumbList JSON-LD
+templ BreadcrumbSchema(meta PageMeta) {
+	if meta.BreadcrumbSchemaJSON != "" {
+		@templ.Raw("<script type=\"application/ld+json\">" + meta.BreadcrumbSchemaJSON + "</script>")
+	}
 }
 
 // buildBreadcrumbSchema creates the breadcrumb schema data
