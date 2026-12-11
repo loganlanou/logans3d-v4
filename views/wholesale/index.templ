@@ -1,0 +1,109 @@
+package wholesale
+
+import (
+	"github.com/labstack/echo/v4"
+	"github.com/loganlanou/logans3d-v4/views/layout"
+)
+
+// inquiryURL opens the contact form with Wholesale already chosen.
+const inquiryURL = "/contact?subject=wholesale"
+
+type item struct {
+	Title string
+	Body  string
+}
+
+var options = []item{
+	{"Stock our products", "Carry our 3D printed animals, dinosaurs, dragons and fidgets in your store. Tell us which ones you like and we'll let you know what's available wholesale."},
+	{"Have your product made", "Send us your 3D file and we'll print it in quantity, in the material and colors you choose. Our largest order so far was 10,000 pieces."},
+	{"Put your brand on it", "Add your logo, colors or text to giveaways, event items and products you sell. We can assemble multi-part items too."},
+}
+
+var include = []string{
+	"Your business name",
+	"What you'd like to buy, or the part you need made",
+	"How many you need",
+	"When you need them",
+	"Where they're shipping, or if you'd like to pick up in Cadott",
+}
+
+var questions = []item{
+	{"Is there a minimum order?", "We'll quote any quantity. The price per piece usually comes down as the quantity goes up."},
+	{"How is pricing worked out?", "It depends on the item, the material, how long it takes to print and how many you need. We quote every wholesale order."},
+	{"How long does a wholesale order take?", "Larger orders and bigger parts take longer to print. We'll give you a time frame with your quote."},
+	{"Where do you ship?", "Anywhere in the United States, and to other countries on request. You can also pick up in Cadott, Wisconsin by appointment."},
+}
+
+templ Index(c echo.Context, meta layout.PageMeta) {
+	@layout.Base(c, meta) {
+		<div class="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900">
+			<!-- Hero -->
+			<section class="px-4 sm:px-8 lg:px-16 pt-32 pb-20">
+				<div class="max-w-5xl mx-auto text-center">
+					<h1 class="text-4xl sm:text-5xl lg:text-6xl font-black leading-tight tracking-tight mb-6">
+						<span class="bg-gradient-to-r from-blue-300 to-emerald-300 bg-clip-text text-transparent">Wholesale 3D printing</span>
+					</h1>
+					<p class="text-lg sm:text-xl text-slate-300 max-w-3xl mx-auto mb-10 leading-relaxed">
+						Products for your shelves, parts for your business and branded items for your events, printed in Cadott, Wisconsin.
+					</p>
+					<div class="flex flex-col sm:flex-row gap-4 justify-center">
+						@inquiryButton()
+						<a href="/shop" class="px-8 py-4 border border-slate-600/50 text-slate-300 hover:text-white rounded-xl font-semibold hover:bg-slate-700/50 transition-all duration-300">Browse our products</a>
+					</div>
+				</div>
+			</section>
+			<!-- Ways to work together -->
+			<section class="px-4 sm:px-8 lg:px-16 py-20 border-t border-slate-700/50">
+				<div class="max-w-6xl mx-auto">
+					<h2 class="text-3xl sm:text-4xl font-bold text-white mb-10">Three ways to work with us</h2>
+					<div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+						for _, o := range options {
+							<div class="bg-slate-800/50 border border-slate-700/50 rounded-2xl p-6 sm:p-8">
+								<h3 class="text-xl font-bold text-white mb-3">{ o.Title }</h3>
+								<p class="text-slate-300 leading-relaxed">{ o.Body }</p>
+							</div>
+						}
+					</div>
+				</div>
+			</section>
+			<!-- What to send -->
+			<section class="px-4 sm:px-8 lg:px-16 py-20 border-t border-slate-700/50">
+				<div class="max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-12">
+					<div>
+						<h2 class="text-3xl sm:text-4xl font-bold text-white mb-4">Get a wholesale quote</h2>
+						<p class="text-lg text-slate-300 leading-relaxed mb-8">Send us a few details and we'll come back with a price and a time frame. Want materials and print sizes first? <a href="/capabilities" class="text-emerald-400 hover:text-emerald-300 underline">See our capabilities</a>.</p>
+						<div class="flex">
+							@inquiryButton()
+						</div>
+					</div>
+					<div>
+						<h3 class="text-xl font-bold text-white mb-4">What to include</h3>
+						<ul class="list-disc pl-6 space-y-3 text-slate-300">
+							for _, line := range include {
+								<li>{ line }</li>
+							}
+						</ul>
+					</div>
+				</div>
+			</section>
+			<!-- Questions -->
+			<section class="px-4 sm:px-8 lg:px-16 py-20 border-t border-slate-700/50">
+				<div class="max-w-6xl mx-auto">
+					<h2 class="text-3xl sm:text-4xl font-bold text-white mb-10">Common questions</h2>
+					<div class="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-8">
+						for _, q := range questions {
+							<div>
+								<h3 class="text-lg font-bold text-white mb-2">{ q.Title }</h3>
+								<p class="text-slate-300 leading-relaxed">{ q.Body }</p>
+							</div>
+						}
+					</div>
+				</div>
+			</section>
+		</div>
+	}
+}
+
+templ inquiryButton() {
+	<a href={ templ.URL(inquiryURL) } class="px-8 py-4 bg-gradient-to-r from-blue-600 to-emerald-600 text-white text-center rounded-xl font-semibold hover:from-blue-700 hover:to-emerald-700 transition-all duration-300">Request a wholesale quote</a>
+}

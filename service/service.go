@@ -38,6 +38,7 @@ import (
 	"github.com/loganlanou/logans3d-v4/views/legal"
 	"github.com/loganlanou/logans3d-v4/views/portfolio"
 	"github.com/loganlanou/logans3d-v4/views/shop"
+	"github.com/loganlanou/logans3d-v4/views/wholesale"
 	"github.com/oklog/ulid/v2"
 	"github.com/stripe/stripe-go/v80"
 	checkoutsession "github.com/stripe/stripe-go/v80/checkout/session"
@@ -149,6 +150,7 @@ func (s *Service) RegisterRoutes(e *echo.Echo) {
 	withAuth.GET("/contact", s.handleContact)
 	withAuth.POST("/contact/submit", s.handleContactSubmit)
 	withAuth.GET("/capabilities", s.handleCapabilities)
+	withAuth.GET("/wholesale", s.handleWholesale)
 	withAuth.GET("/portfolio", s.handlePortfolio)
 	// Retired pages, replaced by /capabilities
 	for _, path := range []string{"/innovation", "/innovation/manufacturing"} {
@@ -2138,6 +2140,15 @@ func (s *Service) handleCapabilities(c echo.Context) error {
 	meta.Keywords = []string{"3D printing service", "custom 3D printed parts", "production 3D printing", "carbon fiber 3D printing", "Wisconsin 3D printing"}
 	meta.OGType = "website"
 	return Render(c, capabilities.Index(c, meta))
+}
+
+func (s *Service) handleWholesale(c echo.Context) error {
+	meta := layout.NewPageMeta(c, s.storage.Queries)
+	meta = meta.WithPage("Wholesale 3D Printing | Logan's 3D Creations",
+		"Wholesale 3D printed products, production runs and branded items for stores and businesses, made in Cadott, Wisconsin. Request a quote.")
+	meta.Keywords = []string{"wholesale 3D prints", "3D printing for businesses", "production 3D printing", "branded 3D prints"}
+	meta.OGType = "website"
+	return Render(c, wholesale.Index(c, meta))
 }
 
 func (s *Service) handlePortfolio(c echo.Context) error {
