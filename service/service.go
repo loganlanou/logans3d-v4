@@ -974,19 +974,21 @@ func (s *Service) handleCustomQuote(c echo.Context) error {
 	}
 
 	var req struct {
-		ProjectType string `json:"projectType"`
-		Material    string `json:"material"`
-		Size        string `json:"size"`
-		Color       string `json:"color"`
-		Name        string `json:"name"`
-		Email       string `json:"email"`
-		Phone       string `json:"phone"`
-		Description string `json:"description"`
-		Timeline    string `json:"timeline"`
-		Finishing   bool   `json:"finishing"`
-		Painting    bool   `json:"painting"`
-		Rush        bool   `json:"rush"`
-		NeedDesign  bool   `json:"needDesign"`
+		ProjectType  string   `json:"projectType"`
+		Name         string   `json:"name"`
+		Email        string   `json:"email"`
+		Phone        string   `json:"phone"`
+		BusinessName string   `json:"businessName"`
+		Quantity     int64    `json:"quantity"`
+		Material     string   `json:"material"`
+		Size         string   `json:"size"`
+		Color        string   `json:"color"`
+		Budget       string   `json:"budget"`
+		NeededBy     string   `json:"neededBy"`
+		ShipTo       string   `json:"shipTo"`
+		Services     []string `json:"services"`
+		Description  string   `json:"description"`
+		NeedDesign   bool     `json:"needDesign"`
 	}
 
 	if err := json.Unmarshal([]byte(jsonData), &req); err != nil {
@@ -994,17 +996,42 @@ func (s *Service) handleCustomQuote(c echo.Context) error {
 		return c.JSON(http.StatusBadRequest, map[string]string{"error": "Invalid request format"})
 	}
 
-	// Validate required fields
-	if strings.TrimSpace(req.Name) == "" {
+	req.Name = limitText(req.Name, 200)
+	req.Email = limitText(req.Email, 254)
+	req.Phone = limitText(req.Phone, 50)
+	req.BusinessName = limitText(req.BusinessName, 200)
+	req.ProjectType = limitText(req.ProjectType, 50)
+	req.Material = limitText(req.Material, 50)
+	req.Size = limitText(req.Size, 100)
+	req.Color = limitText(req.Color, 100)
+	req.Budget = limitText(req.Budget, 100)
+	req.ShipTo = limitText(req.ShipTo, 100)
+	req.Description = limitText(req.Description, 5000)
+	req.Services = cleanQuoteServices(req.Services)
+
+	if req.Name == "" {
 		return c.JSON(http.StatusBadRequest, map[string]string{"error": "Name is required"})
 	}
-
-	if strings.TrimSpace(req.Email) == "" {
+	if req.Email == "" {
 		return c.JSON(http.StatusBadRequest, map[string]string{"error": "Email is required"})
 	}
-
-	if strings.TrimSpace(req.ProjectType) == "" {
+	if req.ProjectType == "" {
 		return c.JSON(http.StatusBadRequest, map[string]string{"error": "Project type is required"})
+	}
+	if req.Quantity < 1 || req.Quantity > maxQuoteQuantity {
+		return c.JSON(http.StatusBadRequest, map[string]string{"error": "Quantity must be at least 1"})
+	}
+	if req.Description == "" {
+		return c.JSON(http.StatusBadRequest, map[string]string{"error": "Please describe your project"})
+	}
+
+	var neededBy sql.NullTime
+	if req.NeededBy != "" {
+		d, err := time.Parse("2006-01-02", req.NeededBy)
+		if err != nil {
+			return c.JSON(http.StatusBadRequest, map[string]string{"error": "Needed-by date is not valid"})
+		}
+		neededBy = sql.NullTime{Time: d, Valid: true}
 	}
 
 	// Update the draft with all final data before marking complete
@@ -1016,99 +1043,41 @@ func (s *Service) handleCustomQuote(c echo.Context) error {
 		slog.Error("failed to get draft for completion", "error", err, "session_id", sessionID)
 	}
 	if err == nil {
-		// Update step 1 (project type)
-		if err := s.storage.Queries.UpdateDraftStep1(ctx, db.UpdateDraftStep1Params{
-			ProjectType: sql.NullString{String: req.ProjectType, Valid: req.ProjectType != ""},
-			ID:          draft.ID,
-		}); err != nil {
-			slog.Error("failed to update draft step 1", "error", err, "draft_id", draft.ID)
-		}
-
-		// Update step 2 (name/email)
-		if err := s.storage.Queries.UpdateDraftStep2(ctx, db.UpdateDraftStep2Params{
-			Name:  sql.NullString{String: req.Name, Valid: req.Name != ""},
-			Email: sql.NullString{String: req.Email, Valid: req.Email != ""},
-			ID:    draft.ID,
-		}); err != nil {
-			slog.Error("failed to update draft step 2", "error", err, "draft_id", draft.ID)
-		}
-
-		// Update step 3 (material, size, budget, color)
-		if err := s.storage.Queries.UpdateDraftStep3(ctx, db.UpdateDraftStep3Params{
-			Material: sql.NullString{String: req.Material, Valid: req.Material != ""},
-			Size:     sql.NullString{String: req.Size, Valid: req.Size != ""},
-			Budget:   sql.NullString{},
-			Color:    sql.NullString{String: req.Color, Valid: req.Color != ""},
-			ID:       draft.ID,
-		}); err != nil {
-			slog.Error("failed to update draft step 3", "error", err, "draft_id", draft.ID)
-		}
-
-		// Update step 4 (timeline, description)
-		if err := s.storage.Queries.UpdateDraftStep4(ctx, db.UpdateDraftStep4Params{
-			Timeline:    sql.NullString{String: req.Timeline, Valid: req.Timeline != ""},
-			Description: sql.NullString{String: req.Description, Valid: req.Description != ""},
-			ID:          draft.ID,
-		}); err != nil {
-			slog.Error("failed to update draft step 4", "error", err, "draft_id", draft.ID)
-		}
-
-		// Update checkbox options
-		if err := s.storage.Queries.UpdateDraftOptions(ctx, db.UpdateDraftOptionsParams{
-			Finishing:  sql.NullInt64{Int64: boolToInt64(req.Finishing), Valid: true},
-			Painting:   sql.NullInt64{Int64: boolToInt64(req.Painting), Valid: true},
-			Rush:       sql.NullInt64{Int64: boolToInt64(req.Rush), Valid: true},
-			NeedDesign: sql.NullInt64{Int64: boolToInt64(req.NeedDesign), Valid: true},
-			ID:         draft.ID,
-		}); err != nil {
-			slog.Error("failed to update draft options", "error", err, "draft_id", draft.ID)
-		}
-
-		slog.Debug("draft updated with options", "draft_id", draft.ID, "finishing", req.Finishing, "painting", req.Painting, "rush", req.Rush, "need_design", req.NeedDesign)
-	} else if err != sql.ErrNoRows {
-		slog.Error("failed to get draft for completion", "error", err, "session_id", sessionID)
+		s.saveDraftFields(ctx, draft.ID, draftFields{
+			ProjectType:  req.ProjectType,
+			Name:         req.Name,
+			Email:        req.Email,
+			Phone:        req.Phone,
+			BusinessName: req.BusinessName,
+			Quantity:     req.Quantity,
+			Material:     req.Material,
+			Size:         req.Size,
+			Color:        req.Color,
+			Budget:       req.Budget,
+			NeededBy:     req.NeededBy,
+			ShipTo:       req.ShipTo,
+			Services:     req.Services,
+			Description:  req.Description,
+			NeedDesign:   req.NeedDesign,
+		}, true)
 	}
 
 	id := ulid.Make().String()
 
-	// Build comprehensive project description
-	var descParts []string
-	descParts = append(descParts, fmt.Sprintf("Project Type: %s", req.ProjectType))
-	if req.Size != "" {
-		descParts = append(descParts, fmt.Sprintf("Size: %s", req.Size))
-	}
-	if req.Material != "" {
-		descParts = append(descParts, fmt.Sprintf("Material: %s", req.Material))
-	}
-	if req.Color != "" {
-		descParts = append(descParts, fmt.Sprintf("Color: %s", req.Color))
-	}
-	if req.Timeline != "" {
-		descParts = append(descParts, fmt.Sprintf("Timeline: %s", req.Timeline))
-	}
-
-	// Collect options
-	var options []string
-	if req.Finishing {
-		options = append(options, "Professional Finishing")
-	}
-	if req.Painting {
-		options = append(options, "Hand Painting")
-	}
-	if req.Rush {
-		options = append(options, "Rush Order")
-	}
-	if req.NeedDesign {
-		options = append(options, "Design Help Needed")
-	}
-	if len(options) > 0 {
-		descParts = append(descParts, fmt.Sprintf("Options: %s", strings.Join(options, ", ")))
-	}
-
-	if req.Description != "" {
-		descParts = append(descParts, fmt.Sprintf("\nDetails: %s", req.Description))
-	}
-	projectDescription := strings.Join(descParts, "\n")
+	services := quoteServiceLabels(req.Services, req.NeedDesign)
+	projectDescription := buildQuoteSummary(quoteSummary{
+		ProjectType:  quoteProjectTypeLabel(req.ProjectType),
+		BusinessName: req.BusinessName,
+		Quantity:     req.Quantity,
+		Material:     quoteMaterialLabel(req.Material),
+		Size:         req.Size,
+		Color:        req.Color,
+		Extras:       services,
+		NeededBy:     req.NeededBy,
+		ShipTo:       req.ShipTo,
+		Budget:       req.Budget,
+		Details:      req.Description,
+	})
 
 	// Create quote request in database
 	_, err = s.storage.Queries.CreateQuoteRequest(ctx, db.CreateQuoteRequestParams{
@@ -1117,11 +1086,11 @@ func (s *Service) handleCustomQuote(c echo.Context) error {
 		CustomerEmail:      req.Email,
 		CustomerPhone:      sql.NullString{String: req.Phone, Valid: req.Phone != ""},
 		ProjectDescription: projectDescription,
-		Quantity:           sql.NullInt64{Int64: 1, Valid: true},
+		Quantity:           sql.NullInt64{Int64: req.Quantity, Valid: true},
 		MaterialPreference: sql.NullString{String: req.Material, Valid: req.Material != ""},
 		FinishPreference:   sql.NullString{String: req.Color, Valid: req.Color != ""},
-		DeadlineDate:       sql.NullTime{},
-		BudgetRange:        sql.NullString{String: req.Size, Valid: req.Size != ""},
+		DeadlineDate:       neededBy,
+		BudgetRange:        sql.NullString{String: req.Budget, Valid: req.Budget != ""},
 		Status:             sql.NullString{String: "pending", Valid: true},
 		AdminNotes:         sql.NullString{},
 		QuotedPriceCents:   sql.NullInt64{},
@@ -1187,15 +1156,16 @@ func (s *Service) handleCustomQuote(c echo.Context) error {
 			CustomerName:       req.Name,
 			CustomerEmail:      req.Email,
 			CustomerPhone:      req.Phone,
-			ProjectType:        req.ProjectType,
-			Material:           req.Material,
+			BusinessName:       req.BusinessName,
+			ProjectType:        quoteProjectTypeLabel(req.ProjectType),
+			Quantity:           req.Quantity,
+			Material:           quoteMaterialLabel(req.Material),
 			Size:               req.Size,
 			Color:              req.Color,
-			Timeline:           req.Timeline,
-			Finishing:          req.Finishing,
-			Painting:           req.Painting,
-			Rush:               req.Rush,
-			NeedDesign:         req.NeedDesign,
+			Extras:             strings.Join(services, ", "),
+			NeededBy:           formatNeededBy(req.NeededBy),
+			ShipTo:             req.ShipTo,
+			Budget:             req.Budget,
 			ProjectDescription: req.Description,
 			SubmittedAt:        time.Now().Format("January 2, 2006 at 3:04 PM MST"),
 		}
@@ -1218,7 +1188,7 @@ func (s *Service) handleCustomQuote(c echo.Context) error {
 	metaClient.TrackLead(
 		req.Email,
 		req.Name,
-		fmt.Sprintf("Custom Quote - %s", req.ProjectType),
+		fmt.Sprintf("Custom Quote - %s", quoteProjectTypeLabel(req.ProjectType)),
 		c.RealIP(),
 		c.Request().UserAgent(),
 		"https://www.logans3dcreations.com/custom",
@@ -1390,24 +1360,7 @@ func (s *Service) handleGetCustomDraft(c echo.Context) error {
 	}
 
 	response := map[string]interface{}{
-		"draft": map[string]interface{}{
-			"id":           draft.ID,
-			"current_step": draft.CurrentStep,
-			"project_type": draft.ProjectType.String,
-			"name":         draft.Name.String,
-			"email":        draft.Email.String,
-			"material":     draft.Material.String,
-			"size":         draft.Size.String,
-			"color":        draft.Color.String,
-			"budget":       draft.Budget.String,
-			"timeline":     draft.Timeline.String,
-			"description":  draft.Description.String,
-			"finishing":    draft.Finishing.Valid && draft.Finishing.Int64 == 1,
-			"painting":     draft.Painting.Valid && draft.Painting.Int64 == 1,
-			"rush":         draft.Rush.Valid && draft.Rush.Int64 == 1,
-			"need_design":  draft.NeedDesign.Valid && draft.NeedDesign.Int64 == 1,
-			"files":        files,
-		},
+		"draft": draftResponse(draft, files),
 	}
 
 	// Also include user info if logged in
@@ -1453,24 +1406,7 @@ func (s *Service) handleGetCustomDraftByID(c echo.Context) error {
 	}
 
 	response := map[string]interface{}{
-		"draft": map[string]interface{}{
-			"id":           draft.ID,
-			"current_step": draft.CurrentStep,
-			"project_type": draft.ProjectType.String,
-			"name":         draft.Name.String,
-			"email":        draft.Email.String,
-			"material":     draft.Material.String,
-			"size":         draft.Size.String,
-			"color":        draft.Color.String,
-			"budget":       draft.Budget.String,
-			"timeline":     draft.Timeline.String,
-			"description":  draft.Description.String,
-			"finishing":    draft.Finishing.Valid && draft.Finishing.Int64 == 1,
-			"painting":     draft.Painting.Valid && draft.Painting.Int64 == 1,
-			"rush":         draft.Rush.Valid && draft.Rush.Int64 == 1,
-			"need_design":  draft.NeedDesign.Valid && draft.NeedDesign.Int64 == 1,
-			"files":        files,
-		},
+		"draft": draftResponse(draft, files),
 	}
 
 	slog.Debug("loaded draft by ID for recovery", "draft_id", draftID)
@@ -1489,20 +1425,8 @@ func (s *Service) handleSaveCustomDraft(c echo.Context) error {
 	}
 
 	var req struct {
-		Step        int    `json:"step"`
-		ProjectType string `json:"project_type"`
-		Name        string `json:"name"`
-		Email       string `json:"email"`
-		Material    string `json:"material"`
-		Size        string `json:"size"`
-		Color       string `json:"color"`
-		Budget      string `json:"budget"`
-		Timeline    string `json:"timeline"`
-		Description string `json:"description"`
-		Finishing   bool   `json:"finishing"`
-		Painting    bool   `json:"painting"`
-		Rush        bool   `json:"rush"`
-		NeedDesign  bool   `json:"need_design"`
+		Step int `json:"step"`
+		draftFields
 	}
 
 	if err := c.Bind(&req); err != nil {
@@ -1536,55 +1460,18 @@ func (s *Service) handleSaveCustomDraft(c echo.Context) error {
 		return c.JSON(http.StatusInternalServerError, map[string]string{"error": "Failed to load draft"})
 	}
 
-	// Update draft based on step
-	// Step flow: 1=Project Type, 2=Lead Capture, 3=Model Upload, 4=Customization, 5=Review
-	switch req.Step {
-	case 1:
-		err = s.storage.Queries.UpdateDraftStep1(ctx, db.UpdateDraftStep1Params{
-			ProjectType: sql.NullString{String: req.ProjectType, Valid: req.ProjectType != ""},
+	if req.Step >= 1 {
+		if err := s.storage.Queries.UpdateDraftStep1(ctx, db.UpdateDraftStep1Params{
+			ProjectType: sql.NullString{String: limitText(req.ProjectType, 50), Valid: req.ProjectType != ""},
 			ID:          draft.ID,
-		})
-	case 2:
-		err = s.storage.Queries.UpdateDraftStep2(ctx, db.UpdateDraftStep2Params{
-			Name:  sql.NullString{String: req.Name, Valid: req.Name != ""},
-			Email: sql.NullString{String: req.Email, Valid: req.Email != ""},
-			ID:    draft.ID,
-		})
-	case 3:
-		// Model upload step - no database fields to update, just advance step
-		// The step counter in UpdateDraftStep2 already advances to step 3
-		// Nothing to save here, files are handled separately
-	case 4:
-		// Customization step - save material, size, color, timeline, description all at once
-		err = s.storage.Queries.UpdateDraftStep3(ctx, db.UpdateDraftStep3Params{
-			Material: sql.NullString{String: req.Material, Valid: req.Material != ""},
-			Size:     sql.NullString{String: req.Size, Valid: req.Size != ""},
-			Budget:   sql.NullString{String: req.Budget, Valid: req.Budget != ""},
-			Color:    sql.NullString{String: req.Color, Valid: req.Color != ""},
-			ID:       draft.ID,
-		})
-		if err == nil {
-			err = s.storage.Queries.UpdateDraftStep4(ctx, db.UpdateDraftStep4Params{
-				Timeline:    sql.NullString{String: req.Timeline, Valid: req.Timeline != ""},
-				Description: sql.NullString{String: req.Description, Valid: req.Description != ""},
-				ID:          draft.ID,
-			})
-		}
-		// Also save checkbox options
-		if err == nil {
-			err = s.storage.Queries.UpdateDraftOptions(ctx, db.UpdateDraftOptionsParams{
-				Finishing:  sql.NullInt64{Int64: boolToInt64(req.Finishing), Valid: true},
-				Painting:   sql.NullInt64{Int64: boolToInt64(req.Painting), Valid: true},
-				Rush:       sql.NullInt64{Int64: boolToInt64(req.Rush), Valid: true},
-				NeedDesign: sql.NullInt64{Int64: boolToInt64(req.NeedDesign), Valid: true},
-				ID:         draft.ID,
-			})
+		}); err != nil {
+			slog.Error("failed to update draft", "error", err, "draft_id", draft.ID, "step", req.Step)
+			return c.JSON(http.StatusInternalServerError, map[string]string{"error": "Failed to save draft"})
 		}
 	}
-
-	if err != nil {
-		slog.Error("failed to update draft", "error", err, "draft_id", draft.ID, "step", req.Step)
-		return c.JSON(http.StatusInternalServerError, map[string]string{"error": "Failed to save draft"})
+	if req.Step >= 2 {
+		// Later steps re-send every field, so save them all; the step queries only move current_step forward
+		s.saveDraftFields(ctx, draft.ID, req.draftFields, req.Step >= 4)
 	}
 
 	slog.Debug("saved draft", "draft_id", draft.ID, "step", req.Step)

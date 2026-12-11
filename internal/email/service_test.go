@@ -3,6 +3,7 @@ package email
 import (
 	"context"
 	"database/sql"
+	"strings"
 	"testing"
 
 	"github.com/loganlanou/logans3d-v4/storage"
@@ -199,4 +200,34 @@ func TestLogEmailSend_Success(t *testing.T) {
 	assert.NoError(t, err)
 
 	// Verify it was logged (would need to add a GetEmailHistory query to fully test)
+}
+
+func TestRenderQuoteRequestEmails(t *testing.T) {
+	data := &QuoteRequestData{
+		ID:                 "Q1",
+		CustomerName:       "Test Customer",
+		CustomerEmail:      "test@example.com",
+		BusinessName:       "Test Brewing Co",
+		ProjectType:        "Branded or promotional",
+		Quantity:           500,
+		Material:           "PLA",
+		Extras:             "Logo or text",
+		NeededBy:           "March 4, 2027",
+		ShipTo:             "54727",
+		ProjectDescription: "Bottle openers",
+	}
+	for name, render := range map[string]func(*QuoteRequestData) (string, error){
+		"admin":    RenderQuoteRequestEmail,
+		"customer": RenderQuoteRequestCustomerConfirmation,
+	} {
+		html, err := render(data)
+		if err != nil {
+			t.Fatalf("%s email: %v", name, err)
+		}
+		for _, want := range []string{"500", "Logo or text", "March 4, 2027", "54727"} {
+			if !strings.Contains(html, want) {
+				t.Errorf("%s email missing %q", name, want)
+			}
+		}
+	}
 }

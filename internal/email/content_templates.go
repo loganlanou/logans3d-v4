@@ -608,10 +608,14 @@ const quoteRequestContentTemplate = `
     {{if .CustomerPhone}}
     <p style="margin: 5px 0;"><strong>Phone:</strong> <a href="tel:{{.CustomerPhone}}" style="color: #10B981; text-decoration: none;">{{.CustomerPhone}}</a></p>
     {{end}}
+    {{if .BusinessName}}
+    <p style="margin: 5px 0;"><strong>Business:</strong> {{.BusinessName}}</p>
+    {{end}}
 </div>
 
 <div style="background-color: #F9FAFB; padding: 20px; border-radius: 8px; margin: 20px 0;">
     <h3 style="margin-top: 0; color: #374151; font-size: 16px;">Project Specifications</h3>
+    <p style="margin: 5px 0;"><strong>Quantity:</strong> {{.Quantity}}</p>
     {{if .Material}}
     <p style="margin: 5px 0;"><strong>Material:</strong> {{.Material}}</p>
     {{end}}
@@ -619,21 +623,19 @@ const quoteRequestContentTemplate = `
     <p style="margin: 5px 0;"><strong>Size:</strong> {{.Size}}</p>
     {{end}}
     {{if .Color}}
-    <p style="margin: 5px 0;"><strong>Color:</strong> {{.Color}}</p>
+    <p style="margin: 5px 0;"><strong>Colors:</strong> {{.Color}}</p>
     {{end}}
-    {{if .Timeline}}
-    <p style="margin: 5px 0;"><strong>Timeline:</strong> {{if eq .Timeline "rush"}}Rush (24-48 hours){{else}}Standard{{end}}</p>
+    {{if .Extras}}
+    <p style="margin: 5px 0;"><strong>Extras:</strong> {{.Extras}}</p>
     {{end}}
-    {{if or .Finishing .Painting .Rush .NeedDesign}}
-    <p style="margin: 5px 0;"><strong>Options:</strong>
-        {{if .Finishing}}Professional Finishing{{end}}
-        {{if and .Finishing (or .Painting .Rush .NeedDesign)}}, {{end}}
-        {{if .Painting}}Hand Painting{{end}}
-        {{if and .Painting (or .Rush .NeedDesign)}}, {{end}}
-        {{if .Rush}}Rush Order{{end}}
-        {{if and .Rush .NeedDesign}}, {{end}}
-        {{if .NeedDesign}}Design Help Needed{{end}}
-    </p>
+    {{if .NeededBy}}
+    <p style="margin: 5px 0;"><strong>Needed by:</strong> {{.NeededBy}}</p>
+    {{end}}
+    {{if .ShipTo}}
+    <p style="margin: 5px 0;"><strong>Ship to:</strong> {{.ShipTo}}</p>
+    {{end}}
+    {{if .Budget}}
+    <p style="margin: 5px 0;"><strong>Budget:</strong> {{.Budget}}</p>
     {{end}}
     {{if .ProjectDescription}}
     <p style="margin: 10px 0;"><strong>Description:</strong></p>
@@ -666,15 +668,15 @@ const quoteRequestCustomerConfirmationTemplate = `
 <div style="background-color: #FEF2F2; padding: 20px; border-radius: 8px; margin: 20px 0;">
     <h3 style="margin-top: 0; color: #991B1B; font-size: 16px;">What Happens Next?</h3>
     <ol style="margin: 10px 0; padding-left: 20px; color: #555; line-height: 1.8;">
-        <li>Our team will review your project details</li>
-        <li>We'll prepare a custom quote based on your specifications</li>
-        <li>You'll receive your quote via email within 1-2 business days</li>
+        <li>We'll review your project details and any files</li>
+        <li>We'll email you a price and time frame, or ask questions if we need more detail</li>
         <li>Feel free to reply to this email with any questions!</li>
     </ol>
 </div>
 
 <div style="background-color: #F9FAFB; padding: 20px; border-radius: 8px; margin: 20px 0;">
     <h3 style="margin-top: 0; color: #374151; font-size: 16px;">Your Project Details</h3>
+    <p style="margin: 5px 0;"><strong>Quantity:</strong> {{.Quantity}}</p>
     {{if .Material}}
     <p style="margin: 5px 0;"><strong>Material:</strong> {{.Material}}</p>
     {{end}}
@@ -682,21 +684,19 @@ const quoteRequestCustomerConfirmationTemplate = `
     <p style="margin: 5px 0;"><strong>Size:</strong> {{.Size}}</p>
     {{end}}
     {{if .Color}}
-    <p style="margin: 5px 0;"><strong>Color:</strong> {{.Color}}</p>
+    <p style="margin: 5px 0;"><strong>Colors:</strong> {{.Color}}</p>
     {{end}}
-    {{if .Timeline}}
-    <p style="margin: 5px 0;"><strong>Timeline:</strong> {{if eq .Timeline "rush"}}Rush (24-48 hours){{else}}Standard{{end}}</p>
+    {{if .Extras}}
+    <p style="margin: 5px 0;"><strong>Extras:</strong> {{.Extras}}</p>
     {{end}}
-    {{if or .Finishing .Painting .Rush .NeedDesign}}
-    <p style="margin: 5px 0;"><strong>Options:</strong>
-        {{if .Finishing}}Professional Finishing{{end}}
-        {{if and .Finishing (or .Painting .Rush .NeedDesign)}}, {{end}}
-        {{if .Painting}}Hand Painting{{end}}
-        {{if and .Painting (or .Rush .NeedDesign)}}, {{end}}
-        {{if .Rush}}Rush Order{{end}}
-        {{if and .Rush .NeedDesign}}, {{end}}
-        {{if .NeedDesign}}Design Help Needed{{end}}
-    </p>
+    {{if .NeededBy}}
+    <p style="margin: 5px 0;"><strong>Needed by:</strong> {{.NeededBy}}</p>
+    {{end}}
+    {{if .ShipTo}}
+    <p style="margin: 5px 0;"><strong>Ship to:</strong> {{.ShipTo}}</p>
+    {{end}}
+    {{if .Budget}}
+    <p style="margin: 5px 0;"><strong>Budget:</strong> {{.Budget}}</p>
     {{end}}
     {{if .ProjectDescription}}
     <p style="margin: 10px 0;"><strong>Description:</strong></p>
