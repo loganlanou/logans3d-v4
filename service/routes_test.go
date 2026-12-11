@@ -36,6 +36,7 @@ func TestTier1_CriticalPublicRoutes(t *testing.T) {
 		{"About page", "GET", "/about", http.StatusOK},
 		{"Contact page", "GET", "/contact", http.StatusOK},
 		{"Wholesale page", "GET", "/wholesale", http.StatusOK},
+		{"Our Brands page", "GET", "/brands", http.StatusOK},
 		{"Capabilities page", "GET", "/capabilities", http.StatusOK},
 		{"Portfolio page", "GET", "/portfolio", http.StatusOK},
 
