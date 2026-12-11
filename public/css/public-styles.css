@@ -6148,6 +6148,13 @@
       }
     }
   }
+  .hover\:text-emerald-300 {
+    &:hover {
+      @media (hover: hover) {
+        color: var(--color-emerald-300);
+      }
+    }
+  }
   .hover\:text-emerald-400 {
     &:hover {
       @media (hover: hover) {
@@ -7411,6 +7418,21 @@
       grid-column: span 2 / span 2;
     }
   }
+  .xl\:block {
+    @media (width >= 80rem) {
+      display: block;
+    }
+  }
+  .xl\:flex {
+    @media (width >= 80rem) {
+      display: flex;
+    }
+  }
+  .xl\:hidden {
+    @media (width >= 80rem) {
+      display: none;
+    }
+  }
   .xl\:grid-cols-3 {
     @media (width >= 80rem) {
       grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -8160,6 +8182,7 @@
 }
 .nav-link {
   padding: 0.75rem 1rem;
+  white-space: nowrap;
   border-radius: 0.5rem;
   color: #e5e5e5;
   font-weight: 500;

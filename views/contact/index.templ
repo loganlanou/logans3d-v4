@@ -86,6 +86,7 @@ templ Index(c echo.Context, meta layout.PageMeta) {
 											class="w-full px-4 py-3 bg-slate-700/50 border border-slate-600/50 rounded-xl text-white focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500/50 backdrop-blur-sm transition-all duration-300"
 										>
 											<option value="" class="bg-slate-700 text-white">Select a topic...</option>
+											<option value="wholesale" class="bg-slate-700 text-white" selected?={ c.QueryParam("subject") == "wholesale" }>Wholesale or Large Order</option>
 											<option value="custom-quote" class="bg-slate-700 text-white">Custom Print Quote</option>
 											<option value="general-inquiry" class="bg-slate-700 text-white">General Inquiry</option>
 											<option value="technical-support" class="bg-slate-700 text-white">Technical Support</option>
@@ -101,7 +102,11 @@ templ Index(c echo.Context, meta layout.PageMeta) {
 											name="message"
 											rows="6"
 											required
-											placeholder="Tell us about your project, timeline, or any specific requirements..."
+											if c.QueryParam("subject") == "wholesale" {
+												placeholder="Your business name, what you need, how many, when you need them, and where they're shipping..."
+											} else {
+												placeholder="Tell us about your project, timeline, or any specific requirements..."
+											}
 											class="w-full px-4 py-3 bg-slate-700/50 border border-slate-600/50 rounded-xl text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500/50 backdrop-blur-sm transition-all duration-300 resize-vertical"
 										></textarea>
 									</div>

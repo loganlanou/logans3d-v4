@@ -276,6 +276,7 @@ templ ContactsList(c echo.Context, contacts []db.ContactRequest, stats db.GetCon
 						hx-include="[name='search'], [name='status'], [name='priority']"
 					>
 						<option value="">All Subjects</option>
+						<option value="wholesale" selected?={ subjectFilter == "wholesale" }>Wholesale or Large Order</option>
 						<option value="custom-quote" selected?={ subjectFilter == "custom-quote" }>Custom Print Quote</option>
 						<option value="general-inquiry" selected?={ subjectFilter == "general-inquiry" }>General Inquiry</option>
 						<option value="technical-support" selected?={ subjectFilter == "technical-support" }>Technical Support</option>
