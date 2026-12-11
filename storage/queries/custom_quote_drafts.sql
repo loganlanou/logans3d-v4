@@ -229,3 +229,14 @@ UPDATE custom_quote_drafts
 SET archived_at = NULL,
     updated_at = CURRENT_TIMESTAMP
 WHERE id = ?;
+
+-- name: UpdateDraftDetails :exec
+UPDATE custom_quote_drafts
+SET phone = ?,
+    business_name = ?,
+    quantity = ?,
+    needed_by = ?,
+    ship_to = ?,
+    services = ?,
+    updated_at = CURRENT_TIMESTAMP
+WHERE id = ?;

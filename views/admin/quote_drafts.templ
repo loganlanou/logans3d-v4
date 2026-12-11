@@ -2,6 +2,7 @@ package admin
 
 import (
 	"fmt"
+	"strings"
 	"time"
 
 	"github.com/labstack/echo/v4"
@@ -42,10 +43,13 @@ type QuoteFile struct {
 // Helper to get project type display name
 func getProjectTypeDisplay(projectType string) string {
 	names := map[string]string{
-		"figurine":   "Figurines & Miniatures",
-		"prototype":  "Prototypes & Parts",
-		"decorative": "Decorative Items",
-		"custom":     "Something Else",
+		"file":       "Print my 3D file",
+		"part":       "Part or replacement",
+		"figurine":   "Figurine or collectible",
+		"branded":    "Branded or promotional",
+		"decorative": "Gift or home decor",
+		"custom":     "Something else",
+		"prototype":  "Part or replacement",
 	}
 	if name, ok := names[projectType]; ok {
 		return name
@@ -70,6 +74,45 @@ func getDraftStatusDisplay(draft db.CustomQuoteDraft) string {
 }
 
 // hasAnyOption checks if any option checkbox was selected
+// draftServicesDisplay lists the extras a customer chose on the quote form
+func draftServicesDisplay(draft db.CustomQuoteDraft) string {
+	labels := map[string]string{"branding": "Logo or text", "assembly": "Assembly"}
+	var out []string
+	for _, s := range strings.Split(draft.Services.String, ",") {
+		if label, ok := labels[s]; ok {
+			out = append(out, label)
+		}
+	}
+	return strings.Join(out, ", ")
+}
+
+func draftNeededByDisplay(draft db.CustomQuoteDraft) string {
+	if d, err := time.Parse("2006-01-02", draft.NeededBy.String); err == nil {
+		return d.Format("January 2, 2006")
+	}
+	return draft.NeededBy.String
+}
+
+func draftQuantityDisplay(draft db.CustomQuoteDraft) string {
+	if draft.Quantity.Valid {
+		return fmt.Sprintf("%d", draft.Quantity.Int64)
+	}
+	return ""
+}
+
+templ draftDetailCell(label, value string) {
+	<div>
+		<div class="text-xs font-medium text-muted-foreground uppercase tracking-wide mb-1">{ label }</div>
+		<div class="text-foreground break-words">
+			if value != "" {
+				{ value }
+			} else {
+				<span class="text-muted-foreground italic">Not specified</span>
+			}
+		</div>
+	</div>
+}
+
 func hasAnyOption(draft db.CustomQuoteDraft) bool {
 	return (draft.Finishing.Valid && draft.Finishing.Int64 == 1) ||
 		(draft.Painting.Valid && draft.Painting.Int64 == 1) ||
@@ -426,25 +469,13 @@ templ QuoteDraftDetail(c echo.Context, draft db.CustomQuoteDraft, files []QuoteF
 										}
 									</div>
 								</div>
-								<div>
-									<div class="text-xs font-medium text-muted-foreground uppercase tracking-wide mb-1">Timeline</div>
-									<div class="text-foreground">
-										if draft.Timeline.Valid && draft.Timeline.String != "" {
-											if draft.Timeline.String == "rush" {
-												<span class="inline-flex items-center gap-1 text-orange-600 dark:text-orange-400 font-medium">
-													<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-														<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
-													</svg>
-													Rush (24-48 hrs)
-												</span>
-											} else {
-												Standard (3-5 days)
-											}
-										} else {
-											<span class="text-muted-foreground italic">Not specified</span>
-										}
-									</div>
-								</div>
+								@draftDetailCell("Quantity", draftQuantityDisplay(draft))
+								@draftDetailCell("Extras", draftServicesDisplay(draft))
+								@draftDetailCell("Needed By", draftNeededByDisplay(draft))
+								@draftDetailCell("Ship To", draft.ShipTo.String)
+								@draftDetailCell("Budget", draft.Budget.String)
+								@draftDetailCell("Business", draft.BusinessName.String)
+								@draftDetailCell("Phone", draft.Phone.String)
 								<div>
 									<div class="text-xs font-medium text-muted-foreground uppercase tracking-wide mb-1">Progress</div>
 									<div class="flex items-center gap-2">

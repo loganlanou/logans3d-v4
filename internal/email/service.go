@@ -449,15 +449,16 @@ type QuoteRequestData struct {
 	CustomerName       string
 	CustomerEmail      string
 	CustomerPhone      string
+	BusinessName       string
 	ProjectType        string
+	Quantity           int64
 	Material           string
 	Size               string
 	Color              string
-	Timeline           string
-	Finishing          bool
-	Painting           bool
-	Rush               bool
-	NeedDesign         bool
+	Extras             string
+	NeededBy           string
+	ShipTo             string
+	Budget             string
 	ProjectDescription string
 	SubmittedAt        string
 }

@@ -127,70 +127,50 @@ async function loadDraft() {
     }
 }
 
+// Old project type keys from earlier versions of the form
+const legacyProjectTypes = { prototype: 'part' };
+
+function setValue(id, value) {
+    const el = document.getElementById(id);
+    if (el && value !== undefined && value !== null && value !== '') el.value = value;
+}
+
 // Restore form state from draft data
 function restoreFormState(draft) {
-    // Step 1 - Project Type
     if (draft.project_type) {
-        formData.projectType = draft.project_type;
-        // Visually select the project type card
-        const card = document.querySelector(`[data-project-type="${draft.project_type}"]`);
+        const type = legacyProjectTypes[draft.project_type] || draft.project_type;
+        const card = document.querySelector(`[data-project-type="${type}"]`);
         if (card) {
-            selectProjectType(draft.project_type, card);
+            selectProjectType(type, card);
+        } else {
+            formData.projectType = type;
         }
     }
 
-    // Step 2 - Name/Email (lead capture)
-    if (draft.name) {
-        formData.name = draft.name;
-        const nameField = document.getElementById('name');
-        if (nameField) nameField.value = draft.name;
-    }
-    if (draft.email) {
-        formData.email = draft.email;
-        const emailField = document.getElementById('email');
-        if (emailField) emailField.value = draft.email;
-    }
+    setValue('name', draft.name);
+    setValue('email', draft.email);
+    setValue('phone', draft.phone);
+    setValue('business-name', draft.business_name);
+    formData.name = draft.name || '';
+    formData.email = draft.email || '';
 
-    // Step 4 - Material, Size, Color, Budget
     if (draft.material) {
-        formData.material = draft.material;
         updateMaterial(draft.material);
     }
-    if (draft.size) {
-        formData.size = draft.size;
-        updateSize(draft.size);
-    }
-    if (draft.color) {
-        formData.color = draft.color;
-        selectColor(draft.color);
-    }
-    if (draft.budget) {
-        formData.budget = draft.budget;
-    }
+    if (draft.quantity) setValue('quantity', draft.quantity);
+    setValue('size', draft.size);
+    setValue('color', draft.color);
+    setValue('budget', draft.budget);
+    setValue('needed-by', draft.needed_by);
+    setValue('ship-to', draft.ship_to);
+    setValue('description', draft.description);
 
-    // Step 4 - Timeline, Description
-    if (draft.timeline) {
-        formData.timeline = draft.timeline;
-        const timelineRadio = document.querySelector(`input[name="timeline"][value="${draft.timeline}"]`);
-        if (timelineRadio) timelineRadio.checked = true;
-    }
-    if (draft.description) {
-        formData.description = draft.description;
-        const descField = document.getElementById('description');
-        if (descField) descField.value = draft.description;
-    }
+    const services = (draft.services || '').split(',');
+    document.getElementById('service-branding').checked = services.includes('branding');
+    document.getElementById('service-assembly').checked = services.includes('assembly');
+    document.getElementById('need-design').checked = !!draft.need_design;
 
-    // Restore checkbox options
-    if (draft.rush) {
-        formData.rush = true;
-        const rushCheckbox = document.getElementById('rush');
-        if (rushCheckbox) rushCheckbox.checked = true;
-    }
-    if (draft.need_design) {
-        formData.needDesign = true;
-        const needDesignCheckbox = document.getElementById('need-design');
-        if (needDesignCheckbox) needDesignCheckbox.checked = true;
-    }
+    collectAllFormData();
 }
 
 // Go to a specific step
@@ -244,22 +224,24 @@ function goToStep(targetStep) {
 
 // Save draft to server
 async function saveDraft(step) {
+    collectAllFormData();
     const draftData = {
         step: step,
         project_type: formData.projectType || '',
-        name: formData.name || document.getElementById('name')?.value?.trim() || '',
-        email: formData.email || document.getElementById('email')?.value?.trim() || '',
+        name: formData.name,
+        email: formData.email,
+        phone: formData.phone,
+        business_name: formData.businessName,
+        quantity: formData.quantity,
         material: formData.material || '',
-        size: formData.size || '',
-        color: formData.color || '',
-        budget: formData.budget || '',
-        timeline: formData.timeline || document.querySelector('input[name="timeline"]:checked')?.value || '',
-        description: formData.description || document.getElementById('description')?.value?.trim() || '',
-        // Include checkbox options
-        finishing: formData.finishing || document.getElementById('finishing')?.checked || false,
-        painting: formData.painting || document.getElementById('painting')?.checked || false,
-        rush: formData.rush || document.getElementById('rush')?.checked || false,
-        need_design: formData.needDesign || document.getElementById('need-design')?.checked || false
+        size: formData.size,
+        color: formData.color,
+        budget: formData.budget,
+        needed_by: formData.neededBy,
+        ship_to: formData.shipTo,
+        services: formData.services,
+        description: formData.description,
+        need_design: formData.needDesign
     };
 
     try {
@@ -423,11 +405,11 @@ function validateCurrentStep() {
     switch (currentStep) {
         case 1: // Project Type
             if (!formData.projectType) {
-                showError('project-type', 'Please select a project type before continuing.');
+                showError('project-type', 'Please choose what you need before continuing.');
                 isValid = false;
             }
             break;
-        case 2: // Lead Capture (name & email)
+        case 2: { // Contact
             const name = document.getElementById('name')?.value?.trim();
             const email = document.getElementById('email')?.value?.trim();
 
@@ -443,64 +425,50 @@ function validateCurrentStep() {
                 isValid = false;
             }
             break;
-        case 3: // Model Selection - no required fields
+        }
+        case 3: // File - optional
             break;
-        case 4: // Customization (material & size required)
-            if (!formData.material) {
-                showError('material', 'Please select a material before continuing.');
+        case 4: { // Details
+            const qty = Number(document.getElementById('quantity')?.value);
+            if (!Number.isInteger(qty) || qty < 1 || qty > 1000000) {
+                showError('quantity', 'Please enter a quantity of at least 1.');
                 isValid = false;
             }
-            if (!formData.size) {
-                showError('size', 'Please select a size before continuing.');
+            if (!document.getElementById('description')?.value?.trim()) {
+                showError('description', 'Please describe your project so we can quote it.');
                 isValid = false;
             }
             break;
+        }
     }
     return isValid;
 }
 
+function fieldValue(id) {
+    return document.getElementById(id)?.value?.trim() || '';
+}
+
 function collectCurrentStepData() {
-    // Collect data from current step before leaving
-    switch (currentStep) {
-        case 2: // Lead Capture (name & email)
-            formData.name = document.getElementById('name')?.value?.trim() || '';
-            formData.email = document.getElementById('email')?.value?.trim() || '';
-            break;
-        case 3: // Model Selection
-            formData.needDesign = document.getElementById('need-design')?.checked || false;
-            break;
-        case 4: // Customization (material, size, color, options, timeline, description)
-            formData.finishing = document.getElementById('finishing')?.checked || false;
-            formData.painting = document.getElementById('painting')?.checked || false;
-            formData.rush = document.getElementById('rush')?.checked || false;
-            formData.description = document.getElementById('description')?.value?.trim() || '';
-            const timelineRadio = document.querySelector('input[name="timeline"]:checked');
-            formData.timeline = timelineRadio?.value || 'standard';
-            break;
-        case 5: // Review (collect terms)
-            formData.termsAccepted = document.getElementById('terms')?.checked || false;
-            break;
-    }
+    collectAllFormData();
 }
 
 function collectAllFormData() {
-    // Comprehensive collection of all form data before submission
-    // Step 2 - Lead Capture
-    formData.name = document.getElementById('name')?.value?.trim() || '';
-    formData.email = document.getElementById('email')?.value?.trim() || '';
-
-    // Step 3 - Model Selection
+    formData.name = fieldValue('name');
+    formData.email = fieldValue('email');
+    formData.phone = fieldValue('phone');
+    formData.businessName = fieldValue('business-name');
     formData.needDesign = document.getElementById('need-design')?.checked || false;
-
-    // Step 4 - Customization (material, size, color already in formData from selection)
-    formData.finishing = document.getElementById('finishing')?.checked || false;
-    formData.painting = document.getElementById('painting')?.checked || false;
-    formData.rush = document.getElementById('rush')?.checked || false;
-    formData.description = document.getElementById('description')?.value?.trim() || '';
-    const timelineRadio = document.querySelector('input[name="timeline"]:checked');
-    formData.timeline = timelineRadio?.value || 'standard';
-
-    // Step 5 - Terms
+    formData.quantity = parseInt(fieldValue('quantity'), 10) || 1;
+    formData.size = fieldValue('size');
+    formData.color = fieldValue('color');
+    formData.budget = fieldValue('budget');
+    formData.neededBy = fieldValue('needed-by');
+    formData.shipTo = fieldValue('ship-to');
+    formData.description = fieldValue('description');
+    const services = [];
+    if (document.getElementById('service-branding')?.checked) services.push('branding');
+    if (document.getElementById('service-assembly')?.checked) services.push('assembly');
+    formData.services = services.join(',');
     formData.termsAccepted = document.getElementById('terms')?.checked || false;
 }
 
@@ -596,189 +564,79 @@ function handleFileUpload(event) {
 
 function updateMaterial(material) {
     formData.material = material;
-
-    // Clear any material error
     clearError('material');
 
-    // Clear all material buttons - use inline styles for reliable dark theme
     document.querySelectorAll('.material-btn').forEach(btn => {
         btn.style.borderColor = '';
         btn.style.boxShadow = '';
         btn.style.backgroundColor = '';
     });
-    // Highlight selected material
     const selectedBtn = document.querySelector(`[data-material="${material}"]`);
     if (selectedBtn) {
         selectedBtn.style.borderColor = '#3b82f6';
         selectedBtn.style.boxShadow = '0 0 0 3px rgba(59, 130, 246, 0.5)';
         selectedBtn.style.backgroundColor = 'rgba(59, 130, 246, 0.1)';
     }
-    updatePriceEstimate();
 }
 
-function updateSize(size) {
-    formData.size = size;
+const projectTypeNames = {
+    file: 'Print my 3D file',
+    part: 'Part or replacement',
+    figurine: 'Figurine or collectible',
+    branded: 'Branded or promotional',
+    decorative: 'Gift or home decor',
+    custom: 'Something else'
+};
 
-    // Clear any size error
-    clearError('size');
+const materialNames = {
+    'not-sure': 'Not sure, recommend one',
+    pla: 'PLA',
+    petg: 'PETG',
+    'abs-asa': 'ABS or ASA',
+    tpu: 'TPU',
+    'carbon-fiber': 'Carbon fiber'
+};
 
-    // Clear all size buttons - use inline styles for reliable dark theme
-    document.querySelectorAll('.size-btn').forEach(btn => {
-        btn.style.borderColor = '';
-        btn.style.boxShadow = '';
-        btn.style.backgroundColor = '';
-    });
-    // Highlight selected size
-    const selectedBtn = document.querySelector(`[data-size="${size}"]`);
-    if (selectedBtn) {
-        selectedBtn.style.borderColor = '#3b82f6';
-        selectedBtn.style.boxShadow = '0 0 0 3px rgba(59, 130, 246, 0.5)';
-        selectedBtn.style.backgroundColor = 'rgba(59, 130, 246, 0.1)';
-    }
-    updatePriceEstimate();
-}
-
-function selectColor(color) {
-    formData.color = color;
-    // Clear all color buttons
-    document.querySelectorAll('.color-btn').forEach(btn => {
-        btn.classList.remove('ring-4', 'ring-offset-2', 'ring-blue-500');
-    });
-    // Highlight selected color
-    const selectedBtn = document.querySelector(`[data-color="${color}"]`);
-    if (selectedBtn) {
-        selectedBtn.classList.add('ring-4', 'ring-offset-2', 'ring-blue-500');
-    }
-}
-
-function updatePriceEstimate() {
-    // Simplified price calculation
-    const basePrices = {
-        'pla': 10,
-        'abs': 15,
-        'petg': 20,
-        'tpu': 25
-    };
-    const sizeMultipliers = {
-        'small': 1,
-        'medium': 2,
-        'large': 3,
-        'xlarge': 5
-    };
-
-    if (formData.material && formData.size) {
-        const basePrice = basePrices[formData.material] || 10;
-        const multiplier = sizeMultipliers[formData.size] || 1;
-        const estimatedPrice = basePrice * multiplier;
-
-        document.getElementById('price-estimate').textContent = '$' + estimatedPrice + ' - $' + (estimatedPrice * 1.5);
-    }
+function setReviewRow(id, value) {
+    const el = document.getElementById(id);
+    const row = document.getElementById(id + '-row');
+    if (el) el.textContent = value || '';
+    if (row) row.classList.toggle('hidden', !value);
 }
 
 function populateReviewStep() {
-    // Collect all form data first
     collectAllFormData();
 
-    // Map values to display names
-    const projectTypeNames = {
-        'figurine': 'Figurines & Miniatures',
-        'prototype': 'Prototypes & Parts',
-        'decorative': 'Decorative Items',
-        'custom': 'Something Else'
-    };
+    const extras = [];
+    if (formData.services.includes('branding')) extras.push('Logo or text');
+    if (formData.services.includes('assembly')) extras.push('Assembly');
+    if (formData.needDesign) extras.push('Design help');
 
-    const materialNames = {
-        'pla': 'PLA',
-        'abs': 'ABS',
-        'petg': 'PETG',
-        'tpu': 'TPU'
-    };
-
-    const sizeNames = {
-        'small': 'Small (< 5cm)',
-        'medium': 'Medium (5-10cm)',
-        'large': 'Large (10-20cm)',
-        'xlarge': 'X-Large (> 20cm)'
-    };
-
-    const colorNames = {
-        'red': 'Red',
-        'blue': 'Blue',
-        'green': 'Green',
-        'yellow': 'Yellow',
-        'purple': 'Purple',
-        'black': 'Black',
-        'white': 'White',
-        'orange': 'Orange'
-    };
-
-    // Populate basic fields
-    document.getElementById('review-project-type').textContent = projectTypeNames[formData.projectType] || formData.projectType || 'Not selected';
-    document.getElementById('review-material').textContent = materialNames[formData.material] || formData.material || 'Not selected';
-    document.getElementById('review-size').textContent = sizeNames[formData.size] || formData.size || 'Not selected';
-    document.getElementById('review-color').textContent = colorNames[formData.color] || formData.color || 'Not selected';
-    document.getElementById('review-timeline').textContent = formData.timeline === 'rush' ? 'Rush (24-48 hours)' : 'Standard (3-5 days)';
-
-    // Contact info
-    document.getElementById('review-name').textContent = formData.name || 'Not provided';
-    document.getElementById('review-email').textContent = formData.email || 'Not provided';
-
-    // Phone (hide row if empty)
-    const phoneRow = document.getElementById('review-phone-row');
-    const phoneEl = document.getElementById('review-phone');
-    if (formData.phone) {
-        phoneEl.textContent = formData.phone;
-        phoneRow.classList.remove('hidden');
-    } else {
-        phoneRow.classList.add('hidden');
+    let neededBy = '';
+    if (formData.neededBy) {
+        const d = new Date(formData.neededBy + 'T12:00:00');
+        neededBy = isNaN(d) ? formData.neededBy : d.toLocaleDateString(undefined, { month: 'long', day: 'numeric', year: 'numeric' });
     }
 
-    // Build options string
-    const options = [];
-    if (formData.finishing) options.push('Professional Finishing');
-    if (formData.painting) options.push('Hand Painting');
-    if (formData.rush) options.push('Rush Order');
-    if (formData.needDesign) options.push('Design Help');
-    const optionsEl = document.getElementById('review-options');
-    const optionsRow = document.getElementById('review-options-row');
-    if (options.length > 0) {
-        optionsEl.textContent = options.join(', ');
-        optionsRow.classList.remove('hidden');
-    } else {
-        optionsEl.textContent = 'None';
-    }
-
-    // File name (show row if file uploaded)
-    const fileRow = document.getElementById('review-file-row');
-    const fileEl = document.getElementById('review-file');
-    if (formData.modelFile) {
-        fileEl.textContent = formData.modelFile.name;
-        fileRow.classList.remove('hidden');
-    } else {
-        fileRow.classList.add('hidden');
-    }
-
-    // Reference images (show row if uploaded)
-    const refImagesRow = document.getElementById('review-reference-images-row');
-    const refImagesEl = document.getElementById('review-reference-images');
     const refImages = document.getElementById('reference-images');
-    if (refImages && refImages.files && refImages.files.length > 0) {
-        const count = refImages.files.length;
-        refImagesEl.textContent = count + ' image' + (count > 1 ? 's' : '') + ' uploaded';
-        refImagesRow.classList.remove('hidden');
-    } else {
-        refImagesRow.classList.add('hidden');
-    }
+    const imageCount = refImages?.files?.length || 0;
 
-    // Description (show section if provided)
-    const descSection = document.getElementById('review-description-section');
-    const descEl = document.getElementById('review-description');
-    if (formData.description) {
-        descEl.textContent = formData.description;
-        descSection.classList.remove('hidden');
-    } else {
-        descSection.classList.add('hidden');
-    }
+    setReviewRow('review-project-type', projectTypeNames[formData.projectType] || formData.projectType);
+    setReviewRow('review-quantity', formData.quantity.toLocaleString());
+    setReviewRow('review-material', materialNames[formData.material] || formData.material || 'Not sure, recommend one');
+    setReviewRow('review-size', formData.size);
+    setReviewRow('review-color', formData.color);
+    setReviewRow('review-options', extras.join(', '));
+    setReviewRow('review-needed-by', neededBy);
+    setReviewRow('review-ship-to', formData.shipTo);
+    setReviewRow('review-budget', formData.budget);
+    setReviewRow('review-file', formData.modelFile ? formData.modelFile.name : '');
+    setReviewRow('review-reference-images', imageCount ? imageCount + (imageCount > 1 ? ' photos' : ' photo') : '');
+    setReviewRow('review-name', formData.name);
+    setReviewRow('review-email', formData.email);
+    setReviewRow('review-phone', formData.phone);
+    setReviewRow('review-business', formData.businessName);
+    document.getElementById('review-description').textContent = formData.description;
 }
 
 // Show success message inline
@@ -851,18 +709,20 @@ document.addEventListener('DOMContentLoaded', function() {
             // Build JSON data object (excluding File objects)
             const jsonData = {
                 projectType: formData.projectType || '',
+                name: formData.name,
+                email: formData.email,
+                phone: formData.phone,
+                businessName: formData.businessName,
+                quantity: formData.quantity,
                 material: formData.material || '',
-                size: formData.size || '',
-                color: formData.color || '',
-                name: formData.name || '',
-                email: formData.email || '',
-                phone: formData.phone || '',
-                description: formData.description || '',
-                timeline: formData.timeline || 'standard',
-                finishing: formData.finishing || false,
-                painting: formData.painting || false,
-                rush: formData.rush || false,
-                needDesign: formData.needDesign || false
+                size: formData.size,
+                color: formData.color,
+                budget: formData.budget,
+                neededBy: formData.neededBy,
+                shipTo: formData.shipTo,
+                services: formData.services ? formData.services.split(',') : [],
+                description: formData.description,
+                needDesign: formData.needDesign
             };
             submitData.append('data', JSON.stringify(jsonData));
 
@@ -908,7 +768,7 @@ document.addEventListener('DOMContentLoaded', function() {
                         Analytics.generateLead('custom_order', 150, {
                             project_type: formData.projectType || 'unknown',
                             has_model_file: !!formData.modelFile,
-                            timeline: formData.timeline || 'standard'
+                            quantity: formData.quantity
                         });
                     }
                     // Track Lead event with Meta Pixel
@@ -919,7 +779,7 @@ document.addEventListener('DOMContentLoaded', function() {
                         });
                     }
                     // Show success message
-                    showSuccessMessage('Your custom order request has been submitted! We\'ll contact you within 24 hours with a detailed quote.');
+                    showSuccessMessage('Thanks! Your quote request was sent. We\'ll email you a price and time frame, and check your inbox for a confirmation.');
                 } else {
                     const errorData = await response.json().catch(() => ({}));
                     showFormError(errorData.error || 'There was an error submitting your request. Please try again.');

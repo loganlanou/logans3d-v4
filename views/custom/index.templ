@@ -29,7 +29,7 @@ templ Index(c echo.Context, meta layout.PageMeta) {
 					<!-- Header (hidden after step 1) -->
 					<div id="hero-header" class="text-center mb-16 transition-all duration-300">
 						<div class="group inline-flex items-center px-6 py-4 bg-gradient-to-r from-blue-600/20 to-emerald-600/20 rounded-full border border-blue-500/30 mb-12 hover:border-emerald-500/50 hover:bg-gradient-to-r hover:from-blue-600/30 hover:to-emerald-600/30 transition-all duration-300 cursor-pointer">
-							<span class="text-blue-300 text-sm font-medium group-hover:text-emerald-300 transition-colors duration-200">🎨 Custom Service</span>
+							<span class="text-blue-300 text-sm font-medium group-hover:text-emerald-300 transition-colors duration-200">🎨 Custom 3D Printing</span>
 						</div>
 						<h1 class="text-5xl sm:text-6xl lg:text-7xl font-black leading-[0.9] mb-12 hover:scale-105 transition-transform duration-500 cursor-default tracking-tight">
 							<div class="inline-block">
@@ -46,8 +46,7 @@ templ Index(c echo.Context, meta layout.PageMeta) {
 							</div>
 						</h1>
 						<p class="text-xl text-slate-300 mb-16 max-w-3xl mx-auto leading-relaxed">
-							Turn your ideas into reality with our
-							<span class="text-blue-400 font-semibold hover:text-emerald-400 transition-colors duration-200 cursor-pointer">custom printing service</span>
+							One piece or thousands. Send us your file or your idea and we'll quote it, printed in Cadott, Wisconsin.
 						</p>
 					</div>
 					<!-- Progress Bar -->
@@ -116,7 +115,7 @@ templ Index(c echo.Context, meta layout.PageMeta) {
 										id="submitBtn"
 										class="hidden ml-auto px-10 py-4 bg-gradient-to-r from-emerald-600 to-teal-600 text-white rounded-xl font-semibold hover:from-emerald-700 hover:to-teal-700 transition-all duration-300 shadow-lg hover:shadow-xl hover:shadow-emerald-500/25 transform hover:-translate-y-1"
 									>
-										Submit Request
+										Request My Quote
 									</button>
 								</div>
 							</form>
@@ -135,8 +134,8 @@ templ Index(c echo.Context, meta layout.PageMeta) {
 							<div class="bg-gradient-to-br from-emerald-500/20 to-emerald-600/20 w-20 h-20 rounded-full flex items-center justify-center mb-8 border border-emerald-500/30 group-hover/card:scale-110 transition-transform duration-300">
 								<div class="text-4xl">🎨</div>
 							</div>
-							<h3 class="text-xl font-bold text-white mb-4 group-hover/card:text-emerald-300 transition-colors duration-300">Design Help</h3>
-							<p class="text-slate-300 leading-relaxed group-hover/card:text-slate-200 transition-colors duration-300">Free consultation available</p>
+							<h3 class="text-xl font-bold text-white mb-4 group-hover/card:text-emerald-300 transition-colors duration-300">Any Quantity</h3>
+							<p class="text-slate-300 leading-relaxed group-hover/card:text-slate-200 transition-colors duration-300">From a single replacement part to orders of 10,000</p>
 						</div>
 						<div class="group/card flex flex-col items-center hover:-translate-y-2 transition-transform duration-300">
 							<div class="bg-gradient-to-br from-violet-500/20 to-violet-600/20 w-20 h-20 rounded-full flex items-center justify-center mb-8 border border-violet-500/30 group-hover/card:scale-110 transition-transform duration-300">
@@ -248,463 +247,228 @@ templ ProgressIndicator(currentStep int, totalSteps int) {
 	</style>
 }
 
+
+const inputClass = "w-full px-4 py-3 bg-slate-700/50 border border-slate-600/50 rounded-xl text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/50 focus:border-emerald-500/50 backdrop-blur-sm transition-all duration-300"
+
+templ stepHeading(title string) {
+	<h2 class="text-3xl font-bold text-white mb-10 text-center">
+		<span class="bg-gradient-to-r from-blue-300 to-emerald-400 bg-clip-text text-transparent">{ title }</span>
+	</h2>
+}
+
+templ projectTypeCard(value, icon, title, desc string) {
+	<button
+		type="button"
+		data-project-type={ value }
+		onclick={ templ.ComponentScript{Call: "selectProjectType('" + value + "', this)"} }
+		class="project-type-card group p-6 border-2 border-slate-600/50 bg-slate-700/30 rounded-2xl hover:border-emerald-500/50 hover:bg-slate-600/30 transition-all duration-300 cursor-pointer text-left backdrop-blur-sm hover:-translate-y-1"
+	>
+		<div class="text-3xl mb-4 group-hover:scale-110 transition-transform duration-300">{ icon }</div>
+		<h3 class="font-bold text-lg mb-2 text-white group-hover:text-emerald-300 transition-colors duration-300">{ title }</h3>
+		<p class="text-sm text-slate-300 leading-relaxed group-hover:text-slate-200 transition-colors duration-300">{ desc }</p>
+	</button>
+}
+
 templ StepProjectType() {
 	<div>
-		<h2 class="text-3xl font-bold text-white mb-12 text-center">
-			<span class="bg-gradient-to-r from-blue-300 to-emerald-400 bg-clip-text text-transparent">What would you like to create?</span>
-		</h2>
-		<div class="grid grid-cols-1 sm:grid-cols-2 gap-8">
-			<button
-				type="button"
-				data-project-type="figurine"
-				onclick="selectProjectType('figurine', this)"
-				class="project-type-card group p-8 border-2 border-slate-600/50 bg-slate-700/30 rounded-2xl hover:border-emerald-500/50 hover:bg-slate-600/30 transition-all duration-300 cursor-pointer text-left backdrop-blur-sm hover:-translate-y-1"
-			>
-				<div class="text-4xl mb-6 group-hover:scale-110 transition-transform duration-300">🎭</div>
-				<h3 class="font-bold text-xl mb-4 text-white group-hover:text-emerald-300 transition-colors duration-300">Figurines & Miniatures</h3>
-				<p class="text-slate-300 leading-relaxed group-hover:text-slate-200 transition-colors duration-300">Character models, gaming miniatures, collectibles</p>
-			</button>
-			<button
-				type="button"
-				data-project-type="prototype"
-				onclick="selectProjectType('prototype', this)"
-				class="project-type-card group p-8 border-2 border-slate-600/50 bg-slate-700/30 rounded-2xl hover:border-emerald-500/50 hover:bg-slate-600/30 transition-all duration-300 cursor-pointer text-left backdrop-blur-sm hover:-translate-y-1"
-			>
-				<div class="text-4xl mb-6 group-hover:scale-110 transition-transform duration-300">⚙️</div>
-				<h3 class="font-bold text-xl mb-4 text-white group-hover:text-emerald-300 transition-colors duration-300">Prototypes & Parts</h3>
-				<p class="text-slate-300 leading-relaxed group-hover:text-slate-200 transition-colors duration-300">Functional parts, prototypes, mechanical components</p>
-			</button>
-			<button
-				type="button"
-				data-project-type="decorative"
-				onclick="selectProjectType('decorative', this)"
-				class="project-type-card group p-8 border-2 border-slate-600/50 bg-slate-700/30 rounded-2xl hover:border-emerald-500/50 hover:bg-slate-600/30 transition-all duration-300 cursor-pointer text-left backdrop-blur-sm hover:-translate-y-1"
-			>
-				<div class="text-4xl mb-6 group-hover:scale-110 transition-transform duration-300">🏺</div>
-				<h3 class="font-bold text-xl mb-4 text-white group-hover:text-emerald-300 transition-colors duration-300">Decorative Items</h3>
-				<p class="text-slate-300 leading-relaxed group-hover:text-slate-200 transition-colors duration-300">Home decor, art pieces, ornaments</p>
-			</button>
-			<button
-				type="button"
-				data-project-type="custom"
-				onclick="selectProjectType('custom', this)"
-				class="project-type-card group p-8 border-2 border-slate-600/50 bg-slate-700/30 rounded-2xl hover:border-emerald-500/50 hover:bg-slate-600/30 transition-all duration-300 cursor-pointer text-left backdrop-blur-sm hover:-translate-y-1"
-			>
-				<div class="text-4xl mb-6 group-hover:scale-110 transition-transform duration-300">✨</div>
-				<h3 class="font-bold text-xl mb-4 text-white group-hover:text-emerald-300 transition-colors duration-300">Something Else</h3>
-				<p class="text-slate-300 leading-relaxed group-hover:text-slate-200 transition-colors duration-300">Unique projects, custom designs, special requests</p>
-			</button>
+		@stepHeading("What can we make for you?")
+		<div id="project-type" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+			@projectTypeCard("file", "📁", "Print my 3D file", "You have an STL, 3MF, STEP or OBJ file ready to print.")
+			@projectTypeCard("part", "⚙️", "Part or replacement", "Brackets, clips, knobs, prototypes and other working parts.")
+			@projectTypeCard("figurine", "🐉", "Figurine or collectible", "Characters, animals, miniatures and display pieces.")
+			@projectTypeCard("branded", "🏷️", "Branded or promotional", "Items with your logo or text for a business, team or event.")
+			@projectTypeCard("decorative", "🏺", "Gift or home decor", "Personalized gifts, ornaments, signs and decorations.")
+			@projectTypeCard("custom", "✨", "Something else", "Describe your idea and we'll tell you what's possible.")
 		</div>
 	</div>
 }
 
 templ StepLeadCapture() {
 	<div>
-		<h2 class="text-3xl font-bold text-white mb-8 text-center">
-			<span class="bg-gradient-to-r from-blue-300 to-emerald-400 bg-clip-text text-transparent">Let's Get Started!</span>
-		</h2>
-		<p class="text-center text-slate-300 mb-10 max-w-lg mx-auto">
-			We'll use this to send you updates about your quote and keep your progress saved.
+		@stepHeading("Who should we send the quote to?")
+		<div class="grid grid-cols-1 sm:grid-cols-2 gap-6 max-w-2xl mx-auto">
+			<div>
+				<label for="name" class="block text-sm font-medium text-slate-300 mb-2">Your name *</label>
+				<input type="text" id="name" name="name" required autocomplete="name" class={ inputClass }/>
+			</div>
+			<div>
+				<label for="email" class="block text-sm font-medium text-slate-300 mb-2">Email address *</label>
+				<input type="email" id="email" name="email" required autocomplete="email" class={ inputClass }/>
+			</div>
+			<div>
+				<label for="phone" class="block text-sm font-medium text-slate-300 mb-2">Phone (optional)</label>
+				<input type="tel" id="phone" name="phone" autocomplete="tel" class={ inputClass }/>
+			</div>
+			<div>
+				<label for="business-name" class="block text-sm font-medium text-slate-300 mb-2">Business or organization (optional)</label>
+				<input type="text" id="business-name" name="business-name" autocomplete="organization" class={ inputClass }/>
+			</div>
+		</div>
+		<p class="text-center text-sm text-slate-400 mt-8 max-w-lg mx-auto">
+			We'll save your progress so you can come back and finish later. We only use your details for this quote.
 		</p>
-		<div class="space-y-6 max-w-md mx-auto">
-			<!-- Name -->
-			<div>
-				<label for="name" class="block text-sm font-medium text-slate-300 mb-2">Your Name *</label>
-				<input
-					type="text"
-					id="name"
-					name="name"
-					required
-					class="w-full px-4 py-3 bg-slate-700/50 border border-slate-600/50 rounded-xl text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/50 focus:border-emerald-500/50 backdrop-blur-sm transition-all duration-300"
-					placeholder="John Doe"
-				/>
-			</div>
-			<!-- Email -->
-			<div>
-				<label for="email" class="block text-sm font-medium text-slate-300 mb-2">Email Address *</label>
-				<input
-					type="email"
-					id="email"
-					name="email"
-					required
-					class="w-full px-4 py-3 bg-slate-700/50 border border-slate-600/50 rounded-xl text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/50 focus:border-emerald-500/50 backdrop-blur-sm transition-all duration-300"
-					placeholder="john@example.com"
-				/>
-			</div>
-		</div>
-		<!-- Benefits -->
-		<div class="mt-10 bg-slate-800/30 border border-slate-600/30 rounded-xl p-6">
-			<h3 class="font-semibold text-emerald-400 mb-4 text-center">Why we need this:</h3>
-			<ul class="space-y-3 text-sm text-slate-300">
-				<li class="flex items-center gap-3">
-					<span class="text-emerald-400">✓</span>
-					<span>Save your progress - come back anytime to finish</span>
-				</li>
-				<li class="flex items-center gap-3">
-					<span class="text-emerald-400">✓</span>
-					<span>Receive your personalized quote within 24 hours</span>
-				</li>
-				<li class="flex items-center gap-3">
-					<span class="text-emerald-400">✓</span>
-					<span>Get updates on your order status</span>
-				</li>
-			</ul>
-		</div>
 	</div>
 }
 
 templ StepModelSelection() {
 	<div>
-		<h2 class="text-3xl font-bold text-white mb-12 text-center">
-			<span class="bg-gradient-to-r from-blue-300 to-emerald-400 bg-clip-text text-transparent">Upload Your 3D Model</span>
-		</h2>
-		<!-- File Upload -->
+		@stepHeading("Do you have a 3D file?")
 		<div class="border-2 border-dashed border-slate-500 rounded-xl p-8 text-center hover:border-emerald-400 transition-colors bg-slate-800/30">
 			<input type="file" id="model-file" accept=".stl,.obj,.3mf,.step,.stp" onchange="handleFileUpload(event)" class="hidden"/>
 			<label for="model-file" class="cursor-pointer">
 				<div class="text-5xl mb-4">📁</div>
-				<p class="text-lg font-semibold text-white mb-2">Drop your 3D file here or click to browse</p>
-				<p class="text-sm text-slate-400">Supports STL, OBJ, 3MF, STEP files (max 50MB)</p>
+				<p class="text-lg font-semibold text-white mb-2">Click to choose your 3D file</p>
+				<p class="text-sm text-slate-400">STL, OBJ, 3MF or STEP, up to 50MB. Printing your own file is usually the cheapest option.</p>
 			</label>
 		</div>
-		<!-- File Info (hidden initially) -->
 		<div id="file-info" class="hidden mt-4 p-4 bg-emerald-900/30 border border-emerald-500/50 rounded-lg">
 			<p class="text-emerald-300">
-				<span class="font-semibold">File uploaded:</span>
+				<span class="font-semibold">File added:</span>
 				<span id="file-name"></span>
 			</p>
 		</div>
-		<!-- No Model Option -->
-		<div class="mt-6 p-4 bg-slate-800/50 border border-slate-600 rounded-lg">
-			<h3 class="font-semibold text-white mb-2">Don't have a 3D model?</h3>
-			<p class="text-sm text-slate-300 mb-3">No problem! We can help create one for you.</p>
+		<div class="mt-6 p-5 bg-slate-800/50 border border-slate-600 rounded-lg">
+			<h3 class="font-semibold text-white mb-2">No file yet?</h3>
+			<p class="text-sm text-slate-300 mb-3">
+				We can design simple models for you. Design work is priced by how complex it is, and we'll include it in your quote.
+			</p>
 			<label class="flex items-center text-slate-300">
 				<input type="checkbox" id="need-design" name="need-design" class="mr-2"/>
-				<span class="text-sm">I need help designing my model (+$25-100 design fee)</span>
+				<span class="text-sm">I need help designing it</span>
 			</label>
 		</div>
-		<!-- Reference Images -->
 		<div class="mt-6">
-			<label class="block text-sm font-medium text-slate-300 mb-2">Reference Images (optional)</label>
+			<label for="reference-images" class="block text-sm font-medium text-slate-300 mb-2">Photos or sketches (optional)</label>
 			<input type="file" id="reference-images" multiple accept="image/*" class="w-full p-2 border border-slate-600 rounded-lg bg-slate-700/50 text-white"/>
-			<p class="text-xs text-slate-400 mt-1">Upload images to help us understand your vision</p>
+			<p class="text-xs text-slate-400 mt-1">A photo of the broken part, a sketch or an example helps us quote it accurately.</p>
 		</div>
 	</div>
+}
+
+templ materialButton(value, name, desc string) {
+	<button
+		type="button"
+		data-material={ value }
+		onclick={ templ.ComponentScript{Call: "updateMaterial('" + value + "')"} }
+		class="material-btn p-4 border-2 border-slate-600 rounded-lg hover:border-blue-500 transition-all text-left bg-slate-800/50"
+	>
+		<h4 class="font-semibold mb-1 text-white">{ name }</h4>
+		<p class="text-sm text-slate-400">{ desc }</p>
+	</button>
+}
+
+templ serviceCheckbox(id, label, desc string) {
+	<label class="flex items-start gap-3 p-4 border border-slate-600 rounded-lg cursor-pointer hover:bg-slate-700/50 bg-slate-800/50">
+		<input type="checkbox" id={ id } class="mt-1"/>
+		<span>
+			<span class="block font-semibold text-white">{ label }</span>
+			<span class="block text-xs text-slate-400">{ desc }</span>
+		</span>
+	</label>
 }
 
 templ StepCustomization() {
 	<div>
-		<h2 class="text-3xl font-bold text-white mb-12 text-center">
-			<span class="bg-gradient-to-r from-blue-300 to-emerald-400 bg-clip-text text-transparent">Customize Your Print</span>
-		</h2>
-		<!-- Material Selection -->
-		<div class="mb-8">
-			<h3 class="font-semibold text-lg mb-4 text-white">Select Material</h3>
-			<div class="grid grid-cols-2 gap-4">
-				<button
-					type="button"
-					data-material="pla"
-					onclick="updateMaterial('pla')"
-					class="material-btn p-4 border-2 border-slate-600 rounded-lg hover:border-blue-500 transition-all text-left bg-slate-800/50"
-				>
-					<h4 class="font-semibold mb-1 text-white">PLA</h4>
-					<p class="text-sm text-slate-400">Eco-friendly, great for display</p>
-					<p class="text-sm font-semibold text-emerald-400 mt-2">From $10</p>
-				</button>
-				<button
-					type="button"
-					data-material="abs"
-					onclick="updateMaterial('abs')"
-					class="material-btn p-4 border-2 border-slate-600 rounded-lg hover:border-blue-500 transition-all text-left bg-slate-800/50"
-				>
-					<h4 class="font-semibold mb-1 text-white">ABS</h4>
-					<p class="text-sm text-slate-400">Durable, heat resistant</p>
-					<p class="text-sm font-semibold text-emerald-400 mt-2">From $15</p>
-				</button>
-				<button
-					type="button"
-					data-material="petg"
-					onclick="updateMaterial('petg')"
-					class="material-btn p-4 border-2 border-slate-600 rounded-lg hover:border-blue-500 transition-all text-left bg-slate-800/50"
-				>
-					<h4 class="font-semibold mb-1 text-white">PETG</h4>
-					<p class="text-sm text-slate-400">Strong, chemical resistant</p>
-					<p class="text-sm font-semibold text-emerald-400 mt-2">From $20</p>
-				</button>
-				<button
-					type="button"
-					data-material="tpu"
-					onclick="updateMaterial('tpu')"
-					class="material-btn p-4 border-2 border-slate-600 rounded-lg hover:border-blue-500 transition-all text-left bg-slate-800/50"
-				>
-					<h4 class="font-semibold mb-1 text-white">TPU</h4>
-					<p class="text-sm text-slate-400">Flexible, rubber-like</p>
-					<p class="text-sm font-semibold text-emerald-400 mt-2">From $25</p>
-				</button>
+		@stepHeading("Tell us the details")
+		<div class="grid grid-cols-1 sm:grid-cols-3 gap-6 mb-8">
+			<div>
+				<label for="quantity" class="block text-sm font-medium text-slate-300 mb-2">How many? *</label>
+				<input type="number" id="quantity" name="quantity" min="1" max="1000000" step="1" value="1" inputmode="numeric" class={ inputClass }/>
+			</div>
+			<div class="sm:col-span-2">
+				<label for="size" class="block text-sm font-medium text-slate-300 mb-2">Approximate size (optional)</label>
+				<input type="text" id="size" name="size" maxlength="100" placeholder="For example: about 4 inches tall" class={ inputClass }/>
 			</div>
 		</div>
-		<!-- Size Selection -->
-		<div class="mb-8">
-			<h3 class="font-semibold text-lg mb-4 text-white">Select Size</h3>
-			<div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
-				<button
-					type="button"
-					data-size="small"
-					onclick="updateSize('small')"
-					class="size-btn p-4 border-2 border-slate-600 rounded-lg hover:border-blue-500 transition-all bg-slate-800/50"
-				>
-					<div class="text-2xl mb-2">📏</div>
-					<p class="font-semibold text-white">Small</p>
-					<p class="text-xs text-slate-400">&lt; 5cm</p>
-				</button>
-				<button
-					type="button"
-					data-size="medium"
-					onclick="updateSize('medium')"
-					class="size-btn p-4 border-2 border-slate-600 rounded-lg hover:border-blue-500 transition-all bg-slate-800/50"
-				>
-					<div class="text-2xl mb-2">📐</div>
-					<p class="font-semibold text-white">Medium</p>
-					<p class="text-xs text-slate-400">5-10cm</p>
-				</button>
-				<button
-					type="button"
-					data-size="large"
-					onclick="updateSize('large')"
-					class="size-btn p-4 border-2 border-slate-600 rounded-lg hover:border-blue-500 transition-all bg-slate-800/50"
-				>
-					<div class="text-2xl mb-2">📦</div>
-					<p class="font-semibold text-white">Large</p>
-					<p class="text-xs text-slate-400">10-20cm</p>
-				</button>
-				<button
-					type="button"
-					data-size="xlarge"
-					onclick="updateSize('xlarge')"
-					class="size-btn p-4 border-2 border-slate-600 rounded-lg hover:border-blue-500 transition-all bg-slate-800/50"
-				>
-					<div class="text-2xl mb-2">🏗️</div>
-					<p class="font-semibold text-white">X-Large</p>
-					<p class="text-xs text-slate-400">&gt; 20cm</p>
-				</button>
+		<div id="material" class="mb-8">
+			<h3 class="font-semibold text-lg mb-4 text-white">Material</h3>
+			<div class="grid grid-cols-2 lg:grid-cols-3 gap-4">
+				@materialButton("not-sure", "Not sure", "We'll recommend one")
+				@materialButton("pla", "PLA", "Display pieces, gifts and prototypes")
+				@materialButton("petg", "PETG", "Tougher, handles moisture")
+				@materialButton("abs-asa", "ABS or ASA", "Heat and outdoor use")
+				@materialButton("tpu", "TPU", "Flexible, rubber-like")
+				@materialButton("carbon-fiber", "Carbon fiber", "Stiff, strong parts (nylon or PPS)")
 			</div>
 		</div>
-		<!-- Color Selection -->
 		<div class="mb-8">
-			<h3 class="font-semibold text-lg mb-4 text-white">Choose Color</h3>
-			<div class="flex flex-wrap gap-3">
-				<button type="button" data-color="red" onclick="selectColor('red')" class="color-btn w-12 h-12 rounded-full bg-red-500 border-2 border-slate-600 hover:border-blue-500 transition-all"></button>
-				<button type="button" data-color="blue" onclick="selectColor('blue')" class="color-btn w-12 h-12 rounded-full bg-blue-500 border-2 border-slate-600 hover:border-blue-500 transition-all"></button>
-				<button type="button" data-color="green" onclick="selectColor('green')" class="color-btn w-12 h-12 rounded-full bg-green-500 border-2 border-slate-600 hover:border-blue-500 transition-all"></button>
-				<button type="button" data-color="yellow" onclick="selectColor('yellow')" class="color-btn w-12 h-12 rounded-full bg-yellow-500 border-2 border-slate-600 hover:border-blue-500 transition-all"></button>
-				<button type="button" data-color="purple" onclick="selectColor('purple')" class="color-btn w-12 h-12 rounded-full bg-purple-500 border-2 border-slate-600 hover:border-blue-500 transition-all"></button>
-				<button type="button" data-color="black" onclick="selectColor('black')" class="color-btn w-12 h-12 rounded-full bg-gray-800 border-2 border-slate-600 hover:border-blue-500 transition-all"></button>
-				<button type="button" data-color="white" onclick="selectColor('white')" class="color-btn w-12 h-12 rounded-full bg-white border-2 border-slate-600 hover:border-blue-500 transition-all"></button>
-				<button type="button" data-color="orange" onclick="selectColor('orange')" class="color-btn w-12 h-12 rounded-full bg-orange-500 border-2 border-slate-600 hover:border-blue-500 transition-all"></button>
+			<label for="color" class="block text-sm font-medium text-slate-300 mb-2">Colors (optional)</label>
+			<input type="text" id="color" name="color" maxlength="100" placeholder="For example: black, or red and white" class={ inputClass }/>
+		</div>
+		<div class="mb-8">
+			<h3 class="font-semibold text-lg mb-4 text-white">Extras</h3>
+			<div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+				@serviceCheckbox("service-branding", "Add a logo or text", "Your branding printed into the piece")
+				@serviceCheckbox("service-assembly", "Assembly", "We put multi-part items together for you")
 			</div>
 		</div>
-		<!-- Additional Options -->
-		<div class="mb-8">
-			<h3 class="font-semibold text-lg mb-4 text-white">Additional Options</h3>
-			<div class="space-y-3">
-				<label class="flex items-center text-slate-300">
-					<input type="checkbox" id="rush" name="rush" class="mr-3"/>
-					<span>Rush order - 24hr turnaround (+50%)</span>
-				</label>
+		<div class="grid grid-cols-1 sm:grid-cols-3 gap-6 mb-8">
+			<div>
+				<label for="needed-by" class="block text-sm font-medium text-slate-300 mb-2">Needed by (optional)</label>
+				<input type="date" id="needed-by" name="needed-by" class={ inputClass + " [color-scheme:dark]" }/>
+			</div>
+			<div>
+				<label for="ship-to" class="block text-sm font-medium text-slate-300 mb-2">Ship to ZIP or country</label>
+				<input type="text" id="ship-to" name="ship-to" maxlength="100" autocomplete="postal-code" placeholder="54727" class={ inputClass }/>
+			</div>
+			<div>
+				<label for="budget" class="block text-sm font-medium text-slate-300 mb-2">Budget (optional)</label>
+				<input type="text" id="budget" name="budget" maxlength="100" placeholder="For example: under $200" class={ inputClass }/>
 			</div>
 		</div>
-		<!-- Timeline -->
-		<div class="mb-8">
-			<h3 class="font-semibold text-lg mb-4 text-white">When do you need this?</h3>
-			<div class="grid grid-cols-2 gap-4">
-				<label class="flex items-center p-3 border border-slate-600 rounded-lg cursor-pointer hover:bg-slate-700/50 bg-slate-800/50">
-					<input type="radio" id="timeline-standard" name="timeline" value="standard" class="mr-3" checked/>
-					<div>
-						<p class="font-semibold text-white">Standard</p>
-						<p class="text-xs text-slate-400">Regular pricing, time frame in your quote</p>
-					</div>
-				</label>
-				<label class="flex items-center p-3 border border-slate-600 rounded-lg cursor-pointer hover:bg-slate-700/50 bg-slate-800/50">
-					<input type="radio" id="timeline-rush" name="timeline" value="rush" class="mr-3"/>
-					<div>
-						<p class="font-semibold text-white">Rush (24-48 hours)</p>
-						<p class="text-xs text-slate-400">+50% rush fee</p>
-					</div>
-				</label>
-			</div>
-		</div>
-		<!-- Project Description -->
-		<div class="mb-8">
-			<label for="description" class="block text-sm font-medium text-slate-300 mb-2">Project Description (optional)</label>
+		<div>
+			<label for="description" class="block text-sm font-medium text-slate-300 mb-2">Describe your project *</label>
 			<textarea
 				id="description"
 				name="description"
-				rows="3"
-				class="w-full px-4 py-3 bg-slate-700/50 border border-slate-600/50 rounded-xl text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/50 focus:border-emerald-500/50 backdrop-blur-sm transition-all duration-300"
-				placeholder="Any special requirements, deadlines, or details about your project..."
+				rows="5"
+				maxlength="5000"
+				class={ inputClass }
+				placeholder="What is it for, how will it be used, and anything else we should know..."
 			></textarea>
-		</div>
-		<!-- Price Estimate -->
-		<div class="p-4 bg-slate-800/50 border border-slate-600 rounded-lg">
-			<p class="text-lg font-semibold text-white">
-				Estimated Price: <span id="price-estimate" class="text-2xl text-emerald-400">$10 - $50</span>
-			</p>
-			<p class="text-sm text-slate-400 mt-1">Final price confirmed after review</p>
 		</div>
 	</div>
 }
 
-// StepContactInfo is no longer used - name/email is now in StepLeadCapture
-templ StepContactInfo() {
-	<div>
-		<h2 class="text-3xl font-bold text-white mb-12 text-center">
-			<span class="bg-gradient-to-r from-blue-300 to-emerald-400 bg-clip-text text-transparent">Your Contact Information</span>
-		</h2>
-		<div class="space-y-6">
-			<!-- Name -->
-			<div>
-				<label for="name" class="block text-sm font-medium text-slate-300 mb-2">Full Name *</label>
-				<input
-					type="text"
-					id="name"
-					name="name"
-					required
-					class="w-full px-4 py-3 bg-slate-700/50 border border-slate-600/50 rounded-xl text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/50 focus:border-emerald-500/50 backdrop-blur-sm transition-all duration-300"
-					placeholder="John Doe"
-				/>
-			</div>
-			<!-- Email -->
-			<div>
-				<label for="email" class="block text-sm font-medium text-slate-300 mb-2">Email Address *</label>
-				<input
-					type="email"
-					id="email"
-					name="email"
-					required
-					class="w-full px-4 py-3 bg-slate-700/50 border border-slate-600/50 rounded-xl text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/50 focus:border-emerald-500/50 backdrop-blur-sm transition-all duration-300"
-					placeholder="john@example.com"
-				/>
-			</div>
-			<!-- Phone -->
-			<div>
-				<label for="phone" class="block text-sm font-medium text-slate-300 mb-2">Phone Number (optional)</label>
-				<input
-					type="tel"
-					id="phone"
-					name="phone"
-					class="w-full px-4 py-3 bg-slate-700/50 border border-slate-600/50 rounded-xl text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/50 focus:border-emerald-500/50 backdrop-blur-sm transition-all duration-300"
-					placeholder="(555) 123-4567"
-				/>
-			</div>
-			<!-- Project Description -->
-			<div>
-				<label for="description" class="block text-sm font-medium text-slate-300 mb-2">Project Description</label>
-				<textarea
-					id="description"
-					name="description"
-					rows="4"
-					class="w-full px-4 py-3 bg-slate-700/50 border border-slate-600/50 rounded-xl text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/50 focus:border-emerald-500/50 backdrop-blur-sm transition-all duration-300"
-					placeholder="Tell us more about your project, any special requirements, deadlines, etc."
-				></textarea>
-			</div>
-			<!-- Timeline -->
-			<div>
-				<label class="block text-sm font-medium text-slate-300 mb-2">When do you need this?</label>
-				<div class="grid grid-cols-2 gap-4">
-					<label class="flex items-center p-3 border border-slate-600 rounded-lg cursor-pointer hover:bg-slate-700/50 bg-slate-800/50">
-						<input type="radio" id="timeline-standard" name="timeline" value="standard" class="mr-3" checked/>
-						<div>
-							<p class="font-semibold text-white">Standard</p>
-							<p class="text-xs text-slate-400">Regular pricing, time frame in your quote</p>
-						</div>
-					</label>
-					<label class="flex items-center p-3 border border-slate-600 rounded-lg cursor-pointer hover:bg-slate-700/50 bg-slate-800/50">
-						<input type="radio" id="timeline-rush" name="timeline" value="rush" class="mr-3"/>
-						<div>
-							<p class="font-semibold text-white">Rush (24-48 hours)</p>
-							<p class="text-xs text-slate-400">+50% rush fee</p>
-						</div>
-					</label>
-				</div>
-			</div>
-		</div>
+templ reviewRow(label, id string) {
+	<div id={ id + "-row" } class="flex justify-between gap-4">
+		<span class="text-slate-400 shrink-0">{ label }</span>
+		<span id={ id } class="font-semibold text-right text-white break-words"></span>
 	</div>
 }
 
 templ StepReviewSubmit() {
 	<div>
-		<h2 class="text-3xl font-bold text-white mb-12 text-center">
-			<span class="bg-gradient-to-r from-blue-300 to-emerald-400 bg-clip-text text-transparent">Review Your Order</span>
-		</h2>
-		<!-- Order Summary -->
+		@stepHeading("Review your request")
 		<div class="bg-slate-800/50 border border-slate-600 rounded-xl p-6 mb-6">
-			<h3 class="font-semibold text-lg mb-4 text-white">Order Summary</h3>
+			<h3 class="font-semibold text-lg mb-4 text-white">Project</h3>
 			<div class="space-y-3 text-sm">
-				<div class="flex justify-between">
-					<span class="text-slate-400">Project Type:</span>
-					<span id="review-project-type" class="font-semibold text-white"></span>
-				</div>
-				<div class="flex justify-between">
-					<span class="text-slate-400">Material:</span>
-					<span id="review-material" class="font-semibold text-white"></span>
-				</div>
-				<div class="flex justify-between">
-					<span class="text-slate-400">Size:</span>
-					<span id="review-size" class="font-semibold text-white"></span>
-				</div>
-				<div class="flex justify-between">
-					<span class="text-slate-400">Color:</span>
-					<span id="review-color" class="font-semibold text-white"></span>
-				</div>
-				<div class="flex justify-between">
-					<span class="text-slate-400">Timeline:</span>
-					<span id="review-timeline" class="font-semibold text-white"></span>
-				</div>
-				<div id="review-options-row" class="flex justify-between gap-4">
-					<span class="text-slate-400 shrink-0">Options:</span>
-					<span id="review-options" class="font-semibold text-right text-white"></span>
-				</div>
-				<div id="review-file-row" class="flex justify-between gap-4 hidden">
-					<span class="text-slate-400 shrink-0">3D Model:</span>
-					<span id="review-file" class="font-semibold text-right text-white break-all"></span>
-				</div>
-				<div id="review-reference-images-row" class="flex justify-between hidden">
-					<span class="text-slate-400">Reference Images:</span>
-					<span id="review-reference-images" class="font-semibold text-right text-white"></span>
+				@reviewRow("Type", "review-project-type")
+				@reviewRow("Quantity", "review-quantity")
+				@reviewRow("Material", "review-material")
+				@reviewRow("Size", "review-size")
+				@reviewRow("Colors", "review-color")
+				@reviewRow("Extras", "review-options")
+				@reviewRow("Needed by", "review-needed-by")
+				@reviewRow("Ship to", "review-ship-to")
+				@reviewRow("Budget", "review-budget")
+				@reviewRow("3D file", "review-file")
+				@reviewRow("Photos", "review-reference-images")
+			</div>
+			<div class="mt-4 pt-4 border-t border-slate-600">
+				<h4 class="font-semibold text-white mb-2">Contact</h4>
+				<div class="space-y-2 text-sm">
+					@reviewRow("Name", "review-name")
+					@reviewRow("Email", "review-email")
+					@reviewRow("Phone", "review-phone")
+					@reviewRow("Business", "review-business")
 				</div>
 			</div>
 			<div class="mt-4 pt-4 border-t border-slate-600">
-				<h4 class="font-semibold text-white mb-2">Contact Information</h4>
-				<div class="space-y-2 text-sm">
-					<div class="flex justify-between">
-						<span class="text-slate-400">Name:</span>
-						<span id="review-name" class="font-semibold text-white"></span>
-					</div>
-					<div class="flex justify-between">
-						<span class="text-slate-400">Email:</span>
-						<span id="review-email" class="font-semibold text-white"></span>
-					</div>
-					<div id="review-phone-row" class="flex justify-between">
-						<span class="text-slate-400">Phone:</span>
-						<span id="review-phone" class="font-semibold text-white"></span>
-					</div>
-				</div>
-			</div>
-			<div id="review-description-section" class="mt-4 pt-4 border-t border-slate-600 hidden">
-				<h4 class="font-semibold text-white mb-2">Project Details</h4>
-				<p id="review-description" class="text-sm text-slate-300"></p>
-			</div>
-			<div class="mt-6 pt-4 border-t border-slate-600">
-				<div class="flex justify-between text-lg font-semibold">
-					<span class="text-white">Estimated Total:</span>
-					<span class="text-emerald-400">Quote Pending</span>
-				</div>
-				<p class="text-xs text-slate-400 mt-2">
-					We'll send you a detailed quote within 24 hours
-				</p>
+				<h4 class="font-semibold text-white mb-2">Description</h4>
+				<p id="review-description" class="text-sm text-slate-300 whitespace-pre-line break-words"></p>
 			</div>
 		</div>
-		<!-- Terms Agreement -->
 		<div class="mb-6">
 			<label class="flex items-start">
 				<input type="checkbox" id="terms" name="terms" required class="mt-1 mr-3"/>
@@ -714,21 +478,17 @@ templ StepReviewSubmit() {
 				</span>
 			</label>
 		</div>
-		<!-- reCAPTCHA Privacy Notice -->
 		<p class="text-xs text-slate-400 text-center leading-relaxed mb-6">
 			This site is protected by reCAPTCHA and the Google
 			<a href="https://policies.google.com/privacy" class="text-blue-400 hover:text-blue-300 underline" target="_blank" rel="noopener noreferrer">Privacy Policy</a> and
 			<a href="https://policies.google.com/terms" class="text-blue-400 hover:text-blue-300 underline" target="_blank" rel="noopener noreferrer">Terms of Service</a> apply.
 		</p>
-		<!-- What Happens Next -->
 		<div class="bg-slate-800/50 border border-emerald-500/30 rounded-xl p-6">
-			<h3 class="font-semibold text-emerald-400 mb-3">What Happens Next?</h3>
-			<ol class="space-y-2 text-sm text-slate-300">
-				<li>1. We'll review your request and 3D model</li>
-				<li>2. You'll receive a detailed quote within 24 hours</li>
-				<li>3. Once approved, we'll begin production</li>
-				<li>4. You'll receive updates throughout the process</li>
-				<li>5. Your custom print will be shipped to you!</li>
+			<h3 class="font-semibold text-emerald-400 mb-3">What happens next</h3>
+			<ol class="space-y-2 text-sm text-slate-300 list-decimal list-inside">
+				<li>We review your request and any files.</li>
+				<li>We email you a price and time frame, or ask questions if we need more detail.</li>
+				<li>Once you approve the quote, we start printing.</li>
 			</ol>
 		</div>
 	</div>
