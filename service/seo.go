@@ -32,7 +32,7 @@ type sitemapURLSet struct {
 
 // sitemapStaticPaths are the public pages that search engines should index.
 var sitemapStaticPaths = []string{
-	"/", "/shop", "/capabilities", "/wholesale", "/custom", "/portfolio",
+	"/", "/shop", "/capabilities", "/wholesale", "/brands", "/custom", "/portfolio",
 	"/about", "/contact",
 	"/shipping", "/custom-policy", "/privacy", "/terms",
 }
