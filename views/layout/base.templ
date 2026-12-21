@@ -447,6 +447,11 @@ templ Analytics(b brand.Brand) {
 			gtag('config', JSON.parse(document.getElementById('ga-id').textContent));
 		</script>
 	}
+	@MetaPixel(b)
+}
+
+// MetaPixel loads the Meta Pixel for brands that have one.
+templ MetaPixel(b brand.Brand) {
 	if b.MetaPixelID != "" {
 		@templ.JSONScript("meta-pixel-id", b.MetaPixelID)
 		<script>

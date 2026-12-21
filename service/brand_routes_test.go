@@ -68,6 +68,20 @@ func TestIronPineSitemap(t *testing.T) {
 	assert.NotContains(t, rec.Body.String(), "/custom")
 }
 
+func TestSignupPixelFollowsBrand(t *testing.T) {
+	t.Cleanup(func() { brand.Set(brand.KeyLogans3D) })
+	e, _ := setupTestEcho(t)
+
+	for key, want := range map[string]bool{brand.KeyLogans3D: true, brand.KeyIronPine: false} {
+		brand.Set(key)
+		rec := httptest.NewRecorder()
+		e.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/sign-up", nil))
+		assert.Equal(t, http.StatusOK, rec.Code)
+		assert.Equal(t, want, strings.Contains(rec.Body.String(), "fbq('init'"), key)
+		assert.Equal(t, want, strings.Contains(rec.Body.String(), "1913191856215416"), key)
+	}
+}
+
 func TestHubContactFormSubjects(t *testing.T) {
 	e, _ := setupTestEcho(t)
 
