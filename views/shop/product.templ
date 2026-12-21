@@ -479,7 +479,7 @@ templ Product(c echo.Context, meta layout.PageMeta, product db.Product, category
 		</div>
 		<!-- Share Dialog - Rendered at root level for fullscreen backdrop -->
 		@components.ShareDialog(components.ShareButtonProps{
-			URL:   fmt.Sprintf("https://www.logans3dcreations.com/shop/product/%s", product.Slug),
+			URL:   layout.BuildAbsoluteURL(meta.SiteURL, "/shop/product/"+product.Slug),
 			Title: product.Name,
 			Description: func() string {
 				if product.ShortDescription.Valid {
@@ -488,7 +488,7 @@ templ Product(c echo.Context, meta layout.PageMeta, product db.Product, category
 				if product.Description.Valid {
 					return product.Description.String
 				}
-				return fmt.Sprintf("Check out this amazing %s from Logan's 3D Creations!", product.Name)
+				return fmt.Sprintf("Check out this amazing %s from %s!", product.Name, brand.Current().Name)
 			}(),
 			ImageURL:    meta.OGImageURL,
 			ProductSlug: product.Slug,
