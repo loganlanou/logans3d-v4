@@ -4,10 +4,12 @@ import (
 	"context"
 	"database/sql"
 	"fmt"
+	"html"
 	"net/http"
 
 	"github.com/labstack/echo/v4"
 	"github.com/loganlanou/logans3d-v4/internal/auth"
+	"github.com/loganlanou/logans3d-v4/internal/brand"
 	emailutil "github.com/loganlanou/logans3d-v4/internal/email"
 	"github.com/loganlanou/logans3d-v4/storage/db"
 	"github.com/loganlanou/logans3d-v4/views/account"
@@ -50,13 +52,14 @@ func (h *EmailPreferencesHandler) HandleUnsubscribe(c echo.Context) error {
 	}
 
 	// Return simple success page
-	html := fmt.Sprintf(`
+	b := brand.Current()
+	page := fmt.Sprintf(`
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Unsubscribed - Logan's 3D Creations</title>
+    <title>Unsubscribed - %s</title>
     <style>
         body {
             font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
@@ -87,12 +90,12 @@ func (h *EmailPreferencesHandler) HandleUnsubscribe(c echo.Context) error {
     <p style="font-size: 14px; color: #999; margin-top: 40px;">
         Note: You will still receive important transactional emails like order confirmations.
     </p>
-    <p><a href="/">Return to Logan's 3D Creations</a></p>
+    <p><a href="/">Return to %s</a></p>
 </body>
 </html>
-`, prefs.Email)
+`, html.EscapeString(b.Name), html.EscapeString(prefs.Email), html.EscapeString(b.Name))
 
-	return c.HTML(http.StatusOK, html)
+	return c.HTML(http.StatusOK, page)
 }
 
 // HandleGetEmailPreferences returns the current user's email preferences (JSON API)
@@ -219,7 +222,7 @@ func (h *EmailPreferencesHandler) HandleEmailPreferencesPage(c echo.Context) err
 
 	// Build page metadata
 	meta := layout.NewPageMeta(c, h.queries)
-	meta.Title = "Email Preferences - Logan's 3D Creations"
+	meta.Title = "Email Preferences - " + brand.Current().Name
 	meta.Description = "Manage your email preferences"
 	meta.NoIndex = true
 

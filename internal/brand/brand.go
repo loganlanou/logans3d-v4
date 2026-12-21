@@ -47,6 +47,16 @@ type Brand struct {
 	SiteURL     string
 	Keywords    []string
 
+	// Public contact details. Brands without an email or phone send
+	// customers to the contact form instead.
+	Email      string
+	Phone      string
+	Address    string // mailing address in email footers
+	EmailLine  string // short line under the name in email headers
+	FaviconURL string
+	LogoURL    string // image for email headers and search results
+	OGImageURL string // default picture when a page is shared
+
 	// Endorsement ties a brand back to the parent company in the footer.
 	Endorsement    string
 	EndorsementURL string
@@ -103,6 +113,13 @@ var profiles = map[string]Brand{
 		Description: "Custom 3D printed collectibles, dinosaurs, and more",
 		SiteURL:     "https://www.logans3dcreations.com",
 		Keywords:    []string{"3D printing", "collectibles", "custom", "dinosaurs"},
+		Email:       "prints@logans3dcreations.com",
+		Phone:       "715-703-3768",
+		Address:     "25580 County Highway S, Cadott WI 54727",
+		EmailLine:   "Quality 3D Prints & Designs",
+		FaviconURL:  "/public/images/favicon.png",
+		LogoURL:     "/public/images/favicon.png",
+		OGImageURL:  "/public/images/social/default-og.jpg",
 		Nav: []Link{
 			{"Shop", "/shop"},
 			{"Custom Orders", "/custom"},
@@ -150,6 +167,8 @@ var profiles = map[string]Brand{
 		Description:    "3D-printed firearm accessories made in Wisconsin: rail covers, magazine releases, grips and more. No FFL items. US shipping only.",
 		SiteURL:        "https://www.ironpineprecision.com",
 		Keywords:       []string{"firearm accessories", "3D printed", "picatinny rail covers", "magazine release", "foregrip", "made in Wisconsin"},
+		EmailLine:      "3D-Printed Firearm Accessories",
+		FaviconURL:     "/public/images/ironpine-favicon.svg",
 		Endorsement:    "A Logan's 3D Creations company",
 		EndorsementURL: "https://www.logans3dcreations.com",
 		ThemeClass:     "brand-ironpine",
@@ -232,6 +251,7 @@ func Load(ctx context.Context, q *db.Queries, envKey string) Brand {
 			"site_name":        b.Name,
 			"site_url":         b.SiteURL,
 			"site_description": b.Description,
+			"default_og_image": b.OGImageURL,
 		} {
 			if err := q.SetSiteConfig(ctx, db.SetSiteConfigParams{Key: k, Value: v}); err != nil {
 				slog.Error("failed to save brand site setting", "error", err, "key", k)
@@ -264,6 +284,11 @@ func (b Brand) BodyClass() string {
 		classes = strings.TrimSpace(classes + " checkout-off")
 	}
 	return classes
+}
+
+// URL returns the full public address for a path on this brand's site.
+func (b Brand) URL(path string) string {
+	return b.SiteURL + path
 }
 
 // IsHub reports whether this is the Logan's 3D Creations parent site.

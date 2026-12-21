@@ -1,12 +1,14 @@
 package auth
 
+import "github.com/loganlanou/logans3d-v4/internal/brand"
+
 templ Error(message string, loginURL string) {
 	<!DOCTYPE html>
 	<html lang="en">
 		<head>
 			<meta charset="UTF-8"/>
 			<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-			<title>Authentication Error - Logan's 3D Creations</title>
+			<title>{ "Authentication Error - " + brand.Current().Name }</title>
 			<link rel="stylesheet" href="/public/css/public-styles.css"/>
 		</head>
 		<body>

@@ -38,12 +38,12 @@ const baseEmailTemplate = `
                                     <td align="left" style="vertical-align: middle;">
                                         <table cellpadding="0" cellspacing="0" border="0">
                                             <tr>
-                                                <td style="padding-right: 15px; vertical-align: middle;">
-                                                    <img src="https://www.logans3dcreations.com/public/images/favicon.png" alt="Logan's 3D Creations Logo" width="40" height="40" style="display: block; width: 40px; height: auto;" />
-                                                </td>
+                                                {{if logoURL}}<td style="padding-right: 15px; vertical-align: middle;">
+                                                    <img src="{{logoURL}}" alt="{{brandName}} Logo" width="40" height="40" style="display: block; width: 40px; height: auto;" />
+                                                </td>{{end}}
                                                 <td style="padding-left: 0;">
-                                                    <div style="font-size: 20px; font-weight: bold; color: #ffffff; margin: 0; line-height: 1.1;">Logan's 3D Creations</div>
-                                                    <div style="font-size: 12px; color: rgba(255, 255, 255, 0.9); margin: 2px 0 0 0;">Quality 3D Prints & Designs</div>
+                                                    <div style="font-size: 20px; font-weight: bold; color: #ffffff; margin: 0; line-height: 1.1;">{{brandName}}</div>
+                                                    <div style="font-size: 12px; color: rgba(255, 255, 255, 0.9); margin: 2px 0 0 0;">{{brandLine}}</div>
                                                 </td>
                                             </tr>
                                         </table>
@@ -53,7 +53,7 @@ const baseEmailTemplate = `
                                         <table cellpadding="0" cellspacing="0" border="0">
                                             <tr>
                                                 <td bgcolor="#E85D5D" style="background-color: #E85D5D; padding: 8px 16px; border-radius: 4px;">
-                                                    <a href="https://www.logans3dcreations.com" style="color: #ffffff; text-decoration: none; font-weight: 600; font-size: 14px; display: block; white-space: nowrap;">Visit Store →</a>
+                                                    <a href="{{siteURL}}" style="color: #ffffff; text-decoration: none; font-weight: 600; font-size: 14px; display: block; white-space: nowrap;">Visit Store →</a>
                                                 </td>
                                             </tr>
                                         </table>
@@ -73,25 +73,25 @@ const baseEmailTemplate = `
                     <!-- Footer -->
                     <tr>
                         <td bgcolor="#3D3D3D" style="background-color: #3D3D3D; color: #cccccc; padding: 30px 20px; text-align: center; font-size: 13px;">
-                            <strong style="color: #ffffff; font-size: 15px; display: block; margin-bottom: 15px;">Logan's 3D Creations</strong>
+                            <strong style="color: #ffffff; font-size: 15px; display: block; margin-bottom: 15px;">{{brandName}}</strong>
                             <div style="height: 1px; background-color: #555; margin: 15px 0;"></div>
                             <div style="margin-bottom: 10px;">
-                                <a href="mailto:prints@logans3dcreations.com" style="color: #E85D5D; text-decoration: none;">prints@logans3dcreations.com</a>
+                                {{contactLink}}
                                 <span style="color: #666; margin: 0 8px;">•</span>
-                                <a href="https://www.logans3dcreations.com" style="color: #E85D5D; text-decoration: none;">www.logans3dcreations.com</a>
+                                <a href="{{siteURL}}" style="color: #E85D5D; text-decoration: none;">{{siteHost}}</a>
                             </div>
                             <div style="font-size: 11px; color: #999; margin-bottom: 15px;">
-                                25580 County Highway S, Cadott WI 54727
+                                {{brandAddress}}
                             </div>
                             {{if .UnsubscribeToken}}
                             <div style="margin-top: 15px; padding-top: 15px; border-top: 1px solid #555; font-size: 11px;">
-                                <a href="https://www.logans3dcreations.com/unsubscribe/{{.UnsubscribeToken}}" style="color: #999; text-decoration: none;">
+                                <a href="{{siteURL}}/unsubscribe/{{.UnsubscribeToken}}" style="color: #999; text-decoration: none;">
                                     Unsubscribe from marketing emails
                                 </a>
                             </div>
                             {{end}}
                             <div style="margin-top: 20px; font-size: 11px; color: #999;">
-                                © 2025 Logan's 3D Creations. All rights reserved.
+                                © {{year}} {{brandName}}. All rights reserved.
                             </div>
                         </td>
                     </tr>
@@ -110,7 +110,7 @@ func WrapEmailContent(content string, subject string) (string, error) {
 
 // WrapEmailContentWithUnsubscribe wraps content in the base email template with optional unsubscribe link
 func WrapEmailContentWithUnsubscribe(content string, subject string, unsubscribeToken string) (string, error) {
-	tmpl := template.Must(template.New("base").Parse(baseEmailTemplate))
+	tmpl := template.Must(template.New("base").Funcs(brandFuncs()).Parse(baseEmailTemplate))
 
 	data := BaseEmailData{
 		Content:          template.HTML(content),

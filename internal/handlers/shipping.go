@@ -11,6 +11,7 @@ import (
 	"github.com/google/uuid"
 	"github.com/labstack/echo/v4"
 	"github.com/loganlanou/logans3d-v4/internal/auth"
+	"github.com/loganlanou/logans3d-v4/internal/brand"
 	"github.com/loganlanou/logans3d-v4/internal/shipping"
 	"github.com/loganlanou/logans3d-v4/storage/db"
 )
@@ -56,6 +57,10 @@ func (h *ShippingHandler) GetShippingRates(c echo.Context) error {
 
 	if req.ShipTo.PostalCode == "" || req.ShipTo.CountryCode == "" {
 		return echo.NewHTTPError(http.StatusBadRequest, "Shipping address is required")
+	}
+
+	if b := brand.Current(); !b.ShipsInternational && !strings.EqualFold(req.ShipTo.CountryCode, "US") {
+		return echo.NewHTTPError(http.StatusBadRequest, b.Name+" ships within the United States only")
 	}
 
 	// Get session ID from cookie

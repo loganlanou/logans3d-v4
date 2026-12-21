@@ -23,7 +23,11 @@ func TestIronPineRoutes(t *testing.T) {
 		{"/", http.StatusOK, "Firearm accessories, printed tough."},
 		{"/about", http.StatusOK, "Built in a Wisconsin print shop"},
 		{"/shop", http.StatusOK, "Shop Firearm Accessories | Iron Pine Precision"},
-		{"/contact", http.StatusOK, ""},
+		{"/contact", http.StatusOK, "Bulk or Dealer Order"},
+		{"/shipping", http.StatusOK, "within the United States only"},
+		{"/terms", http.StatusOK, "legally requires an FFL"},
+		{"/privacy", http.StatusOK, "sell your personal information"},
+		{"/data-deletion", http.StatusOK, "delete your data"},
 		{"/custom", http.StatusNotFound, ""},
 		{"/capabilities", http.StatusNotFound, ""},
 		{"/wholesale", http.StatusNotFound, ""},
@@ -44,6 +48,8 @@ func TestIronPineRoutes(t *testing.T) {
 				assert.Contains(t, body, "brand-ironpine")
 				assert.NotContains(t, body, "G-0DMM8W9JY7", "Logan's analytics must not load on Iron Pine")
 				assert.NotContains(t, body, `href="/custom"`)
+				assert.NotContains(t, body, "prints@logans3dcreations.com")
+				assert.NotContains(t, body, "715-703-3768")
 				assert.False(t, strings.Contains(body, "/public/js/cart.js"))
 			}
 		})
@@ -60,4 +66,16 @@ func TestIronPineSitemap(t *testing.T) {
 	assert.Equal(t, http.StatusOK, rec.Code)
 	assert.NotContains(t, rec.Body.String(), "/wholesale")
 	assert.NotContains(t, rec.Body.String(), "/custom")
+}
+
+func TestHubContactFormSubjects(t *testing.T) {
+	e, _ := setupTestEcho(t)
+
+	rec := httptest.NewRecorder()
+	e.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/contact?subject=wholesale", nil))
+	body := rec.Body.String()
+	assert.Equal(t, http.StatusOK, rec.Code)
+	assert.Contains(t, body, "Workshop Booking")
+	assert.Contains(t, body, "Your business name, what you need")
+	assert.Regexp(t, `<option value="wholesale"[^>]* selected`, body)
 }

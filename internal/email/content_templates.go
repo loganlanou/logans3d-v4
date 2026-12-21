@@ -35,7 +35,7 @@ const customerOrderContentTemplate = `
                     <tr>
                         {{if .ProductImage}}
                         <td style="padding-right: 12px; vertical-align: top;">
-                            <img src="https://www.logans3dcreations.com/public/images/products/{{.ProductImage}}" alt="{{.ProductName}}" width="60" height="60" style="display: block; width: 60px; height: 60px; border-radius: 4px; border: 1px solid #ddd;" />
+                            <img src="{{siteURL}}/public/images/products/{{.ProductImage}}" alt="{{.ProductName}}" width="60" height="60" style="display: block; width: 60px; height: 60px; border-radius: 4px; border: 1px solid #ddd;" />
                         </td>
                         {{end}}
                         <td style="vertical-align: top;">
@@ -92,7 +92,7 @@ const customerOrderContentTemplate = `
     <table cellpadding="0" cellspacing="0" border="0" align="center">
         <tr>
             <td bgcolor="#E85D5D" style="background-color: #E85D5D; padding: 14px 35px; border-radius: 5px;">
-                <a href="https://www.logans3dcreations.com/account/orders/{{.OrderID}}" style="color: white; text-decoration: none; font-weight: 600; font-size: 16px; display: block;">View Order Status</a>
+                <a href="{{siteURL}}/account/orders/{{.OrderID}}" style="color: white; text-decoration: none; font-weight: 600; font-size: 16px; display: block;">View Order Status</a>
             </td>
         </tr>
     </table>
@@ -100,7 +100,7 @@ const customerOrderContentTemplate = `
     <table cellpadding="0" cellspacing="0" border="1" align="center" style="border: 2px solid #E85D5D;">
         <tr>
             <td style="padding: 10px 25px;">
-                <a href="https://www.logans3dcreations.com" style="color: #E85D5D; text-decoration: none; font-weight: 600;">Continue Shopping</a>
+                <a href="{{siteURL}}" style="color: #E85D5D; text-decoration: none; font-weight: 600;">Continue Shopping</a>
             </td>
         </tr>
     </table>
@@ -108,7 +108,7 @@ const customerOrderContentTemplate = `
 
 <div style="text-align: center; margin-top: 30px; padding-top: 20px; border-top: 1px solid #ddd; color: #777; font-size: 14px;">
     <p>If you have any questions about your order, please contact us at<br>
-    <a href="mailto:prints@logans3dcreations.com" style="color: #E85D5D; text-decoration: none;">prints@logans3dcreations.com</a></p>
+    {{contactLink}}</p>
     <p style="font-size: 12px; margin-top: 20px; color: #999;">Payment Intent ID: {{.PaymentIntentID}}</p>
 </div>
 `
@@ -174,7 +174,7 @@ const adminOrderContentTemplate = `
                     <tr>
                         {{if .ProductImage}}
                         <td style="padding-right: 12px; vertical-align: top;">
-                            <img src="https://www.logans3dcreations.com/public/images/products/{{.ProductImage}}" alt="{{.ProductName}}" width="60" height="60" style="display: block; width: 60px; height: 60px; border-radius: 4px; border: 1px solid #ddd;" />
+                            <img src="{{siteURL}}/public/images/products/{{.ProductImage}}" alt="{{.ProductName}}" width="60" height="60" style="display: block; width: 60px; height: 60px; border-radius: 4px; border: 1px solid #ddd;" />
                         </td>
                         {{end}}
                         <td style="vertical-align: top;">
@@ -264,7 +264,7 @@ const adminOrderContentTemplate = `
     <table cellpadding="0" cellspacing="0" border="0" align="center">
         <tr>
             <td bgcolor="#FF9800" style="background-color: #FF9800; padding: 12px 30px; border-radius: 5px;">
-                <a href="https://www.logans3dcreations.com/admin/orders/{{.OrderID}}" style="color: white; text-decoration: none; font-weight: 600; display: block;">View Order</a>
+                <a href="{{siteURL}}/admin/orders/{{.OrderID}}" style="color: white; text-decoration: none; font-weight: 600; display: block;">View Order</a>
             </td>
         </tr>
     </table>
@@ -281,7 +281,7 @@ const adminOrderContentTemplate = `
                 <li>Update order status when shipped</li>
             </ol>
             <p style="margin-top: 20px; font-size: 12px; color: #999;">
-                This is an automated notification from Logan's 3D Creations order system.
+                This is an automated notification from {{brandName}} order system.
             </p>
         </td>
     </tr>
@@ -321,7 +321,7 @@ const abandonedCartRecovery1HrTemplate = `
                     <tr>
                         {{if .ProductImage}}
                         <td style="padding-right: 12px; vertical-align: top;">
-                            <img src="https://www.logans3dcreations.com/public/images/products/{{.ProductImage}}" alt="{{.ProductName}}" width="60" height="60" style="display: block; width: 60px; height: 60px; border-radius: 4px; border: 1px solid #ddd;" />
+                            <img src="{{siteURL}}/public/images/products/{{.ProductImage}}" alt="{{.ProductName}}" width="60" height="60" style="display: block; width: 60px; height: 60px; border-radius: 4px; border: 1px solid #ddd;" />
                         </td>
                         {{end}}
                         <td style="vertical-align: top;">{{.ProductName}}</td>
@@ -348,7 +348,7 @@ const abandonedCartRecovery1HrTemplate = `
     <table cellpadding="0" cellspacing="0" border="0" align="center">
         <tr>
             <td bgcolor="#E85D5D" style="background-color: #E85D5D; padding: 16px 40px; border-radius: 5px;">
-                <a href="https://www.logans3dcreations.com/cart?token={{.TrackingToken}}" style="color: white; text-decoration: none; font-weight: 600; font-size: 18px; display: block;">Complete Your Order</a>
+                <a href="{{siteURL}}/cart?token={{.TrackingToken}}" style="color: white; text-decoration: none; font-weight: 600; font-size: 18px; display: block;">Complete Your Order</a>
             </td>
         </tr>
     </table>
@@ -356,7 +356,7 @@ const abandonedCartRecovery1HrTemplate = `
 
 <div style="text-align: center; margin-top: 30px; padding-top: 20px; border-top: 1px solid #ddd; color: #777; font-size: 14px;">
     <p>Have questions? We're here to help!<br>
-    <a href="mailto:prints@logans3dcreations.com" style="color: #E85D5D; text-decoration: none;">prints@logans3dcreations.com</a></p>
+    {{contactLink}}</p>
 </div>
 `
 
@@ -393,7 +393,7 @@ const abandonedCartRecovery24HrTemplate = `
                     <tr>
                         {{if .ProductImage}}
                         <td style="padding-right: 12px; vertical-align: top;">
-                            <img src="https://www.logans3dcreations.com/public/images/products/{{.ProductImage}}" alt="{{.ProductName}}" width="60" height="60" style="display: block; width: 60px; height: 60px; border-radius: 4px; border: 1px solid #ddd;" />
+                            <img src="{{siteURL}}/public/images/products/{{.ProductImage}}" alt="{{.ProductName}}" width="60" height="60" style="display: block; width: 60px; height: 60px; border-radius: 4px; border: 1px solid #ddd;" />
                         </td>
                         {{end}}
                         <td style="vertical-align: top;">{{.ProductName}}</td>
@@ -448,7 +448,7 @@ const abandonedCartRecovery24HrTemplate = `
     <table cellpadding="0" cellspacing="0" border="0" align="center">
         <tr>
             <td bgcolor="#E85D5D" style="background-color: #E85D5D; padding: 16px 40px; border-radius: 5px;">
-                <a href="https://www.logans3dcreations.com/cart?token={{.TrackingToken}}{{if .PromoCode}}&promo={{.PromoCode}}{{end}}" style="color: white; text-decoration: none; font-weight: 600; font-size: 18px; display: block;">{{if .PromoCode}}Claim Your 5% Discount{{else}}Return to Cart{{end}}</a>
+                <a href="{{siteURL}}/cart?token={{.TrackingToken}}{{if .PromoCode}}&promo={{.PromoCode}}{{end}}" style="color: white; text-decoration: none; font-weight: 600; font-size: 18px; display: block;">{{if .PromoCode}}Claim Your 5% Discount{{else}}Return to Cart{{end}}</a>
             </td>
         </tr>
     </table>
@@ -456,7 +456,7 @@ const abandonedCartRecovery24HrTemplate = `
 
 <div style="text-align: center; margin-top: 30px; padding-top: 20px; border-top: 1px solid #ddd; color: #777; font-size: 14px;">
     <p>Questions? We're here to help!<br>
-    <a href="mailto:prints@logans3dcreations.com" style="color: #E85D5D; text-decoration: none;">prints@logans3dcreations.com</a></p>
+    {{contactLink}}</p>
 </div>
 `
 
@@ -493,7 +493,7 @@ const abandonedCartRecovery72HrTemplate = `
                     <tr>
                         {{if .ProductImage}}
                         <td style="padding-right: 12px; vertical-align: top;">
-                            <img src="https://www.logans3dcreations.com/public/images/products/{{.ProductImage}}" alt="{{.ProductName}}" width="60" height="60" style="display: block; width: 60px; height: 60px; border-radius: 4px; border: 1px solid #ddd;" />
+                            <img src="{{siteURL}}/public/images/products/{{.ProductImage}}" alt="{{.ProductName}}" width="60" height="60" style="display: block; width: 60px; height: 60px; border-radius: 4px; border: 1px solid #ddd;" />
                         </td>
                         {{end}}
                         <td style="vertical-align: top;">{{.ProductName}}</td>
@@ -540,7 +540,7 @@ const abandonedCartRecovery72HrTemplate = `
     <table cellpadding="0" cellspacing="0" border="0" align="center">
         <tr>
             <td bgcolor="#E85D5D" style="background-color: #E85D5D; padding: 18px 45px; border-radius: 5px;">
-                <a href="https://www.logans3dcreations.com/cart?token={{.TrackingToken}}{{if .PromoCode}}&promo={{.PromoCode}}{{end}}" style="color: white; text-decoration: none; font-weight: 700; font-size: 20px; display: block;">{{if .PromoCode}}Claim 5% Off Now{{else}}Complete Order Now{{end}}</a>
+                <a href="{{siteURL}}/cart?token={{.TrackingToken}}{{if .PromoCode}}&promo={{.PromoCode}}{{end}}" style="color: white; text-decoration: none; font-weight: 700; font-size: 20px; display: block;">{{if .PromoCode}}Claim 5% Off Now{{else}}Complete Order Now{{end}}</a>
             </td>
         </tr>
     </table>
@@ -549,7 +549,7 @@ const abandonedCartRecovery72HrTemplate = `
 
 <div style="text-align: center; margin-top: 30px; padding-top: 20px; border-top: 1px solid #ddd; color: #777; font-size: 14px;">
     <p>Need assistance? Contact us anytime!<br>
-    <a href="mailto:prints@logans3dcreations.com" style="color: #E85D5D; text-decoration: none;">prints@logans3dcreations.com</a></p>
+    {{contactLink}}</p>
 </div>
 `
 
@@ -644,7 +644,7 @@ const quoteRequestContentTemplate = `
 </div>
 
 <div style="text-align: center; margin: 30px 0;">
-    <a href="https://logans3dcreations.com/admin/quotes" style="display: inline-block; background-color: #10B981; color: white; padding: 12px 30px; border-radius: 8px; text-decoration: none; font-weight: 600;">View Quote in Admin</a>
+    <a href="{{siteURL}}/admin/quotes" style="display: inline-block; background-color: #10B981; color: white; padding: 12px 30px; border-radius: 8px; text-decoration: none; font-weight: 600;">View Quote in Admin</a>
 </div>
 `
 
@@ -709,7 +709,7 @@ const quoteRequestCustomerConfirmationTemplate = `
     <table cellpadding="0" cellspacing="0" border="0" align="center">
         <tr>
             <td bgcolor="#E85D5D" style="background-color: #E85D5D; padding: 14px 35px; border-radius: 5px;">
-                <a href="https://www.logans3dcreations.com/shop" style="color: white; text-decoration: none; font-weight: 600; font-size: 16px; display: block;">Browse Shop</a>
+                <a href="{{siteURL}}/shop" style="color: white; text-decoration: none; font-weight: 600; font-size: 16px; display: block;">Browse Shop</a>
             </td>
         </tr>
     </table>
@@ -717,7 +717,7 @@ const quoteRequestCustomerConfirmationTemplate = `
 
 <div style="text-align: center; margin-top: 30px; padding-top: 20px; border-top: 1px solid #ddd; color: #777; font-size: 14px;">
     <p>Have questions? Just reply to this email or contact us at<br>
-    <a href="mailto:prints@logans3dcreations.com" style="color: #E85D5D; text-decoration: none;">prints@logans3dcreations.com</a></p>
+    {{contactLink}}</p>
 </div>
 `
 
@@ -800,7 +800,7 @@ const quoteDraftRecoveryTemplate = `
 
 <div style="text-align: center; margin-top: 30px; padding-top: 20px; border-top: 1px solid #ddd; color: #777; font-size: 14px;">
     <p>Questions? We're here to help!<br>
-    <a href="mailto:prints@logans3dcreations.com" style="color: #E85D5D; text-decoration: none;">prints@logans3dcreations.com</a></p>
+    {{contactLink}}</p>
 </div>
 `
 
@@ -812,7 +812,7 @@ const welcomeCouponContentTemplate = `
             <td bgcolor="#10b981" style="background-color: #10b981; color: white; padding: 8px 20px; border-radius: 25px; font-weight: 700; font-size: 16px;">🎉 WELCOME GIFT</td>
         </tr>
     </table>
-    <h1 style="color: #E85D5D; margin: 10px 0; font-size: 32px;">Welcome to Logans 3D Creations!</h1>
+    <h1 style="color: #E85D5D; margin: 10px 0; font-size: 32px;">Welcome to {{brandName}}!</h1>
     <p style="font-size: 18px; color: #666; margin: 15px 0;">Thanks for signing up! Here's a special gift just for you.</p>
 </div>
 
@@ -834,7 +834,7 @@ const welcomeCouponContentTemplate = `
 </table>
 
 <div style="margin: 35px 0;">
-    <h2 style="color: #555; font-size: 22px; margin-bottom: 20px; text-align: center;">Why Choose Logan's 3D Creations?</h2>
+    <h2 style="color: #555; font-size: 22px; margin-bottom: 20px; text-align: center;">Why Choose {{brandName}}?</h2>
     <table width="100%" cellpadding="0" cellspacing="0" border="0" style="margin: 25px 0;">
         <tr>
             <td style="width: 33%; padding: 20px; text-align: center; vertical-align: top;">
@@ -860,7 +860,7 @@ const welcomeCouponContentTemplate = `
     <table cellpadding="0" cellspacing="0" border="0" align="center">
         <tr>
             <td bgcolor="#E85D5D" style="background-color: #E85D5D; padding: 18px 45px; border-radius: 8px;">
-                <a href="https://www.logans3dcreations.com/shop" style="color: white; text-decoration: none; font-weight: 700; font-size: 18px; display: block;">Start Shopping Now →</a>
+                <a href="{{siteURL}}/shop" style="color: white; text-decoration: none; font-weight: 700; font-size: 18px; display: block;">Start Shopping Now →</a>
             </td>
         </tr>
     </table>
@@ -884,7 +884,7 @@ const welcomeCouponContentTemplate = `
 <div style="text-align: center; margin-top: 35px; padding-top: 25px; border-top: 1px solid #ddd; color: #777; font-size: 14px;">
     <p style="margin: 5px 0;">Questions? We're here to help!</p>
     <p style="margin: 5px 0;">
-        <a href="mailto:prints@logans3dcreations.com" style="color: #E85D5D; text-decoration: none; font-weight: 600;">prints@logans3dcreations.com</a>
+        {{contactLink}}
     </p>
 </div>
 `

@@ -14,6 +14,7 @@ import (
 	"os"
 	"strconv"
 
+	"github.com/loganlanou/logans3d-v4/internal/brand"
 	"github.com/loganlanou/logans3d-v4/storage/db"
 	"github.com/oklog/ulid/v2"
 )
@@ -342,7 +343,7 @@ func (s *Service) SendOrderNotificationToAdmin(data *OrderData) error {
 // RenderCustomerOrderEmail renders the customer order email template for preview
 func RenderCustomerOrderEmail(data *OrderData) (string, error) {
 	// Render the content section
-	tmpl := template.Must(template.New("customer").Funcs(template.FuncMap{
+	tmpl := template.Must(template.New("customer").Funcs(brandFuncs()).Funcs(template.FuncMap{
 		"FormatCents": FormatCents,
 	}).Parse(customerOrderContentTemplate))
 
@@ -359,7 +360,7 @@ func RenderCustomerOrderEmail(data *OrderData) (string, error) {
 // RenderAdminOrderEmail renders the admin order email template for preview
 func RenderAdminOrderEmail(data *OrderData) (string, error) {
 	// Render the content section
-	tmpl := template.Must(template.New("admin").Funcs(template.FuncMap{
+	tmpl := template.Must(template.New("admin").Funcs(brandFuncs()).Funcs(template.FuncMap{
 		"FormatCents": FormatCents,
 	}).Parse(adminOrderContentTemplate))
 
@@ -432,7 +433,7 @@ func (s *Service) SendContactRequestNotification(data *ContactRequestData) error
 
 // RenderContactRequestEmail renders the contact request email template
 func RenderContactRequestEmail(data *ContactRequestData) (string, error) {
-	tmpl := template.Must(template.New("contact").Parse(contactRequestContentTemplate))
+	tmpl := template.Must(template.New("contact").Funcs(brandFuncs()).Parse(contactRequestContentTemplate))
 
 	var content bytes.Buffer
 	if err := tmpl.Execute(&content, data); err != nil {
@@ -506,7 +507,7 @@ func (s *Service) SendQuoteRequestNotification(data *QuoteRequestData) error {
 
 // RenderQuoteRequestEmail renders the quote request email template
 func RenderQuoteRequestEmail(data *QuoteRequestData) (string, error) {
-	tmpl := template.Must(template.New("quote").Parse(quoteRequestContentTemplate))
+	tmpl := template.Must(template.New("quote").Funcs(brandFuncs()).Parse(quoteRequestContentTemplate))
 
 	var content bytes.Buffer
 	if err := tmpl.Execute(&content, data); err != nil {
@@ -526,7 +527,7 @@ func (s *Service) SendQuoteRequestCustomerConfirmation(data *QuoteRequestData) e
 		return err
 	}
 
-	subject := "We've Received Your Custom Quote Request - Logan's 3D Creations"
+	subject := "We've Received Your Custom Quote Request - " + brand.Current().Name
 	email := &Email{
 		To:      []string{data.CustomerEmail},
 		Subject: subject,
@@ -550,7 +551,7 @@ func (s *Service) SendQuoteRequestCustomerConfirmation(data *QuoteRequestData) e
 
 // RenderQuoteRequestCustomerConfirmation renders the customer confirmation email template
 func RenderQuoteRequestCustomerConfirmation(data *QuoteRequestData) (string, error) {
-	tmpl := template.Must(template.New("quote_customer").Parse(quoteRequestCustomerConfirmationTemplate))
+	tmpl := template.Must(template.New("quote_customer").Funcs(brandFuncs()).Parse(quoteRequestCustomerConfirmationTemplate))
 
 	var content bytes.Buffer
 	if err := tmpl.Execute(&content, data); err != nil {
@@ -650,7 +651,7 @@ func RenderAbandonedCartRecovery1Hr(data *AbandonedCartData) (string, error) {
 
 // RenderAbandonedCartRecovery1HrWithToken renders the 1-hour recovery email with unsubscribe token
 func RenderAbandonedCartRecovery1HrWithToken(data *AbandonedCartData, unsubscribeToken string) (string, error) {
-	tmpl := template.Must(template.New("abandoned_1hr").Funcs(template.FuncMap{
+	tmpl := template.Must(template.New("abandoned_1hr").Funcs(brandFuncs()).Funcs(template.FuncMap{
 		"FormatCents": FormatCents,
 		"ne":          func(a, b int64) bool { return a != b },
 	}).Parse(abandonedCartRecovery1HrTemplate))
@@ -670,7 +671,7 @@ func RenderAbandonedCartRecovery24Hr(data *AbandonedCartData) (string, error) {
 
 // RenderAbandonedCartRecovery24HrWithToken renders the 24-hour recovery email with unsubscribe token
 func RenderAbandonedCartRecovery24HrWithToken(data *AbandonedCartData, unsubscribeToken string) (string, error) {
-	tmpl := template.Must(template.New("abandoned_24hr").Funcs(template.FuncMap{
+	tmpl := template.Must(template.New("abandoned_24hr").Funcs(brandFuncs()).Funcs(template.FuncMap{
 		"FormatCents": FormatCents,
 		"ne":          func(a, b int64) bool { return a != b },
 	}).Parse(abandonedCartRecovery24HrTemplate))
@@ -690,7 +691,7 @@ func RenderAbandonedCartRecovery72Hr(data *AbandonedCartData) (string, error) {
 
 // RenderAbandonedCartRecovery72HrWithToken renders the 72-hour recovery email with unsubscribe token
 func RenderAbandonedCartRecovery72HrWithToken(data *AbandonedCartData, unsubscribeToken string) (string, error) {
-	tmpl := template.Must(template.New("abandoned_72hr").Funcs(template.FuncMap{
+	tmpl := template.Must(template.New("abandoned_72hr").Funcs(brandFuncs()).Funcs(template.FuncMap{
 		"FormatCents": FormatCents,
 		"ne":          func(a, b int64) bool { return a != b },
 	}).Parse(abandonedCartRecovery72HrTemplate))
@@ -733,7 +734,7 @@ func RenderWelcomeCouponEmail(data *WelcomeCouponData) (string, error) {
 
 // RenderWelcomeCouponEmailWithToken renders the welcome coupon email with unsubscribe token
 func RenderWelcomeCouponEmailWithToken(data *WelcomeCouponData, unsubscribeToken string) (string, error) {
-	tmpl := template.Must(template.New("welcome_coupon").Parse(welcomeCouponContentTemplate))
+	tmpl := template.Must(template.New("welcome_coupon").Funcs(brandFuncs()).Parse(welcomeCouponContentTemplate))
 
 	var content bytes.Buffer
 	if err := tmpl.Execute(&content, data); err != nil {
@@ -779,7 +780,7 @@ func (s *Service) SendQuoteDraftRecoveryEmail(ctx context.Context, draft db.Cust
 		Size:          size,
 		Color:         color,
 		CustomMessage: customMessage,
-		ResumeURL:     "https://www.logans3dcreations.com/custom?resume=" + draft.ID,
+		ResumeURL:     brand.Current().URL("/custom?resume=") + draft.ID,
 		DraftID:       draft.ID,
 	}
 
@@ -811,7 +812,7 @@ func (s *Service) SendQuoteDraftRecoveryEmail(ctx context.Context, draft db.Cust
 
 // RenderQuoteDraftRecoveryEmail renders the quote draft recovery email
 func RenderQuoteDraftRecoveryEmail(data *QuoteDraftRecoveryData) (string, error) {
-	tmpl := template.Must(template.New("quote_draft_recovery").Parse(quoteDraftRecoveryTemplate))
+	tmpl := template.Must(template.New("quote_draft_recovery").Funcs(brandFuncs()).Parse(quoteDraftRecoveryTemplate))
 
 	var content bytes.Buffer
 	if err := tmpl.Execute(&content, data); err != nil {

@@ -13,6 +13,7 @@ import (
 
 	"github.com/google/uuid"
 	"github.com/labstack/echo/v4"
+	"github.com/loganlanou/logans3d-v4/internal/brand"
 	"github.com/loganlanou/logans3d-v4/internal/email"
 	"github.com/loganlanou/logans3d-v4/internal/meta"
 	"github.com/loganlanou/logans3d-v4/internal/stripe"
@@ -631,7 +632,7 @@ func (h *PaymentHandler) handleCheckoutCompleted(c echo.Context, session *stripe
 			metaItems,
 			"", // IP address not available in webhook
 			"", // User agent not available in webhook
-			fmt.Sprintf("https://www.logans3dcreations.com/order/%s", orderID),
+			brand.Current().URL("/order/"+orderID),
 		)
 	}
 

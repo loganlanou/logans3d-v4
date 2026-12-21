@@ -64,7 +64,7 @@ templ Base(c echo.Context, meta PageMeta) {
 			@OrganizationSchema(meta)
 			@Analytics(brand.Current())
 			<!-- Favicon -->
-			<link rel="icon" type="image/png" href="/public/images/favicon.png"/>
+			<link rel="icon" href={ brand.Current().FaviconURL }/>
 			<!-- CSS -->
 			<link rel="stylesheet" href="/public/css/public-styles.css"/>
 			if fonts := brand.Current().FontsURL; fonts != "" {

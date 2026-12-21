@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"github.com/loganlanou/logans3d-v4/components/button"
 	"github.com/loganlanou/logans3d-v4/components/dialog"
+	"github.com/loganlanou/logans3d-v4/internal/brand"
 	"net/url"
 )
 
@@ -287,7 +288,7 @@ templ ShareDialog(props ShareButtonProps) {
 				imageURL: initialData.imageURL || '',
 				productSlug: initialData.productSlug || '',
 				productID: initialData.productID || '',
-				siteURL: initialData.siteURL || 'https://www.logans3dcreations.com',
+				siteURL: initialData.siteURL || window.location.origin,
 				isAdmin: initialData.isAdmin || false,
 				hasVariants: initialData.hasVariants || false,
 
@@ -457,7 +458,7 @@ templ ShareDialog(props ShareButtonProps) {
 func buildShareDialogInitJSON(props ShareButtonProps) string {
 	siteURL := props.SiteURL
 	if siteURL == "" {
-		siteURL = "https://www.logans3dcreations.com"
+		siteURL = brand.Current().SiteURL
 	}
 
 	return fmt.Sprintf(`{

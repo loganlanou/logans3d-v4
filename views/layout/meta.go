@@ -74,10 +74,14 @@ func NewPageMeta(c echo.Context, queries *db.Queries) PageMeta {
 	siteURL := getConfigValue(ctx, queries, "site_url", b.SiteURL)
 	siteName := getConfigValue(ctx, queries, "site_name", b.Name)
 	defaultDescription := getConfigValue(ctx, queries, "site_description", b.Description)
-	defaultOGImage := getConfigValue(ctx, queries, "default_og_image", "/public/images/social/default-og.jpg")
+	defaultOGImage := getConfigValue(ctx, queries, "default_og_image", b.OGImageURL)
 	twitterHandle := getConfigValue(ctx, queries, "twitter_handle", "")
 	facebookPageID := getConfigValue(ctx, queries, "facebook_page_id", "")
 	facebookAppID := getConfigValue(ctx, queries, "facebook_app_id", "")
+
+	if defaultOGImage != "" {
+		defaultOGImage = BuildAbsoluteURL(siteURL, defaultOGImage)
+	}
 
 	// Build canonical URL from request path
 	canonicalURL := BuildAbsoluteURL(siteURL, c.Request().URL.Path)
@@ -93,7 +97,7 @@ func NewPageMeta(c echo.Context, queries *db.Queries) PageMeta {
 		OGType:        "website",
 		OGTitle:       siteName,
 		OGDescription: defaultDescription,
-		OGImageURL:    BuildAbsoluteURL(siteURL, defaultOGImage),
+		OGImageURL:    defaultOGImage,
 		OGURL:         canonicalURL,
 		OGSiteName:    siteName,
 
@@ -101,7 +105,7 @@ func NewPageMeta(c echo.Context, queries *db.Queries) PageMeta {
 		TwitterCard:        "summary_large_image",
 		TwitterTitle:       siteName,
 		TwitterDescription: defaultDescription,
-		TwitterImageURL:    BuildAbsoluteURL(siteURL, defaultOGImage),
+		TwitterImageURL:    defaultOGImage,
 		TwitterSite:        twitterHandle,
 
 		// Facebook
@@ -439,8 +443,9 @@ func (pm PageMeta) OrganizationSchemaData() map[string]interface{} {
 	}
 
 	// Add logo if available
-	logoPath := "/public/images/social/logo-square.png"
-	schema["logo"] = BuildAbsoluteURL(pm.SiteURL, logoPath)
+	if brand.Current().IsHub() {
+		schema["logo"] = BuildAbsoluteURL(pm.SiteURL, "/public/images/social/logo-square.png")
+	}
 
 	// Add social media URLs if available (currently commented out - add when handles are provided)
 	// sameAs := []string{}
