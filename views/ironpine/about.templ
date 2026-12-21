@@ -1,0 +1,58 @@
+package ironpine
+
+import (
+	"github.com/labstack/echo/v4"
+	"github.com/loganlanou/logans3d-v4/views/layout"
+)
+
+var materials = []productLine{
+	{"Carbon fiber nylon", "PA6-CF and PA12-CF for stiff, heat-resistant parts."},
+	{"ASA and PETG", "Tough, weather-resistant plastics for everyday accessories."},
+	{"TPU", "Flexible, grippy material for covers and pads."},
+}
+
+var rules = []string{
+	"We never make or sell firearms, frames, receivers, or any part that legally requires an FFL.",
+	"We ship within the United States only.",
+	"You're responsible for following the laws where you live and shoot.",
+}
+
+// About is the Iron Pine Precision About page.
+templ About(c echo.Context, meta layout.PageMeta) {
+	@layout.Base(c, meta) {
+		<div class="ip-page">
+			<section class="ip-hero">
+				<div class="mx-auto max-w-4xl px-6 py-20">
+					<p class="ip-eyebrow">About us</p>
+					<h1 class="mt-4 text-4xl sm:text-5xl font-bold uppercase">Built in a Wisconsin print shop</h1>
+					<p class="mt-6 text-lg ip-muted">
+						Iron Pine Precision is the firearm accessories line from Logan's 3D Creations, a 3D printing shop in Cadott, Wisconsin. We design, print and check every part in our own shop.
+					</p>
+				</div>
+			</section>
+			<section class="mx-auto max-w-4xl px-6 py-16">
+				<h2 class="text-3xl font-bold uppercase">Materials</h2>
+				<p class="mt-4 ip-muted">We print in engineering plastics, matched to what each part has to do.</p>
+				<div class="mt-8 grid gap-6 md:grid-cols-3">
+					for _, m := range materials {
+						<div class="ip-card p-6">
+							<h3 class="text-lg font-semibold uppercase">{ m.Name }</h3>
+							<p class="mt-2 ip-muted">{ m.Text }</p>
+						</div>
+					}
+				</div>
+			</section>
+			<section class="mx-auto max-w-4xl px-6 pb-20">
+				<h2 class="text-3xl font-bold uppercase">Our rules</h2>
+				<ul class="mt-6 space-y-4">
+					for _, r := range rules {
+						<li class="flex gap-3"><span class="ip-accent">&#9656;</span><span>{ r }</span></li>
+					}
+				</ul>
+				<div class="mt-12">
+					<a href="/contact" class="ip-btn ip-btn-primary">Contact us</a>
+				</div>
+			</section>
+		</div>
+	}
+}

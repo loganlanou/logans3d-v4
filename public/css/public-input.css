@@ -841,3 +841,217 @@
 }
 Note: Only do this if you have the required privacy text on your page
 */
+
+/* ------------------------------------------------------------------
+   Brand themes
+   Each storefront brand adds a class to <body>. Shared pages (shop,
+   product, account) are recolored by remapping Tailwind's color
+   variables, so they need no per-brand markup.
+   ------------------------------------------------------------------ */
+
+/* Short announcement bar under the header */
+.brand-notice {
+  background: #1f2937;
+  color: #f3f4f6;
+  text-align: center;
+  font-size: 0.875rem;
+  padding: 0.5rem 1rem;
+}
+
+.brand-notice a:hover {
+  text-decoration: underline;
+}
+
+/* Brands without online checkout hide their add-to-cart buttons */
+.checkout-off .add-to-cart-btn {
+  display: none !important;
+}
+
+/* Iron Pine Precision: dark and rugged, olive and burnt orange */
+.brand-ironpine {
+  --ip-bg: #0e0f0c;
+  --ip-surface: #171915;
+  --ip-border: #2c2f26;
+  --ip-orange: #d96a1f;
+  --ip-orange-light: #f0a46a;
+  --ip-olive: #7a8644;
+  --ip-olive-light: #b5bf8a;
+  --ip-text: #e7e5de;
+  --ip-muted: #a29e92;
+
+  /* Accents: blues and purples become burnt orange */
+  --color-blue-200: #f6c9a3;
+  --color-blue-300: #f0a46a;
+  --color-blue-400: #e8853d;
+  --color-blue-500: #d96a1f;
+  --color-blue-600: #b95616;
+  --color-blue-700: #964412;
+  --color-purple-500: #d96a1f;
+  --color-purple-600: #b95616;
+  --color-purple-700: #964412;
+  --color-cyan-400: #e8853d;
+  --color-3d-blue: #d96a1f;
+  --color-primary: #d96a1f;
+
+  /* Greens and teals become olive drab */
+  --color-teal-300: #b5bf8a;
+  --color-teal-400: #97a35e;
+  --color-teal-500: #7a8644;
+  --color-teal-600: #5f6b32;
+  --color-teal-700: #4b5427;
+  --color-emerald-400: #b5bf8a;
+  --color-emerald-500: #7a8644;
+  --color-emerald-600: #5f6b32;
+  --color-emerald-700: #4b5427;
+
+  /* Neutrals become warm near-blacks */
+  --color-slate-300: #b3afa3;
+  --color-slate-400: #8d897c;
+  --color-slate-500: #6c695e;
+  --color-slate-600: #4f4d45;
+  --color-slate-700: #36352f;
+  --color-slate-800: #1d1e1a;
+  --color-slate-900: #121310;
+  --color-gray-700: #36352f;
+  --color-gray-800: #1d1e1a;
+  --color-gray-900: #121310;
+
+  background-color: var(--ip-bg);
+  color: var(--ip-text);
+}
+
+.brand-ironpine h1,
+.brand-ironpine h2,
+.brand-ironpine h3,
+.brand-ironpine .font-display,
+.brand-ironpine .nav-link,
+.brand-ironpine .footer-title {
+  font-family: 'Oswald', 'Arial Narrow', sans-serif;
+  letter-spacing: 0.02em;
+}
+
+.brand-ironpine .nav-primary {
+  background: #0b0c09;
+  border-top: 3px solid var(--ip-orange);
+  border-bottom: 1px solid var(--ip-border);
+}
+
+.brand-ironpine .nav-link {
+  text-transform: uppercase;
+}
+
+.brand-ironpine .brand-logo {
+  background: none;
+  animation: none;
+  -webkit-text-fill-color: currentColor;
+  color: var(--ip-text);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.brand-ironpine .footer {
+  background: #0b0c09;
+  border-top: 1px solid var(--ip-border);
+}
+
+.brand-ironpine .footer-title {
+  color: var(--ip-orange);
+  text-transform: uppercase;
+}
+
+.brand-ironpine .brand-notice {
+  background: var(--ip-olive);
+  color: #0e0f0c;
+  font-weight: 600;
+}
+
+/* Iron Pine page building blocks */
+.ip-page {
+  background-color: var(--ip-bg);
+  color: var(--ip-text);
+}
+
+.ip-hero {
+  background:
+    linear-gradient(180deg, rgba(14, 15, 12, 0.2), var(--ip-bg)),
+    repeating-linear-gradient(135deg, #14160f 0 14px, #11130d 14px 28px);
+}
+
+.ip-eyebrow {
+  color: var(--ip-olive-light);
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.ip-muted {
+  color: var(--ip-muted);
+}
+
+.ip-accent {
+  color: var(--ip-orange);
+}
+
+.ip-border-color {
+  border-color: var(--ip-border);
+}
+
+.ip-card {
+  background: var(--ip-surface);
+  border: 1px solid var(--ip-border);
+  border-radius: 0.25rem;
+  transition: border-color 0.2s;
+}
+
+a.ip-card:hover {
+  border-color: var(--ip-orange);
+}
+
+.ip-surface-2 {
+  background: #20221c;
+}
+
+.ip-link {
+  color: var(--ip-orange);
+  font-weight: 600;
+}
+
+.ip-link:hover {
+  color: var(--ip-orange-light);
+}
+
+.ip-btn {
+  display: inline-block;
+  padding: 0.85rem 1.75rem;
+  border-radius: 0.25rem;
+  font-family: 'Oswald', 'Arial Narrow', sans-serif;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  transition: background-color 0.2s, color 0.2s, border-color 0.2s;
+}
+
+.ip-btn-primary {
+  background: var(--ip-orange);
+  color: #0e0f0c;
+}
+
+.ip-btn-primary:hover {
+  background: var(--ip-orange-light);
+}
+
+.ip-btn-outline {
+  border: 1px solid var(--ip-muted);
+  color: var(--ip-text);
+}
+
+.ip-btn-outline:hover {
+  border-color: var(--ip-orange);
+  color: var(--ip-orange);
+}
+
+.ip-cta {
+  background: var(--ip-surface);
+  border-top: 3px solid var(--ip-olive);
+}

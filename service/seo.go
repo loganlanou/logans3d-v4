@@ -10,6 +10,7 @@ import (
 	"net/url"
 
 	"github.com/labstack/echo/v4"
+	"github.com/loganlanou/logans3d-v4/internal/brand"
 	"github.com/loganlanou/logans3d-v4/views/layout"
 )
 
@@ -46,7 +47,11 @@ func (s *Service) handleSitemap(c echo.Context) error {
 		NS:      "http://www.sitemaps.org/schemas/sitemap/0.9",
 		ImageNS: "http://www.google.com/schemas/sitemap-image/1.1",
 	}
+	b := brand.Current()
 	for _, path := range sitemapStaticPaths {
+		if b.Disabled(path) {
+			continue
+		}
 		set.URLs = append(set.URLs, sitemapURL{Loc: layout.BuildAbsoluteURL(siteURL, path)})
 	}
 
@@ -106,7 +111,7 @@ Sitemap: %s
 func (s *Service) siteURL(ctx context.Context) string {
 	value, err := s.storage.Queries.GetSiteConfig(ctx, "site_url")
 	if err != nil || value == "" {
-		return "https://www.logans3dcreations.com"
+		return brand.Current().SiteURL
 	}
 	return value
 }

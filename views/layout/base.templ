@@ -5,6 +5,7 @@ import (
 	"github.com/labstack/echo/v4"
 	"github.com/loganlanou/logans3d-v4/components/dialog"
 	"github.com/loganlanou/logans3d-v4/internal/auth"
+	"github.com/loganlanou/logans3d-v4/internal/brand"
 	"os"
 	"time"
 )
@@ -61,40 +62,14 @@ templ Base(c echo.Context, meta PageMeta) {
 			}
 			@BreadcrumbSchema(meta)
 			@OrganizationSchema(meta)
-			<!-- Google Analytics -->
-			<script async src="https://www.googletagmanager.com/gtag/js?id=G-0DMM8W9JY7"></script>
-			<script>
-				window.dataLayer = window.dataLayer || [];
-				function gtag(){dataLayer.push(arguments);}
-				gtag('js', new Date());
-				gtag('config', 'G-0DMM8W9JY7');
-			</script>
-			<!-- Meta Pixel Code -->
-			<script>
-				!function(f,b,e,v,n,t,s)
-				{if(f.fbq)return;n=f.fbq=function(){n.callMethod?
-				n.callMethod.apply(n,arguments):n.queue.push(arguments)};
-				if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
-				n.queue=[];t=b.createElement(e);t.async=!0;
-				t.src=v;s=b.getElementsByTagName(e)[0];
-				s.parentNode.insertBefore(t,s)}(window, document,'script',
-				'https://connect.facebook.net/en_US/fbevents.js');
-				fbq('init', '1913191856215416');
-				fbq('track', 'PageView');
-			</script>
-			<noscript>
-				<img
-					height="1"
-					width="1"
-					style="display:none"
-					src="https://www.facebook.com/tr?id=1913191856215416&ev=PageView&noscript=1"
-				/>
-			</noscript>
-			<!-- End Meta Pixel Code -->
+			@Analytics(brand.Current())
 			<!-- Favicon -->
 			<link rel="icon" type="image/png" href="/public/images/favicon.png"/>
 			<!-- CSS -->
 			<link rel="stylesheet" href="/public/css/public-styles.css"/>
+			if fonts := brand.Current().FontsURL; fonts != "" {
+				<link rel="stylesheet" href={ fonts }/>
+			}
 			<!-- Clerk JS SDK for automatic token refresh -->
 			<script data-clerk-publishable-key={ os.Getenv("CLERK_PUBLISHABLE_KEY") } src="https://cdn.jsdelivr.net/npm/@clerk/clerk-js@5/dist/clerk.browser.js" crossorigin="anonymous"></script>
 			<!-- Alpine.js for interactivity -->
@@ -104,23 +79,32 @@ templ Base(c echo.Context, meta PageMeta) {
 			<script src="https://unpkg.com/htmx.org@1.9.10"></script>
 			<!-- GA4 Analytics Utilities (must load before cart.js) -->
 			<script src="/public/js/analytics.js?v=1"></script>
-			<!-- Load Cart JavaScript -->
-			<script src="/public/js/cart.js?v=3"></script>
-			<!-- Load Shipping JavaScript -->
-			<script src="/public/js/shipping.js?v=1"></script>
+			if brand.Current().CheckoutEnabled {
+				<!-- Load Cart JavaScript -->
+				<script src="/public/js/cart.js?v=3"></script>
+				<!-- Load Shipping JavaScript -->
+				<script src="/public/js/shipping.js?v=1"></script>
+			}
 			<!-- Scroll speed control -->
 			<script src="/public/js/scroll-control.js"></script>
 			<!-- TemplUI Dialog Component -->
 			@dialog.Script()
 		</head>
-		<body class="min-h-screen bg-gray-50 custom-scrollbar flex flex-col">
+		<body class={ "min-h-screen bg-gray-50 custom-scrollbar flex flex-col", brand.Current().BodyClass() }>
 			@Header(c)
+			if notice := brand.Current().Notice; notice != "" {
+				<div class="brand-notice">
+					<a href="/contact">{ notice }</a>
+				</div>
+			}
 			<main class="flex-1">
 				{ children... }
 			</main>
 			@Footer()
-			<!-- Cart Preview Modal -->
-			@CartModal()
+			if brand.Current().CheckoutEnabled {
+				<!-- Cart Preview Modal -->
+				@CartModal()
+			}
 			<!-- Initialize Clerk for session maintenance -->
 			<script>
 				window.addEventListener('load', async function() {
@@ -146,7 +130,7 @@ templ Base(c echo.Context, meta PageMeta) {
 				});
 			</script>
 			<!-- Email Capture Popup -->
-			if !auth.IsAuthenticated(c) {
+			if brand.Current().EmailPopup && !auth.IsAuthenticated(c) {
 				@EmailCapturePopup()
 			}
 		</body>
@@ -160,19 +144,15 @@ templ Header(c echo.Context) {
 				<!-- Logo -->
 				<div class="flex-shrink-0">
 					<a href="/" class="flex items-center space-x-3 group">
-						<span class="text-lg lg:text-xl font-display font-bold text-gradient-navbar-logo whitespace-nowrap">Logan's 3D Creations</span>
+						<span class="brand-logo text-lg lg:text-xl font-display font-bold text-gradient-navbar-logo whitespace-nowrap">{ brand.Current().Name }</span>
 					</a>
 				</div>
 				<!-- Desktop Navigation -->
 				<div class="hidden xl:block">
 					<div class="ml-4 flex items-baseline">
-						<a href="/shop" class="nav-link">Shop</a>
-						<a href="/custom" class="nav-link">Custom Orders</a>
-						<a href="/capabilities" class="nav-link">Capabilities</a>
-						<a href="/wholesale" class="nav-link">Wholesale</a>
-						<a href="/portfolio" class="nav-link">Portfolio</a>
-						<a href="/about" class="nav-link">About</a>
-						<a href="/contact" class="nav-link">Contact</a>
+						for _, link := range brand.Current().Nav {
+							<a href={ templ.SafeURL(link.URL) } class="nav-link">{ link.Label }</a>
+						}
 					</div>
 				</div>
 				<!-- Auth, Cart and Mobile menu button -->
@@ -225,25 +205,27 @@ templ Header(c echo.Context) {
 							<a href="/sign-up" class="whitespace-nowrap bg-gradient-to-r from-blue-600 to-purple-600 text-white px-4 py-2 rounded-lg font-semibold hover:from-blue-700 hover:to-purple-700 transition-all duration-300">Sign Up</a>
 						</div>
 					}
-					<!-- Cart -->
-					<a href="/cart" class="text-gray-700 hover:text-3d-blue transition-colors duration-200 p-2 relative cursor-pointer hover:cursor-pointer block" title="View Cart">
-						<svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-							<!-- Cart handle -->
-							<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2 3h3l.5 2h13.5a1 1 0 0 1 .98 1.2l-1 5A1 1 0 0 1 18 12H7.5"></path>
-							<!-- Cart body -->
-							<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 6h13l-1.5 7H7.5L6 6z"></path>
-							<!-- Cart bottom support -->
-							<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7.5 13v4"></path>
-							<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.5 13v4"></path>
-							<!-- Wheels -->
-							<circle cx="8" cy="19" r="1.5" stroke-width="2"></circle>
-							<circle cx="17" cy="19" r="1.5" stroke-width="2"></circle>
-							<!-- Cart items indicator lines -->
-							<path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 8h6M9 10h4" opacity="0.6"></path>
-						</svg>
-						<!-- Cart count badge -->
-						<span id="cart-count" class="absolute -top-1 -right-1 bg-red-500 text-white text-xs font-bold rounded-full h-5 w-5 flex items-center justify-center" style="display: none;">0</span>
-					</a>
+					if brand.Current().CheckoutEnabled {
+						<!-- Cart -->
+						<a href="/cart" class="text-gray-700 hover:text-3d-blue transition-colors duration-200 p-2 relative cursor-pointer hover:cursor-pointer block" title="View Cart">
+							<svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+								<!-- Cart handle -->
+								<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2 3h3l.5 2h13.5a1 1 0 0 1 .98 1.2l-1 5A1 1 0 0 1 18 12H7.5"></path>
+								<!-- Cart body -->
+								<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 6h13l-1.5 7H7.5L6 6z"></path>
+								<!-- Cart bottom support -->
+								<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7.5 13v4"></path>
+								<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.5 13v4"></path>
+								<!-- Wheels -->
+								<circle cx="8" cy="19" r="1.5" stroke-width="2"></circle>
+								<circle cx="17" cy="19" r="1.5" stroke-width="2"></circle>
+								<!-- Cart items indicator lines -->
+								<path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 8h6M9 10h4" opacity="0.6"></path>
+							</svg>
+							<!-- Cart count badge -->
+							<span id="cart-count" class="absolute -top-1 -right-1 bg-red-500 text-white text-xs font-bold rounded-full h-5 w-5 flex items-center justify-center" style="display: none;">0</span>
+						</a>
+					}
 					<!-- Mobile menu button -->
 					<div class="xl:hidden">
 						<button class="text-gray-700 hover:text-3d-blue transition-colors duration-200 p-2" x-data @click="$dispatch('toggle-menu')" aria-label="Toggle mobile menu">
@@ -275,14 +257,12 @@ templ MobileMenu(c echo.Context) {
 	>
 		<nav class="container-responsive py-4">
 			<ul class="space-y-1">
-				<li><a href="/shop" class="block px-4 py-2 text-gray-100 hover:bg-gray-700 hover:text-white transition-colors duration-150 rounded" @click="open = false">Shop</a></li>
-				<li><a href="/custom" class="block px-4 py-2 text-gray-100 hover:bg-gray-700 hover:text-white transition-colors duration-150 rounded" @click="open = false">Custom Orders</a></li>
-				<li><a href="/capabilities" class="block px-4 py-2 text-gray-100 hover:bg-gray-700 hover:text-white transition-colors duration-150 rounded" @click="open = false">Capabilities</a></li>
-				<li><a href="/wholesale" class="block px-4 py-2 text-gray-100 hover:bg-gray-700 hover:text-white transition-colors duration-150 rounded" @click="open = false">Wholesale</a></li>
-				<li><a href="/portfolio" class="block px-4 py-2 text-gray-100 hover:bg-gray-700 hover:text-white transition-colors duration-150 rounded" @click="open = false">Portfolio</a></li>
-				<li><a href="/about" class="block px-4 py-2 text-gray-100 hover:bg-gray-700 hover:text-white transition-colors duration-150 rounded" @click="open = false">About</a></li>
-				<li><a href="/contact" class="block px-4 py-2 text-gray-100 hover:bg-gray-700 hover:text-white transition-colors duration-150 rounded" @click="open = false">Contact</a></li>
-				<li><a href="/cart" class="block px-4 py-2 text-gray-100 hover:bg-gray-700 hover:text-white transition-colors duration-150 rounded" @click="open = false">View Cart</a></li>
+				for _, link := range brand.Current().Nav {
+					<li><a href={ templ.SafeURL(link.URL) } class="block px-4 py-2 text-gray-100 hover:bg-gray-700 hover:text-white transition-colors duration-150 rounded" @click="open = false">{ link.Label }</a></li>
+				}
+				if brand.Current().CheckoutEnabled {
+					<li><a href="/cart" class="block px-4 py-2 text-gray-100 hover:bg-gray-700 hover:text-white transition-colors duration-150 rounded" @click="open = false">View Cart</a></li>
+				}
 				<li class="border-t border-gray-700 pt-2 mt-2">
 					if _, ok := auth.GetDBUser(c); ok {
 						<a href="/account" class="block px-4 py-2 text-gray-100 hover:bg-gray-700 hover:text-white transition-colors duration-150 rounded" @click="open = false">My Account</a>
@@ -402,59 +382,94 @@ templ CartModal() {
 }
 
 templ Footer() {
+	{{ b := brand.Current() }}
 	<footer class="footer">
 		<div class="container-responsive py-12">
 			<div class="grid grid-cols-1 md:grid-cols-4 gap-8">
 				<div class="footer-section">
-					<h3 class="footer-title">Logan's 3D Creations</h3>
-					<p class="text-gray-300">Custom 3D printing solutions, educational workshops, and innovative design services.</p>
-					<div class="flex space-x-4 mt-4">
-						<a href="https://www.facebook.com/Logans3D" target="_blank" class="text-gray-400 hover:text-white">
-							<svg class="h-6 w-6" fill="currentColor" viewBox="0 0 24 24">
-								<path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"></path>
-							</svg>
-						</a>
-						<a href="https://www.instagram.com/logans3dcreations/" target="_blank" class="text-gray-400 hover:text-white">
-							<svg class="h-6 w-6" fill="currentColor" viewBox="0 0 24 24">
-								<path d="M12.017 0C5.396 0 .029 5.367.029 11.987c0 6.62 5.367 11.987 11.988 11.987 6.62 0 11.987-5.367 11.987-11.987C24.014 5.367 18.637.001 12.017.001zM8.449 16.988c-1.297 0-2.448-.473-3.342-1.257-.894-.784-1.407-1.814-1.407-2.958 0-1.144.513-2.174 1.407-2.958.894-.784 2.045-1.257 3.342-1.257 1.297 0 2.448.473 3.342 1.257.894.784 1.407 1.814 1.407 2.958 0 1.144-.513 2.174-1.407 2.958-.894.784-2.045 1.257-3.342 1.257zm3.568-7.494c-.73 0-1.321-.591-1.321-1.321s.591-1.321 1.321-1.321 1.321.591 1.321 1.321-.591 1.321-1.321 1.321z"></path>
-							</svg>
-						</a>
+					<h3 class="footer-title">{ b.Name }</h3>
+					<p class="text-gray-300">{ b.Blurb }</p>
+					if len(b.Socials) > 0 {
+						<div class="flex space-x-4 mt-4">
+							for _, social := range b.Socials {
+								<a href={ templ.SafeURL(social.URL) } target="_blank" rel="noopener" class="text-gray-400 hover:text-white" aria-label={ social.Name }>
+									@socialIcon(social.Name)
+								</a>
+							}
+						</div>
+					}
+				</div>
+				for _, group := range b.FooterGroups {
+					<div class="footer-section">
+						<h3 class="footer-title">{ group.Title }</h3>
+						<ul class="space-y-2">
+							for _, link := range group.Links {
+								<li><a href={ templ.SafeURL(link.URL) } class="footer-link">{ link.Label }</a></li>
+							}
+						</ul>
 					</div>
-				</div>
-				<div class="footer-section">
-					<h3 class="footer-title">Services</h3>
-					<ul class="space-y-2">
-						<li><a href="/shop" class="footer-link">3D Printed Products</a></li>
-						<li><a href="/custom" class="footer-link">Custom Orders</a></li>
-						<li><a href="/capabilities" class="footer-link">Capabilities</a></li>
-						<li><a href="/wholesale" class="footer-link">Wholesale</a></li>
-						<li><a href="/portfolio" class="footer-link">Portfolio</a></li>
-					</ul>
-				</div>
-				<div class="footer-section">
-					<h3 class="footer-title">Support</h3>
-					<ul class="space-y-2">
-						<li><a href="/about" class="footer-link">About Us</a></li>
-						<li><a href="/brands" class="footer-link">Our Brands</a></li>
-						<li><a href="/faq" class="footer-link">FAQ</a></li>
-						<li><a href="/contact" class="footer-link">Contact</a></li>
-						<li><a href="/shipping" class="footer-link">Shipping & Returns</a></li>
-						<li><a href="/custom-policy" class="footer-link">Custom Work Policy</a></li>
-					</ul>
-				</div>
-				<div class="footer-section">
-					<h3 class="footer-title">Legal</h3>
-					<ul class="space-y-2">
-						<li><a href="/privacy" class="footer-link">Privacy Policy</a></li>
-						<li><a href="/terms" class="footer-link">Terms of Service</a></li>
-					</ul>
-				</div>
+				}
 			</div>
 			<div class="border-t border-gray-700 mt-8 pt-8 text-center text-gray-400">
-				<p>&copy; { fmt.Sprintf("%d", time.Now().Year()) } Logan's 3D Creations. All rights reserved.</p>
+				<p>&copy; { fmt.Sprintf("%d", time.Now().Year()) } { b.Name }. All rights reserved.</p>
+				if b.Endorsement != "" {
+					<p class="mt-2 text-sm">
+						<a href={ templ.SafeURL(b.EndorsementURL) } class="footer-link">{ b.Endorsement }</a>
+					</p>
+				}
 			</div>
 		</div>
 	</footer>
+}
+
+templ socialIcon(name string) {
+	switch name {
+		case "facebook":
+			<svg class="h-6 w-6" fill="currentColor" viewBox="0 0 24 24">
+				<path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"></path>
+			</svg>
+		case "instagram":
+			<svg class="h-6 w-6" fill="currentColor" viewBox="0 0 24 24">
+				<path d="M12.017 0C5.396 0 .029 5.367.029 11.987c0 6.62 5.367 11.987 11.988 11.987 6.62 0 11.987-5.367 11.987-11.987C24.014 5.367 18.637.001 12.017.001zM8.449 16.988c-1.297 0-2.448-.473-3.342-1.257-.894-.784-1.407-1.814-1.407-2.958 0-1.144.513-2.174 1.407-2.958.894-.784 2.045-1.257 3.342-1.257 1.297 0 2.448.473 3.342 1.257.894.784 1.407 1.814 1.407 2.958 0 1.144-.513 2.174-1.407 2.958-.894.784-2.045 1.257-3.342 1.257zm3.568-7.494c-.73 0-1.321-.591-1.321-1.321s.591-1.321 1.321-1.321 1.321.591 1.321 1.321-.591 1.321-1.321 1.321z"></path>
+			</svg>
+	}
+}
+
+// Analytics loads Google Analytics and the Meta Pixel for brands that have them.
+templ Analytics(b brand.Brand) {
+	if b.GoogleAnalyticsID != "" {
+		<script async src={ "https://www.googletagmanager.com/gtag/js?id=" + b.GoogleAnalyticsID }></script>
+		@templ.JSONScript("ga-id", b.GoogleAnalyticsID)
+		<script>
+			window.dataLayer = window.dataLayer || [];
+			function gtag(){dataLayer.push(arguments);}
+			gtag('js', new Date());
+			gtag('config', JSON.parse(document.getElementById('ga-id').textContent));
+		</script>
+	}
+	if b.MetaPixelID != "" {
+		@templ.JSONScript("meta-pixel-id", b.MetaPixelID)
+		<script>
+			!function(f,b,e,v,n,t,s)
+			{if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+			n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+			if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+			n.queue=[];t=b.createElement(e);t.async=!0;
+			t.src=v;s=b.getElementsByTagName(e)[0];
+			s.parentNode.insertBefore(t,s)}(window, document,'script',
+			'https://connect.facebook.net/en_US/fbevents.js');
+			fbq('init', JSON.parse(document.getElementById('meta-pixel-id').textContent));
+			fbq('track', 'PageView');
+		</script>
+		<noscript>
+			<img
+				height="1"
+				width="1"
+				style="display:none"
+				src={ "https://www.facebook.com/tr?id=" + b.MetaPixelID + "&ev=PageView&noscript=1" }
+			/>
+		</noscript>
+	}
 }
 
 // EmailCapturePopup renders the email capture modal

@@ -1,0 +1,63 @@
+package service
+
+import (
+	"net/http"
+	"net/http/httptest"
+	"strings"
+	"testing"
+
+	"github.com/loganlanou/logans3d-v4/internal/brand"
+	"github.com/stretchr/testify/assert"
+)
+
+func TestIronPineRoutes(t *testing.T) {
+	brand.Set(brand.KeyIronPine)
+	t.Cleanup(func() { brand.Set(brand.KeyLogans3D) })
+	e, _ := setupTestEcho(t)
+
+	tests := []struct {
+		path       string
+		wantStatus int
+		wantText   string
+	}{
+		{"/", http.StatusOK, "Firearm accessories, printed tough."},
+		{"/about", http.StatusOK, "Built in a Wisconsin print shop"},
+		{"/shop", http.StatusOK, "Shop Firearm Accessories | Iron Pine Precision"},
+		{"/contact", http.StatusOK, ""},
+		{"/custom", http.StatusNotFound, ""},
+		{"/capabilities", http.StatusNotFound, ""},
+		{"/wholesale", http.StatusNotFound, ""},
+		{"/brands", http.StatusNotFound, ""},
+		{"/faq", http.StatusNotFound, ""},
+		{"/cart", http.StatusNotFound, ""},
+	}
+	for _, tt := range tests {
+		t.Run(tt.path, func(t *testing.T) {
+			rec := httptest.NewRecorder()
+			e.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, tt.path, nil))
+			assert.Equal(t, tt.wantStatus, rec.Code)
+			if tt.wantText != "" {
+				assert.Contains(t, rec.Body.String(), tt.wantText)
+			}
+			if rec.Code == http.StatusOK {
+				body := rec.Body.String()
+				assert.Contains(t, body, "brand-ironpine")
+				assert.NotContains(t, body, "G-0DMM8W9JY7", "Logan's analytics must not load on Iron Pine")
+				assert.NotContains(t, body, `href="/custom"`)
+				assert.False(t, strings.Contains(body, "/public/js/cart.js"))
+			}
+		})
+	}
+}
+
+func TestIronPineSitemap(t *testing.T) {
+	brand.Set(brand.KeyIronPine)
+	t.Cleanup(func() { brand.Set(brand.KeyLogans3D) })
+	e, _ := setupTestEcho(t)
+
+	rec := httptest.NewRecorder()
+	e.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/sitemap.xml", nil))
+	assert.Equal(t, http.StatusOK, rec.Code)
+	assert.NotContains(t, rec.Body.String(), "/wholesale")
+	assert.NotContains(t, rec.Body.String(), "/custom")
+}
