@@ -34,6 +34,7 @@ import (
 	"github.com/loganlanou/logans3d-v4/views/capabilities"
 	"github.com/loganlanou/logans3d-v4/views/contact"
 	"github.com/loganlanou/logans3d-v4/views/custom"
+	"github.com/loganlanou/logans3d-v4/views/faq"
 	"github.com/loganlanou/logans3d-v4/views/home"
 	"github.com/loganlanou/logans3d-v4/views/layout"
 	"github.com/loganlanou/logans3d-v4/views/legal"
@@ -153,6 +154,7 @@ func (s *Service) RegisterRoutes(e *echo.Echo) {
 	withAuth.GET("/capabilities", s.handleCapabilities)
 	withAuth.GET("/wholesale", s.handleWholesale)
 	withAuth.GET("/brands", s.handleBrands)
+	withAuth.GET("/faq", s.handleFAQ)
 	withAuth.GET("/portfolio", s.handlePortfolio)
 	// Retired pages, replaced by /capabilities
 	for _, path := range []string{"/innovation", "/innovation/manufacturing"} {
@@ -2046,6 +2048,14 @@ func (s *Service) handleBrands(c echo.Context) error {
 		"Logan's 3D Creations and its sister brands, all 3D printed in Cadott, Wisconsin.")
 	meta.OGType = "website"
 	return Render(c, brands.Index(c, meta))
+}
+
+func (s *Service) handleFAQ(c echo.Context) error {
+	meta := layout.NewPageMeta(c, s.storage.Queries)
+	meta = meta.WithPage("FAQ | Logan's 3D Creations",
+		"Answers about ordering, shipping, pickup, returns and custom 3D printing at Logan's 3D Creations in Cadott, Wisconsin.")
+	meta.OGType = "website"
+	return Render(c, faq.Index(c, meta))
 }
 
 func (s *Service) handlePortfolio(c echo.Context) error {
