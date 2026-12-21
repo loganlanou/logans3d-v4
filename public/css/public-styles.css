@@ -8710,15 +8710,19 @@
   display: none !important;
 }
 .brand-ironpine {
-  --ip-bg: #0e0f0c;
-  --ip-surface: #171915;
-  --ip-border: #2c2f26;
-  --ip-orange: #d96a1f;
-  --ip-orange-light: #f0a46a;
-  --ip-olive: #7a8644;
-  --ip-olive-light: #b5bf8a;
-  --ip-text: #e7e5de;
-  --ip-muted: #a29e92;
+  --bp-bg: #0e0f0c;
+  --bp-surface: #171915;
+  --bp-border: #2c2f26;
+  --bp-accent: #d96a1f;
+  --bp-accent-light: #f0a46a;
+  --bp-stripe-a: #14160f;
+  --bp-stripe-b: #11130d;
+  --bp-surface-2: #20221c;
+  --bp-font: 'Oswald', 'Arial Narrow', sans-serif;
+  --bp-accent2: #7a8644;
+  --bp-accent2-light: #b5bf8a;
+  --bp-text: #e7e5de;
+  --bp-muted: #a29e92;
   --color-blue-200: #f6c9a3;
   --color-blue-300: #f0a46a;
   --color-blue-400: #e8853d;
@@ -8750,8 +8754,8 @@
   --color-gray-700: #36352f;
   --color-gray-800: #1d1e1a;
   --color-gray-900: #121310;
-  background-color: var(--ip-bg);
-  color: var(--ip-text);
+  background-color: var(--bp-bg);
+  color: var(--bp-text);
 }
 .brand-ironpine h1,
 .brand-ironpine h2,
@@ -8764,8 +8768,8 @@
 }
 .brand-ironpine .nav-primary {
   background: #0b0c09;
-  border-top: 3px solid var(--ip-orange);
-  border-bottom: 1px solid var(--ip-border);
+  border-top: 3px solid var(--bp-accent);
+  border-bottom: 1px solid var(--bp-border);
 }
 .brand-ironpine .nav-link {
   text-transform: uppercase;
@@ -8774,94 +8778,155 @@
   background: none;
   animation: none;
   -webkit-text-fill-color: currentColor;
-  color: var(--ip-text);
+  color: var(--bp-text);
   text-transform: uppercase;
   letter-spacing: 0.08em;
 }
 .brand-ironpine .footer {
   background: #0b0c09;
-  border-top: 1px solid var(--ip-border);
+  border-top: 1px solid var(--bp-border);
 }
 .brand-ironpine .footer-title {
-  color: var(--ip-orange);
+  color: var(--bp-accent);
   text-transform: uppercase;
 }
 .brand-ironpine .brand-notice {
-  background: var(--ip-olive);
+  background: var(--bp-accent2);
   color: #0e0f0c;
   font-weight: 600;
 }
-.ip-page {
-  background-color: var(--ip-bg);
-  color: var(--ip-text);
+.brand-fireworks {
+  --bp-bg: #0a0d1f;
+  --bp-surface: #12173a;
+  --bp-surface-2: #1a2150;
+  --bp-border: #2a3268;
+  --bp-stripe-a: #0f1430;
+  --bp-stripe-b: #0c1028;
+  --bp-font: inherit;
+  --bp-accent: #ffb627;
+  --bp-accent-light: #ffd37a;
+  --bp-accent2: #e5383b;
+  --bp-accent2-light: #ff8a8c;
+  --bp-text: #f4f5ff;
+  --bp-muted: #a9b0d6;
+  --color-blue-200: #ffe3ab;
+  --color-blue-300: #ffd37a;
+  --color-blue-400: #ffc24d;
+  --color-blue-500: #e5383b;
+  --color-blue-600: #c92a2d;
+  --color-blue-700: #a51f22;
+  --color-purple-500: #e5383b;
+  --color-purple-600: #c92a2d;
+  --color-purple-700: #a51f22;
+  --color-3d-blue: #ffb627;
+  --color-primary: #ffb627;
+  --color-teal-300: #ffb0a3;
+  --color-teal-600: #b0353a;
+  --color-teal-700: #8f262b;
+  --color-emerald-400: #ffc24d;
+  --color-emerald-500: #e08a1e;
+  --color-emerald-600: #b0353a;
+  --color-emerald-700: #8f262b;
+  --color-slate-700: #2a3268;
+  --color-slate-800: #141a40;
+  --color-slate-900: #0a0d1f;
+  --color-gray-700: #2a3268;
+  --color-gray-800: #141a40;
+  --color-gray-900: #0a0d1f;
+  background-color: var(--bp-bg);
+  color: var(--bp-text);
 }
-.ip-hero {
-  background: linear-gradient(180deg, rgba(14, 15, 12, 0.2), var(--ip-bg)),
-    repeating-linear-gradient(135deg, #14160f 0 14px, #11130d 14px 28px);
+.brand-fireworks .nav-primary {
+  background: #070918;
+  border-top: 3px solid var(--bp-accent);
+  border-bottom: 1px solid var(--bp-border);
 }
-.ip-eyebrow {
-  color: var(--ip-olive-light);
+.brand-fireworks .brand-logo {
+  background: none;
+  animation: none;
+  -webkit-text-fill-color: currentColor;
+  color: var(--bp-accent);
+}
+.brand-fireworks .footer {
+  background: #070918;
+  border-top: 1px solid var(--bp-border);
+}
+.brand-fireworks .brand-notice {
+  background: var(--bp-accent);
+  color: #0a0d1f;
+  font-weight: 600;
+}
+.bp-page {
+  background-color: var(--bp-bg);
+  color: var(--bp-text);
+}
+.bp-hero {
+  background: linear-gradient(180deg, transparent, var(--bp-bg)),
+    repeating-linear-gradient(135deg, var(--bp-stripe-a) 0 14px, var(--bp-stripe-b) 14px 28px);
+}
+.bp-eyebrow {
+  color: var(--bp-accent2-light);
   text-transform: uppercase;
   letter-spacing: 0.2em;
   font-size: 0.8rem;
   font-weight: 600;
 }
-.ip-muted {
-  color: var(--ip-muted);
+.bp-muted {
+  color: var(--bp-muted);
 }
-.ip-accent {
-  color: var(--ip-orange);
+.bp-accent {
+  color: var(--bp-accent);
 }
-.ip-border-color {
-  border-color: var(--ip-border);
+.bp-border-color {
+  border-color: var(--bp-border);
 }
-.ip-card {
-  background: var(--ip-surface);
-  border: 1px solid var(--ip-border);
+.bp-card {
+  background: var(--bp-surface);
+  border: 1px solid var(--bp-border);
   border-radius: 0.25rem;
   transition: border-color 0.2s;
 }
-a.ip-card:hover {
-  border-color: var(--ip-orange);
+a.bp-card:hover {
+  border-color: var(--bp-accent);
 }
-.ip-surface-2 {
-  background: #20221c;
+.bp-surface-2 {
+  background: var(--bp-surface-2);
 }
-.ip-link {
-  color: var(--ip-orange);
+.bp-link {
+  color: var(--bp-accent);
   font-weight: 600;
 }
-.ip-link:hover {
-  color: var(--ip-orange-light);
+.bp-link:hover {
+  color: var(--bp-accent-light);
 }
-.ip-btn {
+.bp-btn {
   display: inline-block;
   padding: 0.85rem 1.75rem;
   border-radius: 0.25rem;
-  font-family: 'Oswald', 'Arial Narrow', sans-serif;
+  font-family: var(--bp-font);
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.06em;
   transition: background-color 0.2s, color 0.2s, border-color 0.2s;
 }
-.ip-btn-primary {
-  background: var(--ip-orange);
+.bp-btn-primary {
+  background: var(--bp-accent);
   color: #0e0f0c;
 }
-.ip-btn-primary:hover {
-  background: var(--ip-orange-light);
+.bp-btn-primary:hover {
+  background: var(--bp-accent-light);
 }
-.ip-btn-outline {
-  border: 1px solid var(--ip-muted);
-  color: var(--ip-text);
+.bp-btn-outline {
+  border: 1px solid var(--bp-muted);
+  color: var(--bp-text);
 }
-.ip-btn-outline:hover {
-  border-color: var(--ip-orange);
-  color: var(--ip-orange);
+.bp-btn-outline:hover {
+  border-color: var(--bp-accent);
+  color: var(--bp-accent);
 }
-.ip-cta {
-  background: var(--ip-surface);
-  border-top: 3px solid var(--ip-olive);
+.bp-cta {
+  background: var(--bp-surface);
+  border-top: 3px solid var(--bp-accent2);
 }
 @property --tw-translate-x {
   syntax: "*";

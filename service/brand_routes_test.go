@@ -79,3 +79,44 @@ func TestHubContactFormSubjects(t *testing.T) {
 	assert.Contains(t, body, "Your business name, what you need")
 	assert.Regexp(t, `<option value="wholesale"[^>]* selected`, body)
 }
+
+func TestFireworksRoutes(t *testing.T) {
+	brand.Set(brand.KeyFireworks)
+	t.Cleanup(func() { brand.Set(brand.KeyLogans3D) })
+	e, _ := setupTestEcho(t)
+
+	tests := []struct {
+		path       string
+		wantStatus int
+		wantText   string
+	}{
+		{"/", http.StatusOK, "3D-printed gear for fireworks fans."},
+		{"/about", http.StatusOK, "Fireworks gear from a Wisconsin print shop"},
+		{"/shop", http.StatusOK, "Shop 3D-Printed Fireworks Accessories"},
+		{"/contact", http.StatusOK, "Bulk or Store Order"},
+		{"/shipping", http.StatusOK, "Customs duties"},
+		{"/terms", http.StatusOK, "Fireworks safety"},
+		{"/privacy", http.StatusOK, "sell your personal information"},
+		{"/data-deletion", http.StatusOK, "delete your data"},
+		{"/custom", http.StatusNotFound, ""},
+		{"/cart", http.StatusNotFound, ""},
+	}
+	for _, tt := range tests {
+		t.Run(tt.path, func(t *testing.T) {
+			rec := httptest.NewRecorder()
+			e.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, tt.path, nil))
+			assert.Equal(t, tt.wantStatus, rec.Code)
+			if tt.wantStatus != http.StatusOK {
+				return
+			}
+			body := rec.Body.String()
+			assert.Contains(t, body, tt.wantText)
+			assert.Contains(t, body, "brand-fireworks")
+			assert.Contains(t, body, `name="robots" content="noindex"`, "unnamed brand must stay out of search")
+			assert.NotContains(t, body, "Iron Pine")
+			assert.NotContains(t, body, "irearm")
+			assert.NotContains(t, body, "prints@logans3dcreations.com")
+			assert.NotContains(t, body, "G-0DMM8W9JY7")
+		})
+	}
+}

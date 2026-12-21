@@ -16,8 +16,9 @@ import (
 )
 
 const (
-	KeyLogans3D = "logans3d"
-	KeyIronPine = "ironpine"
+	KeyLogans3D  = "logans3d"
+	KeyIronPine  = "ironpine"
+	KeyFireworks = "fireworks"
 )
 
 // Link is a navigation or footer link.
@@ -78,6 +79,9 @@ type Brand struct {
 	EmailPopup         bool
 	CheckoutEnabled    bool
 	ShipsInternational bool
+
+	// Hidden keeps search engines away from a brand that isn't ready.
+	Hidden bool
 
 	// DisabledPaths are pages this brand doesn't have. A path matches when it
 	// equals an entry or starts with the entry followed by "/".
@@ -197,6 +201,45 @@ var profiles = map[string]Brand{
 		ShipsInternational: false,
 		// The FAQ answers are about Logan's 3D Creations until Iron Pine has its own.
 		DisabledPaths: append(append([]string{}, hubOnlyPaths...), "/faq"),
+	},
+	// The fireworks brand has no name yet. Name and SiteURL are placeholders:
+	// replace them, and turn off Hidden, before this site goes live.
+	KeyFireworks: {
+		Key:            KeyFireworks,
+		Name:           "Fireworks Accessories",
+		Blurb:          "3D-printed fireworks accessories, designed and made in Wisconsin. We don't sell fireworks.",
+		Description:    "3D-printed fireworks accessories designed and made in Wisconsin. Accessories only, no fireworks.",
+		SiteURL:        "https://fireworks.example.com",
+		Keywords:       []string{"fireworks accessories", "3D printed fireworks accessories", "made in Wisconsin"},
+		EmailLine:      "3D-Printed Fireworks Accessories",
+		FaviconURL:     "/public/images/fireworks-favicon.svg",
+		Endorsement:    "A Logan's 3D Creations company",
+		EndorsementURL: "https://www.logans3dcreations.com",
+		ThemeClass:     "brand-fireworks",
+		Notice:         "Launching in 2027. Questions or bulk orders? Contact us.",
+		Nav: []Link{
+			{"Shop", "/shop"},
+			{"About", "/about"},
+			{"Contact", "/contact"},
+		},
+		FooterGroups: []LinkGroup{
+			{"Shop", []Link{
+				{"All Products", "/shop"},
+			}},
+			{"Support", []Link{
+				{"About Us", "/about"},
+				{"Contact", "/contact"},
+				{"Shipping & Returns", "/shipping"},
+			}},
+			{"Legal", []Link{
+				{"Privacy Policy", "/privacy"},
+				{"Terms of Service", "/terms"},
+			}},
+		},
+		CheckoutEnabled:    false,
+		ShipsInternational: true,
+		Hidden:             true,
+		DisabledPaths:      append(append([]string{}, hubOnlyPaths...), "/faq"),
 	},
 }
 

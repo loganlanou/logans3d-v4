@@ -22,7 +22,7 @@ templ Base(c echo.Context, meta PageMeta) {
 			if len(meta.Keywords) > 0 {
 				<meta name="keywords" content={ meta.KeywordsString() }/>
 			}
-			if meta.NoIndex {
+			if meta.NoIndex || brand.Current().Hidden {
 				<meta name="robots" content="noindex"/>
 			}
 			<!-- Canonical URL -->
