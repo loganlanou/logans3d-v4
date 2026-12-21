@@ -11,6 +11,7 @@ import (
 
 	"github.com/labstack/echo/v4"
 	"github.com/labstack/echo/v4/middleware"
+	"github.com/loganlanou/logans3d-v4/internal/brand"
 	"github.com/loganlanou/logans3d-v4/service"
 	"github.com/loganlanou/logans3d-v4/storage"
 	"github.com/loganlanou/logans3d-v4/storage/db"
@@ -38,6 +39,9 @@ func main() {
 		os.Exit(1)
 	}
 	defer db.Close()
+
+	// Which brand this deployment serves (stored in the database)
+	b := brand.Load(context.Background(), db.Queries, os.Getenv("SITE_BRAND"))
 
 	// Keep product and category links clean; old links redirect
 	if err := storage.NormalizeSlugs(context.Background(), db.Queries); err != nil {
@@ -101,7 +105,8 @@ func main() {
 	addr := fmt.Sprintf(":%s", config.Port)
 	url := fmt.Sprintf("http://localhost:%s", config.Port)
 
-	slog.Info("🚀 Logan's 3D Creations v4 starting",
+	slog.Info("🚀 storefront starting",
+		"brand", b.Name,
 		"url", url,
 		"port", config.Port,
 		"environment", config.Environment,
@@ -130,7 +135,7 @@ func customHTTPErrorHandler(queries *db.Queries) echo.HTTPErrorHandler {
 			// Build page metadata
 			meta := layout.NewPageMeta(c, queries)
 			meta.NoIndex = true
-			meta.Title = "Page Not Found - Logan's 3D Creations"
+			meta.Title = "Page Not Found - " + brand.Current().Name
 			meta.Description = "The page you're looking for could not be found."
 
 			if renderErr := errors.NotFound(c, path, meta).Render(c.Request().Context(), c.Response()); renderErr != nil {

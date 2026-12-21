@@ -2,6 +2,7 @@ package errors
 
 import (
 	"github.com/labstack/echo/v4"
+	"github.com/loganlanou/logans3d-v4/internal/brand"
 	"github.com/loganlanou/logans3d-v4/views/layout"
 )
 
@@ -63,12 +64,14 @@ templ NotFound(c echo.Context, path string, meta layout.PageMeta) {
 					<p class="text-slate-400 mb-4">Looking for something specific?</p>
 					<div class="flex flex-wrap justify-center gap-4 text-sm">
 						<a href="/about" class="text-blue-400 hover:text-blue-300 transition-colors">About Us</a>
-						<span class="text-slate-600">•</span>
-						<a href="/portfolio" class="text-blue-400 hover:text-blue-300 transition-colors">Portfolio</a>
-						<span class="text-slate-600">•</span>
-						<a href="/capabilities" class="text-blue-400 hover:text-blue-300 transition-colors">Capabilities</a>
-						<span class="text-slate-600">•</span>
-						<a href="/custom" class="text-blue-400 hover:text-blue-300 transition-colors">Custom Orders</a>
+						if brand.Current().IsHub() {
+							<span class="text-slate-600">•</span>
+							<a href="/portfolio" class="text-blue-400 hover:text-blue-300 transition-colors">Portfolio</a>
+							<span class="text-slate-600">•</span>
+							<a href="/capabilities" class="text-blue-400 hover:text-blue-300 transition-colors">Capabilities</a>
+							<span class="text-slate-600">•</span>
+							<a href="/custom" class="text-blue-400 hover:text-blue-300 transition-colors">Custom Orders</a>
+						}
 					</div>
 				</div>
 			</div>

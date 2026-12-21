@@ -7,6 +7,7 @@ import (
 	"strings"
 
 	"github.com/labstack/echo/v4"
+	"github.com/loganlanou/logans3d-v4/internal/brand"
 	"github.com/loganlanou/logans3d-v4/storage/db"
 )
 
@@ -69,9 +70,10 @@ func NewPageMeta(c echo.Context, queries *db.Queries) PageMeta {
 	ctx := context.Background()
 
 	// Load site config from database (with fallback defaults)
-	siteURL := getConfigValue(ctx, queries, "site_url", "https://www.logans3dcreations.com")
-	siteName := getConfigValue(ctx, queries, "site_name", "Logan's 3D Creations")
-	defaultDescription := getConfigValue(ctx, queries, "site_description", "Custom 3D printed collectibles, dinosaurs, and more")
+	b := brand.Current()
+	siteURL := getConfigValue(ctx, queries, "site_url", b.SiteURL)
+	siteName := getConfigValue(ctx, queries, "site_name", b.Name)
+	defaultDescription := getConfigValue(ctx, queries, "site_description", b.Description)
 	defaultOGImage := getConfigValue(ctx, queries, "default_og_image", "/public/images/social/default-og.jpg")
 	twitterHandle := getConfigValue(ctx, queries, "twitter_handle", "")
 	facebookPageID := getConfigValue(ctx, queries, "facebook_page_id", "")
@@ -84,7 +86,7 @@ func NewPageMeta(c echo.Context, queries *db.Queries) PageMeta {
 		// HTML meta defaults
 		Title:        siteName,
 		Description:  defaultDescription,
-		Keywords:     []string{"3D printing", "collectibles", "custom", "dinosaurs"},
+		Keywords:     b.Keywords,
 		CanonicalURL: canonicalURL,
 
 		// Open Graph defaults
@@ -290,7 +292,7 @@ func (pm PageMeta) generateVariantSchemaJSON(v VariantInfo) string {
 		"description": pm.OGDescription,
 		"brand": map[string]interface{}{
 			"@type": "Brand",
-			"name":  "Logan's 3D Creations",
+			"name":  pm.OGSiteName,
 		},
 		"offers": offers,
 	}
@@ -404,7 +406,7 @@ func (pm PageMeta) ProductSchemaData() map[string]interface{} {
 		"description": pm.Description,
 		"brand": map[string]interface{}{
 			"@type": "Brand",
-			"name":  "Logan's 3D Creations",
+			"name":  pm.OGSiteName,
 		},
 		"offers": offers,
 	}

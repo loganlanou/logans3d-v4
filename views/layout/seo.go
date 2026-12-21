@@ -5,6 +5,8 @@ import (
 	"fmt"
 	"log/slog"
 	"strings"
+
+	"github.com/loganlanou/logans3d-v4/internal/brand"
 )
 
 // maxSearchDescription is about how much of a description Google displays.
@@ -23,6 +25,10 @@ var categoryNouns = map[string]string{
 // WithPage sets the title and description everywhere they appear: search
 // results, Facebook and Twitter cards.
 func (pm PageMeta) WithPage(title, description string) PageMeta {
+	// Shared pages name the hub brand in their titles; other brands use their own name.
+	if b := brand.Current(); !b.IsHub() {
+		title = strings.ReplaceAll(title, "Logan's 3D Creations", b.Name)
+	}
 	pm.Title = title
 	pm.OGTitle = title
 	pm.TwitterTitle = title

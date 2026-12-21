@@ -19,6 +19,7 @@ import (
 	"github.com/google/uuid"
 	"github.com/labstack/echo/v4"
 	"github.com/loganlanou/logans3d-v4/internal/auth"
+	"github.com/loganlanou/logans3d-v4/internal/brand"
 	"github.com/loganlanou/logans3d-v4/internal/email"
 	"github.com/loganlanou/logans3d-v4/internal/handlers"
 	"github.com/loganlanou/logans3d-v4/internal/jobs"
@@ -36,6 +37,7 @@ import (
 	"github.com/loganlanou/logans3d-v4/views/custom"
 	"github.com/loganlanou/logans3d-v4/views/faq"
 	"github.com/loganlanou/logans3d-v4/views/home"
+	"github.com/loganlanou/logans3d-v4/views/ironpine"
 	"github.com/loganlanou/logans3d-v4/views/layout"
 	"github.com/loganlanou/logans3d-v4/views/legal"
 	"github.com/loganlanou/logans3d-v4/views/portfolio"
@@ -119,6 +121,9 @@ func (s *Service) RegisterRoutes(e *echo.Echo) {
 	// Tests don't need this key since they don't call Clerk APIs
 	clerkSecretKey := os.Getenv("CLERK_SECRET_KEY")
 	clerk.SetKey(clerkSecretKey)
+
+	// Hide pages the current brand doesn't have
+	e.Use(brandGate)
 
 	// Static files - no auth middleware
 	e.Static("/public", "public")
@@ -516,6 +521,16 @@ func (s *Service) getProductImageURL(ctx context.Context, product db.Product) st
 }
 
 // Basic handler implementations
+// brandGate returns 404 for pages the current brand doesn't offer.
+func brandGate(next echo.HandlerFunc) echo.HandlerFunc {
+	return func(c echo.Context) error {
+		if brand.Current().Disabled(c.Request().URL.Path) {
+			return echo.ErrNotFound
+		}
+		return next(c)
+	}
+}
+
 func (s *Service) handleHome(c echo.Context) error {
 	ctx := c.Request().Context()
 	slog.Info("Home page requested", "ip", c.RealIP())
@@ -537,6 +552,13 @@ func (s *Service) handleHome(c echo.Context) error {
 		})
 	}
 
+	if b := brand.Current(); b.Key == brand.KeyIronPine {
+		meta := layout.NewPageMeta(c, s.storage.Queries)
+		meta = meta.WithPage("Iron Pine Precision | 3D-Printed Firearm Accessories Made in Wisconsin", b.Description)
+		meta.OGType = "website"
+		return Render(c, ironpine.Home(c, meta, productsWithImages))
+	}
+
 	// Build PageMeta for home page
 	meta := layout.NewPageMeta(c, s.storage.Queries)
 	meta = meta.WithPage("3D Printed Dragons, Dinosaurs & Custom Prints | Logan's 3D Creations",
@@ -549,6 +571,12 @@ func (s *Service) handleHome(c echo.Context) error {
 
 func (s *Service) handleAbout(c echo.Context) error {
 	meta := layout.NewPageMeta(c, s.storage.Queries)
+	if brand.Current().Key == brand.KeyIronPine {
+		meta = meta.WithPage("About | Iron Pine Precision",
+			"Iron Pine Precision designs and 3D prints firearm accessories in Wisconsin. No FFL items. US shipping only.")
+		meta.OGType = "website"
+		return Render(c, ironpine.About(c, meta))
+	}
 	meta = meta.WithPage("About Us | Logan's 3D Creations",
 		"Meet Logan's 3D Creations, a 3D printing shop in Cadott, Wisconsin making collectibles, toys and custom parts.")
 	meta.Keywords = []string{"about us", "3D printing company", "Logan's 3D Creations story", "mission"}
@@ -590,6 +618,10 @@ func (s *Service) handleShop(c echo.Context) error {
 		"Browse 3D printed dragons, dinosaurs, animals, fantasy figures and fidget toys, printed in Cadott, Wisconsin by Logan's 3D Creations.")
 	meta.Keywords = []string{"buy 3D prints", "3D printed collectibles", "dinosaur models for sale", "custom 3D printing", "collectible figurines shop"}
 	meta.OGType = "website"
+	if b := brand.Current(); b.Key == brand.KeyIronPine {
+		meta = meta.WithPage("Shop Firearm Accessories | Iron Pine Precision", b.Description)
+		meta.Keywords = b.Keywords
+	}
 
 	return Render(c, shop.Index(c, meta, productsWithImages, categories, nil))
 }
