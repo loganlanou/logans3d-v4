@@ -1,0 +1,179 @@
+// Package fireworks holds the pages of the fireworks accessories brand, which
+// doesn't have its final name yet.
+package fireworks
+
+import (
+	"fmt"
+	"github.com/labstack/echo/v4"
+	"github.com/loganlanou/logans3d-v4/views/contact"
+	"github.com/loganlanou/logans3d-v4/views/home"
+	"github.com/loganlanou/logans3d-v4/views/layout"
+	"github.com/loganlanou/logans3d-v4/views/policy"
+)
+
+type promise struct {
+	Name string
+	Text string
+}
+
+var promises = []promise{
+	{"Accessories only", "We make the gear that goes with your fireworks. We don't sell fireworks or anything explosive."},
+	{"Made in Wisconsin", "Designed, printed and checked in our own shop."},
+	{"One or thousands", "Order a single piece, or ask for a quote on a production run for your store or crew."},
+}
+
+// Home is the fireworks brand's homepage.
+templ Home(c echo.Context, meta layout.PageMeta, products []home.ProductWithImage) {
+	@layout.Base(c, meta) {
+		<div class="bp-page">
+			<section class="bp-hero">
+				<div class="mx-auto max-w-6xl px-6 py-24 lg:py-32">
+					<p class="bp-eyebrow">Launching in 2027</p>
+					<h1 class="mt-4 max-w-3xl text-4xl sm:text-5xl lg:text-6xl font-extrabold leading-tight">
+						3D-printed gear for fireworks fans.
+					</h1>
+					<p class="mt-6 max-w-2xl text-lg bp-muted">
+						Accessories for backyard shows, stores and crews, designed and printed in Wisconsin.
+					</p>
+					<div class="mt-10 flex flex-wrap gap-4">
+						<a href="/shop" class="bp-btn bp-btn-primary">Browse accessories</a>
+						<a href="/contact?subject=wholesale" class="bp-btn bp-btn-outline">Ask about bulk orders</a>
+					</div>
+				</div>
+			</section>
+			<section class="border-y bp-border-color">
+				<div class="mx-auto max-w-6xl px-6 py-12 grid gap-8 md:grid-cols-3">
+					for _, p := range promises {
+						<div>
+							<h2 class="text-lg font-bold bp-accent">{ p.Name }</h2>
+							<p class="mt-2 bp-muted">{ p.Text }</p>
+						</div>
+					}
+				</div>
+			</section>
+			if len(products) > 0 {
+				<section class="mx-auto max-w-6xl px-6 py-20">
+					<div class="flex items-end justify-between gap-4">
+						<h2 class="text-3xl font-extrabold">Featured</h2>
+						<a href="/shop" class="bp-link">See all</a>
+					</div>
+					<div class="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+						for _, p := range products {
+							<a href={ templ.URL("/shop/product/" + p.Product.Slug) } class="bp-card group block overflow-hidden">
+								<div class="aspect-square bp-surface-2 overflow-hidden">
+									if p.ImageURL != "" {
+										<img src={ p.ImageURL } alt={ p.Product.Name } class="h-full w-full object-cover" loading="lazy"/>
+									}
+								</div>
+								<div class="p-4">
+									<h3 class="font-semibold">{ p.Product.Name }</h3>
+									<p class="mt-1 bp-accent font-semibold">${ fmt.Sprintf("%.2f", float64(p.Product.PriceCents)/100) }</p>
+								</div>
+							</a>
+						}
+					</div>
+				</section>
+			}
+			<section class="bp-cta">
+				<div class="mx-auto max-w-6xl px-6 py-16 flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
+					<div>
+						<h2 class="text-2xl font-extrabold">Have an idea for your next show?</h2>
+						<p class="mt-2 bp-muted">Tell us what you need and how many. Stores and crews welcome.</p>
+					</div>
+					<a href="/contact" class="bp-btn bp-btn-primary">Contact us</a>
+				</div>
+			</section>
+		</div>
+	}
+}
+
+// About is the fireworks brand's About page.
+templ About(c echo.Context, meta layout.PageMeta) {
+	@layout.Base(c, meta) {
+		<div class="bp-page">
+			<section class="bp-hero">
+				<div class="mx-auto max-w-4xl px-6 py-20">
+					<p class="bp-eyebrow">About us</p>
+					<h1 class="mt-4 text-4xl sm:text-5xl font-extrabold">Fireworks gear from a Wisconsin print shop</h1>
+					<p class="mt-6 text-lg bp-muted">
+						We're the fireworks accessories line from Logan's 3D Creations, a 3D printing shop in Cadott, Wisconsin. We design, print and check every piece in our own shop.
+					</p>
+				</div>
+			</section>
+			<section class="mx-auto max-w-4xl px-6 py-16 grid gap-6 md:grid-cols-3">
+				for _, p := range promises {
+					<div class="bp-card p-6">
+						<h2 class="text-lg font-bold bp-accent">{ p.Name }</h2>
+						<p class="mt-2 bp-muted">{ p.Text }</p>
+					</div>
+				}
+			</section>
+		</div>
+	}
+}
+
+func contactSubjects(c echo.Context) []contact.Subject {
+	return []contact.Subject{
+		{Value: "general-inquiry", Label: "Product Question"},
+		{Value: "technical-support", Label: "Help With an Order"},
+		{Value: "wholesale", Label: "Bulk or Store Order", Selected: c.QueryParam("subject") == "wholesale"},
+		{Value: "other", Label: "Other"},
+	}
+}
+
+// Contact is the fireworks brand's contact page.
+templ Contact(c echo.Context, meta layout.PageMeta) {
+	@layout.Base(c, meta) {
+		<div class="bp-page">
+			<section class="bp-hero">
+				<div class="mx-auto max-w-3xl px-6 py-16">
+					<p class="bp-eyebrow">Get in touch</p>
+					<h1 class="mt-4 text-4xl sm:text-5xl font-extrabold">Contact us</h1>
+				</div>
+			</section>
+			<section class="mx-auto max-w-3xl px-6 py-12">
+				@contact.Form(contactSubjects(c), "What do you need, how many, and when is your show?")
+			</section>
+		</div>
+	}
+}
+
+var shippingIntro = policy.Section{
+	Title: "Where we ship",
+	Text:  "We ship within the United States. Contact us before ordering if you're in another country. Customs duties and taxes are the buyer's responsibility.",
+}
+
+var termsSections = []policy.Section{
+	{
+		Title: "About these terms",
+		Text:  "This brand is part of Logan's 3D Creations in Cadott, Wisconsin. By using this website or buying from us, you agree to these terms.",
+	},
+	{
+		Title: "What we sell",
+		Text:  "We sell 3D-printed accessories. We don't make or sell fireworks, explosives or anything that contains them.",
+	},
+	{
+		Title: "Fireworks safety",
+		Points: []string{
+			"You must be at least 18 years old to buy from us.",
+			"Follow the fireworks maker's instructions, and all federal, state and local laws and permit rules.",
+			"Use each product only for the purpose shown in its listing. Never use one to hold or launch a lit firework unless the listing says it is made for that.",
+			"Plastic can melt, burn or break near heat and flame. Stop using a part that is cracked, warped or scorched.",
+			"Keep a safe distance and have water or a fire extinguisher ready.",
+		},
+	},
+	{
+		Title: "Orders and prices",
+		Text:  "Prices and availability can change. We may cancel and refund an order if an item is unavailable, a price is wrong, or we believe the sale would break the law or these terms.",
+	},
+}
+
+// Shipping is the fireworks brand's shipping and returns policy.
+templ Shipping(c echo.Context, meta layout.PageMeta) {
+	@policy.Page(c, meta, "Shipping & Returns", append([]policy.Section{shippingIntro}, policy.ShippingSections()...))
+}
+
+// Terms is the fireworks brand's terms of service.
+templ Terms(c echo.Context, meta layout.PageMeta) {
+	@policy.Page(c, meta, "Terms of Service", termsSections)
+}

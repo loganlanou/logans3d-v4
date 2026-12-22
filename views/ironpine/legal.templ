@@ -2,48 +2,16 @@ package ironpine
 
 import (
 	"github.com/labstack/echo/v4"
-	"github.com/loganlanou/logans3d-v4/internal/utils"
 	"github.com/loganlanou/logans3d-v4/views/layout"
+	"github.com/loganlanou/logans3d-v4/views/policy"
 )
 
-const policiesUpdated = "December 20, 2026"
-
-type policySection struct {
-	Title  string
-	Text   string
-	Points []string
+var shippingIntro = policy.Section{
+	Title: "Where we ship",
+	Text:  "We ship to addresses within the United States only. Some states and cities restrict certain accessories. Check your local laws before you order.",
 }
 
-var shippingSections = []policySection{
-	{
-		Title: "Where we ship",
-		Text:  "We ship to addresses within the United States only. Some states and cities restrict certain accessories. Check your local laws before you order.",
-	},
-	{
-		Title: "Shipping times and cost",
-		Points: []string{
-			"In-stock items ship in " + utils.ShippingTimeInStockShort + ".",
-			"Items we print for your order ship in " + utils.ShippingTimeOutOfStockShort + ".",
-			"Shipping cost depends on the size, weight and destination of your order.",
-		},
-	},
-	{
-		Title: "Returns",
-		Points: []string{
-			"In-stock items can be returned within 14 days of delivery.",
-			"Items made to order or customized for you can be returned only if they are defective or we made a mistake.",
-			"Items that have been modified or damaged after delivery can't be returned.",
-			"Contact us before sending anything back.",
-			"You pay return shipping unless the item was defective or the mistake was ours. Original shipping isn't refunded in other cases.",
-		},
-	},
-	{
-		Title: "Damaged, defective or wrong items",
-		Text:  "Report shipping damage within 48 hours of delivery, with photos. If an item is defective or we sent the wrong one, we'll repair, reprint or refund it. Don't install or use a part that looks cracked, warped or damaged.",
-	},
-}
-
-var termsSections = []policySection{
+var termsSections = []policy.Section{
 	{
 		Title: "About these terms",
 		Text:  "Iron Pine Precision is a brand of Logan's 3D Creations in Cadott, Wisconsin. By using this website or buying from us, you agree to these terms.",
@@ -80,107 +48,12 @@ var termsSections = []policySection{
 	},
 }
 
-var privacySections = []policySection{
-	{
-		Title: "What we collect",
-		Points: []string{
-			"Details you give us, such as your name, email, phone number, address and messages.",
-			"Account and order details, if you create an account or place an order.",
-			"Basic technical details, such as your IP address, browser and the pages you visit.",
-		},
-	},
-	{
-		Title: "How we use it",
-		Points: []string{
-			"To answer your questions, fill orders and provide support.",
-			"To keep the website secure and prevent fraud.",
-			"To send marketing emails, only if you sign up for them. You can unsubscribe at any time.",
-			"To meet our legal obligations.",
-		},
-	},
-	{
-		Title: "Who we share it with",
-		Text:  "We don't sell your personal information. We share it only with companies that help us run the business, such as website, sign-in, email, payment and shipping services, with our parent business, Logan's 3D Creations, or when the law requires it.",
-	},
-	{
-		Title: "Cookies",
-		Text:  "We use cookies to keep you signed in and keep the site working. Google reCAPTCHA protects our contact form and may set its own cookies. You can control cookies in your browser settings.",
-	},
-	{
-		Title: "Security",
-		Text:  "We take reasonable steps to protect your information, but no website or email system is completely secure.",
-	},
-	{
-		Title: "Age",
-		Text:  "This website is for adults. We don't knowingly collect information from anyone under 18.",
-	},
-	{
-		Title: "Your choices",
-		Text:  "You can ask to see, correct or delete the personal information we hold about you by contacting us. We may need to keep some records, such as past orders, for legal and tax reasons.",
-	},
-}
-
-var deletionSections = []policySection{
-	{
-		Title: "How to ask",
-		Text:  "Send us a message through our contact page with the subject \"Other\" and ask us to delete your data. Include the name and the email address or phone number you used with us.",
-	},
-	{
-		Title: "What happens next",
-		Text:  "We may ask you to confirm who you are. Then we'll delete your personal information, except records we have to keep, such as past orders, for legal and tax reasons.",
-	},
-}
-
-templ policyPage(c echo.Context, meta layout.PageMeta, title string, sections []policySection) {
-	@layout.Base(c, meta) {
-		<div class="ip-page">
-			<section class="ip-hero">
-				<div class="mx-auto max-w-3xl px-6 py-16">
-					<h1 class="text-4xl sm:text-5xl font-bold uppercase">{ title }</h1>
-					<p class="mt-4 ip-muted">Last updated: { policiesUpdated }</p>
-				</div>
-			</section>
-			<div class="mx-auto max-w-3xl px-6 py-12 space-y-10">
-				for _, s := range sections {
-					<section>
-						<h2 class="text-2xl font-semibold uppercase">{ s.Title }</h2>
-						if s.Text != "" {
-							<p class="mt-3 leading-relaxed ip-muted">{ s.Text }</p>
-						}
-						if len(s.Points) > 0 {
-							<ul class="mt-3 list-disc space-y-2 pl-6 leading-relaxed ip-muted">
-								for _, p := range s.Points {
-									<li>{ p }</li>
-								}
-							</ul>
-						}
-					</section>
-				}
-				<section>
-					<h2 class="text-2xl font-semibold uppercase">Questions?</h2>
-					<p class="mt-3"><a href="/contact" class="ip-link">Contact us</a></p>
-				</section>
-			</div>
-		</div>
-	}
-}
-
 // Shipping is the Iron Pine Precision shipping and returns policy.
 templ Shipping(c echo.Context, meta layout.PageMeta) {
-	@policyPage(c, meta, "Shipping & Returns", shippingSections)
+	@policy.Page(c, meta, "Shipping & Returns", append([]policy.Section{shippingIntro}, policy.ShippingSections()...))
 }
 
 // Terms is the Iron Pine Precision terms of service.
 templ Terms(c echo.Context, meta layout.PageMeta) {
-	@policyPage(c, meta, "Terms of Service", termsSections)
-}
-
-// Privacy is the Iron Pine Precision privacy policy.
-templ Privacy(c echo.Context, meta layout.PageMeta) {
-	@policyPage(c, meta, "Privacy Policy", privacySections)
-}
-
-// DataDeletion explains how to ask for personal data to be deleted.
-templ DataDeletion(c echo.Context, meta layout.PageMeta) {
-	@policyPage(c, meta, "Data Deletion Request", deletionSections)
+	@policy.Page(c, meta, "Terms of Service", termsSections)
 }
