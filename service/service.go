@@ -908,6 +908,8 @@ func (s *Service) handleCategory(c echo.Context) error {
 	description := fmt.Sprintf("Shop 3D printed %s made in Cadott, Wisconsin by Logan's 3D Creations.", strings.ToLower(category.Name))
 	if category.Description.Valid && category.Description.String != "" {
 		description = category.Description.String
+	} else if b := brand.Current(); !b.IsHub() {
+		description = fmt.Sprintf("Shop 3D-printed %s from %s.", strings.ToLower(category.Name), b.Name)
 	}
 	meta = meta.WithPage(fmt.Sprintf("3D Printed %s | Logan's 3D Creations", category.Name), description).
 		WithBreadcrumbs(
@@ -1227,7 +1229,7 @@ func (s *Service) handleCustomQuote(c echo.Context) error {
 		fmt.Sprintf("Custom Quote - %s", quoteProjectTypeLabel(req.ProjectType)),
 		c.RealIP(),
 		c.Request().UserAgent(),
-		"https://www.logans3dcreations.com/custom",
+		brand.Current().URL("/custom"),
 	)
 
 	return c.JSON(http.StatusOK, map[string]string{"status": "quote_received", "quote_id": id})
@@ -1735,7 +1737,7 @@ func (s *Service) handleAccountOrderDetail(c echo.Context) error {
 	// Build page metadata
 	meta := layout.NewPageMeta(c, s.storage.Queries)
 	meta.NoIndex = true
-	meta.Title = fmt.Sprintf("Order #%s - Logan's 3D Creations", order.ID[:8])
+	meta.Title = fmt.Sprintf("Order #%s - %s", order.ID[:8], brand.Current().Name)
 	meta.Description = "View order details and tracking information"
 
 	// Render order detail page
@@ -1939,6 +1941,11 @@ func (s *Service) handleCreateStripeCheckoutSessionCart(c echo.Context) error {
 
 func (s *Service) handleContact(c echo.Context) error {
 	meta := layout.NewPageMeta(c, s.storage.Queries)
+	if brand.Current().Key == brand.KeyIronPine {
+		meta = meta.WithPage("Contact Us | Iron Pine Precision",
+			"Questions about a product, an order or a bulk purchase? Contact Iron Pine Precision.")
+		return Render(c, ironpine.Contact(c, meta))
+	}
 	meta = meta.WithPage("Contact Us | Logan's 3D Creations",
 		"Questions about an order, a custom print or a bulk quote? Contact Logan's 3D Creations in Cadott, Wisconsin.")
 	meta.Keywords = []string{"contact", "get in touch", "3D printing questions", "customer support"}
@@ -2050,7 +2057,7 @@ func (s *Service) handleContactSubmit(c echo.Context) error {
 		subject,
 		ipAddress,
 		userAgent,
-		"https://www.logans3dcreations.com/contact",
+		brand.Current().URL("/contact"),
 	)
 
 	return c.HTML(http.StatusOK, `<div class="mb-4 p-4 bg-emerald-500/20 border border-emerald-500/50 rounded-xl text-emerald-300 text-sm">Thank you! We've received your request and will get back to you soon.</div>`)
@@ -2119,6 +2126,11 @@ func (s *Service) handlePortfolio(c echo.Context) error {
 
 func (s *Service) handlePrivacy(c echo.Context) error {
 	meta := layout.NewPageMeta(c, s.storage.Queries)
+	if brand.Current().Key == brand.KeyIronPine {
+		meta = meta.WithPage("Privacy Policy | Iron Pine Precision",
+			"How Iron Pine Precision collects, uses and protects your information.")
+		return Render(c, ironpine.Privacy(c, meta))
+	}
 	meta = meta.WithPage("Privacy Policy | Logan's 3D Creations",
 		"Read our privacy policy to understand how we protect and handle your personal information.")
 	meta.Keywords = []string{"privacy policy", "data protection", "user privacy"}
@@ -2128,6 +2140,11 @@ func (s *Service) handlePrivacy(c echo.Context) error {
 
 func (s *Service) handleTerms(c echo.Context) error {
 	meta := layout.NewPageMeta(c, s.storage.Queries)
+	if brand.Current().Key == brand.KeyIronPine {
+		meta = meta.WithPage("Terms of Service | Iron Pine Precision",
+			"Terms for using the Iron Pine Precision website and buying our firearm accessories.")
+		return Render(c, ironpine.Terms(c, meta))
+	}
 	meta = meta.WithPage("Terms of Service | Logan's 3D Creations",
 		"Review our terms of service for using Logan's 3D Creations website and services.")
 	meta.Keywords = []string{"terms of service", "terms and conditions", "user agreement"}
@@ -2137,6 +2154,11 @@ func (s *Service) handleTerms(c echo.Context) error {
 
 func (s *Service) handleShipping(c echo.Context) error {
 	meta := layout.NewPageMeta(c, s.storage.Queries)
+	if brand.Current().Key == brand.KeyIronPine {
+		meta = meta.WithPage("Shipping & Returns | Iron Pine Precision",
+			"Iron Pine Precision ships within the United States only. Read about shipping times and returns.")
+		return Render(c, ironpine.Shipping(c, meta))
+	}
 	meta = meta.WithPage("Shipping Policy | Logan's 3D Creations",
 		"Learn about our shipping policies, delivery times, and shipping costs.")
 	meta.Keywords = []string{"shipping policy", "delivery", "shipping costs"}
@@ -2155,6 +2177,11 @@ func (s *Service) handleCustomPolicy(c echo.Context) error {
 
 func (s *Service) handleDataDeletion(c echo.Context) error {
 	meta := layout.NewPageMeta(c, s.storage.Queries)
+	if brand.Current().Key == brand.KeyIronPine {
+		meta = meta.WithPage("Data Deletion Request | Iron Pine Precision",
+			"How to ask Iron Pine Precision to delete your personal information.")
+		return Render(c, ironpine.DataDeletion(c, meta))
+	}
 	meta = meta.WithPage("Data Deletion Request | Logan's 3D Creations",
 		"Learn how to request deletion of your personal data from Logan's 3D Creations.")
 	meta.Keywords = []string{"data deletion", "privacy", "GDPR", "data request"}

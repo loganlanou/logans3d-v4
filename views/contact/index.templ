@@ -23,210 +23,7 @@ templ Index(c echo.Context, meta layout.PageMeta) {
 						<h1 class="text-4xl sm:text-5xl font-bold text-white mb-12 text-center">Contact Us</h1>
 						<div class="grid lg:grid-cols-2 gap-16 lg:gap-20">
 							<!-- Contact Form -->
-							<div class="relative bg-gradient-to-br from-slate-800/50 to-slate-900/50 rounded-2xl sm:rounded-3xl p-4 sm:p-6 lg:p-10 border border-slate-700/50 backdrop-blur-sm hover:border-emerald-500/30 transition-all duration-500 group">
-								<!-- reCAPTCHA v3 Script -->
-								<script src={ "https://www.google.com/recaptcha/api.js?render=" + os.Getenv("RECAPTCHA_SITE_KEY") }></script>
-								<h2 class="text-2xl sm:text-3xl font-bold text-white mb-6 sm:mb-8 group-hover:text-emerald-400 transition-colors duration-300">Send Us a Message</h2>
-								<div id="contact-form-messages"></div>
-								<form
-									id="contact-form"
-									class="space-y-6"
-									method="post"
-									action="/contact/submit"
-									data-recaptcha-key={ os.Getenv("RECAPTCHA_SITE_KEY") }
-								>
-									<div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
-										<div>
-											<label for="first-name" class="block text-sm font-medium text-slate-300 mb-2">First Name *</label>
-											<input
-												type="text"
-												id="first-name"
-												name="first_name"
-												required
-												class="w-full px-4 py-3 bg-slate-700/50 border border-slate-600/50 rounded-xl text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500/50 backdrop-blur-sm transition-all duration-300"
-											/>
-										</div>
-										<div>
-											<label for="last-name" class="block text-sm font-medium text-slate-300 mb-2">Last Name *</label>
-											<input
-												type="text"
-												id="last-name"
-												name="last_name"
-												required
-												class="w-full px-4 py-3 bg-slate-700/50 border border-slate-600/50 rounded-xl text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500/50 backdrop-blur-sm transition-all duration-300"
-											/>
-										</div>
-									</div>
-									<div>
-										<label for="email" class="block text-sm font-medium text-slate-300 mb-2">Email Address</label>
-										<input
-											type="email"
-											id="email"
-											name="email"
-											class="w-full px-4 py-3 bg-slate-700/50 border border-slate-600/50 rounded-xl text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500/50 backdrop-blur-sm transition-all duration-300"
-										/>
-									</div>
-									<div>
-										<label for="phone" class="block text-sm font-medium text-slate-300 mb-2">Phone Number</label>
-										<input
-											type="tel"
-											id="phone"
-											name="phone"
-											class="w-full px-4 py-3 bg-slate-700/50 border border-slate-600/50 rounded-xl text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500/50 backdrop-blur-sm transition-all duration-300"
-										/>
-									</div>
-									<div class="text-xs text-slate-400 -mt-4">
-										* At least one contact method (email or phone) is required
-									</div>
-									<div>
-										<label for="subject" class="block text-sm font-medium text-slate-300 mb-2">Subject *</label>
-										<select
-											id="subject"
-											name="subject"
-											required
-											class="w-full px-4 py-3 bg-slate-700/50 border border-slate-600/50 rounded-xl text-white focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500/50 backdrop-blur-sm transition-all duration-300"
-										>
-											<option value="" class="bg-slate-700 text-white">Select a topic...</option>
-											<option value="wholesale" class="bg-slate-700 text-white" selected?={ c.QueryParam("subject") == "wholesale" }>Wholesale or Large Order</option>
-											<option value="custom-quote" class="bg-slate-700 text-white">Custom Print Quote</option>
-											<option value="general-inquiry" class="bg-slate-700 text-white">General Inquiry</option>
-											<option value="technical-support" class="bg-slate-700 text-white">Technical Support</option>
-											<option value="business-partnership" class="bg-slate-700 text-white">Business Partnership</option>
-											<option value="workshop-booking" class="bg-slate-700 text-white">Workshop Booking</option>
-											<option value="other" class="bg-slate-700 text-white">Other</option>
-										</select>
-									</div>
-									<div>
-										<label for="message" class="block text-sm font-medium text-slate-300 mb-2">Message *</label>
-										<textarea
-											id="message"
-											name="message"
-											rows="6"
-											required
-											if c.QueryParam("subject") == "wholesale" {
-												placeholder="Your business name, what you need, how many, when you need them, and where they're shipping..."
-											} else {
-												placeholder="Tell us about your project, timeline, or any specific requirements..."
-											}
-											class="w-full px-4 py-3 bg-slate-700/50 border border-slate-600/50 rounded-xl text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500/50 backdrop-blur-sm transition-all duration-300 resize-vertical"
-										></textarea>
-									</div>
-									<div class="flex items-center">
-										<input
-											type="checkbox"
-											id="newsletter"
-											name="newsletter"
-											value="true"
-											class="h-4 w-4 text-blue-600 focus:ring-blue-500/50 bg-slate-700/50 border-slate-600/50 rounded"
-										/>
-										<label for="newsletter" class="ml-3 text-sm text-slate-400">
-											Subscribe to our newsletter for updates and special offers
-										</label>
-									</div>
-									<!-- reCAPTCHA Privacy Notice -->
-									<p class="text-xs text-slate-400 text-center leading-relaxed">
-										This site is protected by reCAPTCHA and the Google
-										<a href="https://policies.google.com/privacy" class="text-blue-400 hover:text-blue-300 underline" target="_blank" rel="noopener noreferrer">Privacy Policy</a> and
-										<a href="https://policies.google.com/terms" class="text-blue-400 hover:text-blue-300 underline" target="_blank" rel="noopener noreferrer">Terms of Service</a> apply.
-									</p>
-									<button
-										type="submit"
-										id="submit-btn"
-										class="w-full bg-gradient-to-r from-blue-600 to-emerald-600 text-white py-4 px-8 rounded-xl font-semibold hover:from-blue-700 hover:to-emerald-700 transition-all duration-300 shadow-lg hover:shadow-xl hover:shadow-emerald-500/25 transform hover:-translate-y-1 disabled:opacity-50 disabled:cursor-not-allowed"
-									>
-										<span id="submit-text">Send Message</span>
-									</button>
-								</form>
-								<script>
-									const form = document.getElementById('contact-form');
-									const siteKey = form.dataset.recaptchaKey;
-									const submitBtn = document.getElementById('submit-btn');
-									const submitText = document.getElementById('submit-text');
-									const messagesDiv = document.getElementById('contact-form-messages');
-
-									// Track form start when user first interacts with form
-									let formStarted = false;
-									form.addEventListener('focusin', function() {
-										if (!formStarted && typeof Analytics !== 'undefined') {
-											Analytics.formStart('contact');
-											formStarted = true;
-										}
-									}, { once: true });
-
-									form.addEventListener('submit', async function(e) {
-										e.preventDefault();
-
-										// Validate email/phone requirement
-										const email = document.getElementById('email').value.trim();
-										const phone = document.getElementById('phone').value.trim();
-
-										if (!email && !phone) {
-											messagesDiv.innerHTML = '<div class="mb-4 p-4 bg-red-500/20 border border-red-500/50 rounded-xl text-red-300 text-sm">Please provide at least an email address or phone number.</div>';
-											return false;
-										}
-
-										try {
-											// Disable submit button
-											submitBtn.disabled = true;
-											submitText.textContent = 'Verifying...';
-
-											// Generate reCAPTCHA token
-											const token = await grecaptcha.execute(siteKey, {action: 'submit'});
-
-											// Update button text
-											submitText.textContent = 'Sending...';
-
-											// Add token to form data
-											const formData = new FormData(form);
-											formData.append('g-recaptcha-response', token);
-
-											// Submit form
-											const response = await fetch('/contact/submit', {
-												method: 'POST',
-												body: formData
-											});
-
-											const html = await response.text();
-											messagesDiv.innerHTML = html;
-
-											// Reset form on success
-											if (response.ok && html.includes('received your request')) {
-												// Capture subject before resetting form
-												const subjectValue = document.getElementById('subject').value || 'general';
-
-												// Track form_submit event with GA4
-												if (typeof Analytics !== 'undefined') {
-													Analytics.formSubmit('contact_form', true);
-												}
-
-												// Track generate_lead event with GA4
-												if (typeof Analytics !== 'undefined') {
-													Analytics.generateLead('contact_form', 50, {
-														subject: subjectValue
-													});
-												}
-
-												// Track Contact event with Meta Pixel
-												if (typeof fbq !== 'undefined') {
-													fbq('track', 'Contact', {
-														content_name: subjectValue
-													});
-												}
-
-												// Reset form after tracking
-												form.reset();
-											}
-										} catch (error) {
-											console.error('Error submitting form:', error);
-											messagesDiv.innerHTML = '<div class="p-4 bg-red-500/20 border border-red-500/50 rounded-xl text-red-300 text-sm">An error occurred. Please try again.</div>';
-										} finally {
-											// Re-enable submit button
-											submitBtn.disabled = false;
-											submitText.textContent = 'Send Message';
-										}
-									});
-								</script>
-							</div>
+							@Form(hubSubjects(c), hubPlaceholder(c))
 							<!-- Contact Information -->
 							<div class="space-y-8">
 								<!-- Contact Details -->
@@ -409,4 +206,230 @@ templ Index(c echo.Context, meta layout.PageMeta) {
 			</div>
 		</div>
 	}
+}
+
+// Subject is a topic in the contact form's list.
+type Subject struct {
+	Value    string
+	Label    string
+	Selected bool
+}
+
+func hubSubjects(c echo.Context) []Subject {
+	return []Subject{
+		{"wholesale", "Wholesale or Large Order", c.QueryParam("subject") == "wholesale"},
+		{"custom-quote", "Custom Print Quote", false},
+		{"general-inquiry", "General Inquiry", false},
+		{"technical-support", "Technical Support", false},
+		{"business-partnership", "Business Partnership", false},
+		{"workshop-booking", "Workshop Booking", false},
+		{"other", "Other", false},
+	}
+}
+
+func hubPlaceholder(c echo.Context) string {
+	if c.QueryParam("subject") == "wholesale" {
+		return "Your business name, what you need, how many, when you need them, and where they're shipping..."
+	}
+	return "Tell us about your project, timeline, or any specific requirements..."
+}
+
+// Form is the contact form, shared by every brand.
+templ Form(subjects []Subject, placeholder string) {
+	<div class="relative bg-gradient-to-br from-slate-800/50 to-slate-900/50 rounded-2xl sm:rounded-3xl p-4 sm:p-6 lg:p-10 border border-slate-700/50 backdrop-blur-sm hover:border-emerald-500/30 transition-all duration-500 group">
+		<!-- reCAPTCHA v3 Script -->
+		<script src={ "https://www.google.com/recaptcha/api.js?render=" + os.Getenv("RECAPTCHA_SITE_KEY") }></script>
+		<h2 class="text-2xl sm:text-3xl font-bold text-white mb-6 sm:mb-8 group-hover:text-emerald-400 transition-colors duration-300">Send Us a Message</h2>
+		<div id="contact-form-messages"></div>
+		<form
+			id="contact-form"
+			class="space-y-6"
+			method="post"
+			action="/contact/submit"
+			data-recaptcha-key={ os.Getenv("RECAPTCHA_SITE_KEY") }
+		>
+			<div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
+				<div>
+					<label for="first-name" class="block text-sm font-medium text-slate-300 mb-2">First Name *</label>
+					<input
+						type="text"
+						id="first-name"
+						name="first_name"
+						required
+						class="w-full px-4 py-3 bg-slate-700/50 border border-slate-600/50 rounded-xl text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500/50 backdrop-blur-sm transition-all duration-300"
+					/>
+				</div>
+				<div>
+					<label for="last-name" class="block text-sm font-medium text-slate-300 mb-2">Last Name *</label>
+					<input
+						type="text"
+						id="last-name"
+						name="last_name"
+						required
+						class="w-full px-4 py-3 bg-slate-700/50 border border-slate-600/50 rounded-xl text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500/50 backdrop-blur-sm transition-all duration-300"
+					/>
+				</div>
+			</div>
+			<div>
+				<label for="email" class="block text-sm font-medium text-slate-300 mb-2">Email Address</label>
+				<input
+					type="email"
+					id="email"
+					name="email"
+					class="w-full px-4 py-3 bg-slate-700/50 border border-slate-600/50 rounded-xl text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500/50 backdrop-blur-sm transition-all duration-300"
+				/>
+			</div>
+			<div>
+				<label for="phone" class="block text-sm font-medium text-slate-300 mb-2">Phone Number</label>
+				<input
+					type="tel"
+					id="phone"
+					name="phone"
+					class="w-full px-4 py-3 bg-slate-700/50 border border-slate-600/50 rounded-xl text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500/50 backdrop-blur-sm transition-all duration-300"
+				/>
+			</div>
+			<div class="text-xs text-slate-400 -mt-4">
+				* At least one contact method (email or phone) is required
+			</div>
+			<div>
+				<label for="subject" class="block text-sm font-medium text-slate-300 mb-2">Subject *</label>
+				<select
+					id="subject"
+					name="subject"
+					required
+					class="w-full px-4 py-3 bg-slate-700/50 border border-slate-600/50 rounded-xl text-white focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500/50 backdrop-blur-sm transition-all duration-300"
+				>
+					<option value="" class="bg-slate-700 text-white">Select a topic...</option>
+					for _, subject := range subjects {
+						<option value={ subject.Value } class="bg-slate-700 text-white" selected?={ subject.Selected }>{ subject.Label }</option>
+					}
+				</select>
+			</div>
+			<div>
+				<label for="message" class="block text-sm font-medium text-slate-300 mb-2">Message *</label>
+				<textarea
+					id="message"
+					name="message"
+					rows="6"
+					required
+					placeholder={ placeholder }
+					class="w-full px-4 py-3 bg-slate-700/50 border border-slate-600/50 rounded-xl text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500/50 backdrop-blur-sm transition-all duration-300 resize-vertical"
+				></textarea>
+			</div>
+			<div class="flex items-center">
+				<input
+					type="checkbox"
+					id="newsletter"
+					name="newsletter"
+					value="true"
+					class="h-4 w-4 text-blue-600 focus:ring-blue-500/50 bg-slate-700/50 border-slate-600/50 rounded"
+				/>
+				<label for="newsletter" class="ml-3 text-sm text-slate-400">
+					Subscribe to our newsletter for updates and special offers
+				</label>
+			</div>
+			<!-- reCAPTCHA Privacy Notice -->
+			<p class="text-xs text-slate-400 text-center leading-relaxed">
+				This site is protected by reCAPTCHA and the Google
+				<a href="https://policies.google.com/privacy" class="text-blue-400 hover:text-blue-300 underline" target="_blank" rel="noopener noreferrer">Privacy Policy</a> and
+				<a href="https://policies.google.com/terms" class="text-blue-400 hover:text-blue-300 underline" target="_blank" rel="noopener noreferrer">Terms of Service</a> apply.
+			</p>
+			<button
+				type="submit"
+				id="submit-btn"
+				class="w-full bg-gradient-to-r from-blue-600 to-emerald-600 text-white py-4 px-8 rounded-xl font-semibold hover:from-blue-700 hover:to-emerald-700 transition-all duration-300 shadow-lg hover:shadow-xl hover:shadow-emerald-500/25 transform hover:-translate-y-1 disabled:opacity-50 disabled:cursor-not-allowed"
+			>
+				<span id="submit-text">Send Message</span>
+			</button>
+		</form>
+		<script>
+			const form = document.getElementById('contact-form');
+			const siteKey = form.dataset.recaptchaKey;
+			const submitBtn = document.getElementById('submit-btn');
+			const submitText = document.getElementById('submit-text');
+			const messagesDiv = document.getElementById('contact-form-messages');
+
+			// Track form start when user first interacts with form
+			let formStarted = false;
+			form.addEventListener('focusin', function() {
+				if (!formStarted && typeof Analytics !== 'undefined') {
+					Analytics.formStart('contact');
+					formStarted = true;
+				}
+			}, { once: true });
+
+			form.addEventListener('submit', async function(e) {
+				e.preventDefault();
+
+				// Validate email/phone requirement
+				const email = document.getElementById('email').value.trim();
+				const phone = document.getElementById('phone').value.trim();
+
+				if (!email && !phone) {
+					messagesDiv.innerHTML = '<div class="mb-4 p-4 bg-red-500/20 border border-red-500/50 rounded-xl text-red-300 text-sm">Please provide at least an email address or phone number.</div>';
+					return false;
+				}
+
+				try {
+					// Disable submit button
+					submitBtn.disabled = true;
+					submitText.textContent = 'Verifying...';
+
+					// Generate reCAPTCHA token
+					const token = await grecaptcha.execute(siteKey, {action: 'submit'});
+
+					// Update button text
+					submitText.textContent = 'Sending...';
+
+					// Add token to form data
+					const formData = new FormData(form);
+					formData.append('g-recaptcha-response', token);
+
+					// Submit form
+					const response = await fetch('/contact/submit', {
+						method: 'POST',
+						body: formData
+					});
+
+					const html = await response.text();
+					messagesDiv.innerHTML = html;
+
+					// Reset form on success
+					if (response.ok && html.includes('received your request')) {
+						// Capture subject before resetting form
+						const subjectValue = document.getElementById('subject').value || 'general';
+
+						// Track form_submit event with GA4
+						if (typeof Analytics !== 'undefined') {
+							Analytics.formSubmit('contact_form', true);
+						}
+
+						// Track generate_lead event with GA4
+						if (typeof Analytics !== 'undefined') {
+							Analytics.generateLead('contact_form', 50, {
+								subject: subjectValue
+							});
+						}
+
+						// Track Contact event with Meta Pixel
+						if (typeof fbq !== 'undefined') {
+							fbq('track', 'Contact', {
+								content_name: subjectValue
+							});
+						}
+
+						// Reset form after tracking
+						form.reset();
+					}
+				} catch (error) {
+					console.error('Error submitting form:', error);
+					messagesDiv.innerHTML = '<div class="p-4 bg-red-500/20 border border-red-500/50 rounded-xl text-red-300 text-sm">An error occurred. Please try again.</div>';
+				} finally {
+					// Re-enable submit button
+					submitBtn.disabled = false;
+					submitText.textContent = 'Send Message';
+				}
+			});
+		</script>
+	</div>
 }

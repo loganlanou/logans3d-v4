@@ -1,0 +1,50 @@
+package ironpine
+
+import (
+	"github.com/labstack/echo/v4"
+	"github.com/loganlanou/logans3d-v4/views/contact"
+	"github.com/loganlanou/logans3d-v4/views/layout"
+)
+
+func contactSubjects(c echo.Context) []contact.Subject {
+	selected := c.QueryParam("subject")
+	return []contact.Subject{
+		{Value: "general-inquiry", Label: "Product Question"},
+		{Value: "technical-support", Label: "Help With an Order"},
+		{Value: "wholesale", Label: "Bulk or Dealer Order", Selected: selected == "wholesale"},
+		{Value: "other", Label: "Other"},
+	}
+}
+
+// Contact is the Iron Pine Precision contact page.
+templ Contact(c echo.Context, meta layout.PageMeta) {
+	@layout.Base(c, meta) {
+		<div class="ip-page">
+			<section class="ip-hero">
+				<div class="mx-auto max-w-5xl px-6 py-16">
+					<p class="ip-eyebrow">Get in touch</p>
+					<h1 class="mt-4 text-4xl sm:text-5xl font-bold uppercase">Contact us</h1>
+				</div>
+			</section>
+			<section class="mx-auto max-w-5xl px-6 py-12 grid gap-10 lg:grid-cols-3">
+				<div class="lg:col-span-2">
+					@contact.Form(contactSubjects(c), "Which product or firearm model is it for? For bulk orders, tell us how many you need and where they're shipping.")
+				</div>
+				<div class="space-y-6">
+					<div class="ip-card p-6">
+						<h2 class="text-lg font-semibold uppercase ip-accent">Bulk and dealer orders</h2>
+						<p class="mt-2 ip-muted">Tell us the product, the quantity and when you need it, and we'll send you a quote.</p>
+					</div>
+					<div class="ip-card p-6">
+						<h2 class="text-lg font-semibold uppercase ip-accent">What we don't make</h2>
+						<p class="mt-2 ip-muted">Firearms, frames, receivers, or any part that legally requires an FFL. Please don't send files for them.</p>
+					</div>
+					<div class="ip-card p-6">
+						<h2 class="text-lg font-semibold uppercase ip-accent">Where we ship</h2>
+						<p class="mt-2 ip-muted">Within the United States only.</p>
+					</div>
+				</div>
+			</section>
+		</div>
+	}
+}

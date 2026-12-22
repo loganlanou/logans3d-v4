@@ -11,6 +11,8 @@ import (
 	"os"
 	"strings"
 	"time"
+
+	"github.com/loganlanou/logans3d-v4/internal/brand"
 )
 
 const (
@@ -34,8 +36,10 @@ func NewClient() *Client {
 	}
 }
 
+// IsConfigured reports whether events should be sent. Brands without their own
+// pixel never report to another brand's.
 func (c *Client) IsConfigured() bool {
-	return c.pixelID != "" && c.accessToken != ""
+	return brand.Current().MetaPixelID != "" && c.pixelID != "" && c.accessToken != ""
 }
 
 type EventRequest struct {
