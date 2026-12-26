@@ -32,7 +32,7 @@ func TestIronPineRoutes(t *testing.T) {
 		{"/capabilities", http.StatusNotFound, ""},
 		{"/wholesale", http.StatusNotFound, ""},
 		{"/brands", http.StatusNotFound, ""},
-		{"/faq", http.StatusNotFound, ""},
+		{"/faq", http.StatusOK, "Do I need an FFL to buy from you?"},
 		{"/cart", http.StatusNotFound, ""},
 	}
 	for _, tt := range tests {
@@ -110,6 +110,7 @@ func TestFireworksRoutes(t *testing.T) {
 		{"/contact", http.StatusOK, "Bulk or Store Order"},
 		{"/shipping", http.StatusOK, "Customs duties"},
 		{"/terms", http.StatusOK, "Fireworks safety"},
+		{"/faq", http.StatusOK, "Do you sell fireworks?"},
 		{"/privacy", http.StatusOK, "sell your personal information"},
 		{"/data-deletion", http.StatusOK, "delete your data"},
 		{"/custom", http.StatusNotFound, ""},
