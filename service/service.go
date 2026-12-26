@@ -563,7 +563,53 @@ func (s *Service) handleHome(c echo.Context) error {
 	meta.Keywords = []string{"3D printing", "custom collectibles", "dinosaur models", "3D printed art", "collectible figurines"}
 	meta.OGType = "website"
 
-	return Render(c, home.Index(c, meta, productsWithImages))
+	categories, err := s.homeCategories(ctx, featuredProducts)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusInternalServerError, "Failed to load categories")
+	}
+
+	return Render(c, home.Index(c, meta, productsWithImages[:min(len(productsWithImages), maxHomeFeatured)], categories))
+}
+
+// maxHomeFeatured keeps the homepage's featured products to two full rows.
+const maxHomeFeatured = 8
+
+// homeCategories lists the categories that have active products. Each tile shows
+// a featured product from that category when there is one with an image.
+func (s *Service) homeCategories(ctx context.Context, featured []db.Product) ([]home.CategoryTile, error) {
+	categories, err := s.storage.Queries.ListCategories(ctx)
+	if err != nil {
+		slog.Error("failed to fetch categories for home page", "error", err)
+		return nil, fmt.Errorf("list categories: %w", err)
+	}
+
+	tiles := make([]home.CategoryTile, 0, len(categories))
+	for _, category := range categories {
+		categoryID := sql.NullString{String: category.ID, Valid: true}
+		products, err := s.storage.Queries.ListProductsByCategory(ctx, categoryID)
+		if err != nil {
+			slog.Error("failed to fetch category products for home page", "error", err, "category_id", category.ID)
+			return nil, fmt.Errorf("list products in category: %w", err)
+		}
+		if len(products) == 0 {
+			continue
+		}
+
+		candidates := make([]db.Product, 0, len(products))
+		for _, p := range featured {
+			if p.CategoryID == categoryID {
+				candidates = append(candidates, p)
+			}
+		}
+		tile := home.CategoryTile{Name: category.Name, Slug: category.Slug}
+		for _, p := range append(candidates, products...) {
+			if tile.ImageURL = s.getProductImageURL(ctx, p); tile.ImageURL != "" {
+				break
+			}
+		}
+		tiles = append(tiles, tile)
+	}
+	return tiles, nil
 }
 
 func (s *Service) handleAbout(c echo.Context) error {
