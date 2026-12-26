@@ -119,7 +119,7 @@ var profiles = map[string]Brand{
 		Keywords:    []string{"3D printing", "collectibles", "custom", "dinosaurs"},
 		Email:       "prints@logans3dcreations.com",
 		Phone:       "715-703-3768",
-		Address:     "25580 County Highway S, Cadott WI 54727",
+		Address:     "25892 County Highway S, Cadott WI 54727",
 		EmailLine:   "Quality 3D Prints & Designs",
 		FaviconURL:  "/public/images/favicon.png",
 		LogoURL:     "/public/images/favicon.png",
