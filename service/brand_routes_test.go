@@ -104,7 +104,7 @@ func TestFireworksRoutes(t *testing.T) {
 		wantStatus int
 		wantText   string
 	}{
-		{"/", http.StatusOK, "3D-printed gear for fireworks fans."},
+		{"/", http.StatusOK, "Fireworks gear, made in Wisconsin"},
 		{"/about", http.StatusOK, "Fireworks gear from a Wisconsin print shop"},
 		{"/shop", http.StatusOK, "Shop 3D-Printed Fireworks Accessories"},
 		{"/contact", http.StatusOK, "Bulk or Store Order"},

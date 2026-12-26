@@ -31,10 +31,13 @@ func TestNoStockWordingPerBrand(t *testing.T) {
 	})
 	require.NoError(t, err)
 
+	_, err = svc.storage.Queries.CreateProductImage(ctx, db.CreateProductImageParams{ID: "img", ProductID: "tray", ImageUrl: "test-tray.png"})
+	require.NoError(t, err)
+
 	for _, tc := range []struct{ key, label, notLabel, days string }{
 		{brand.KeyLogans3D, "Out of Stock", "Made to Order", "Ships in 4-5 days"},
-		{brand.KeyIronPine, "Out of Stock", "Made to Order", "Ships in 4-5 days"},
-		{brand.KeyFireworks, "Made to Order", "Out of Stock", "Ships in 3-5 days"},
+		{brand.KeyIronPine, "Out of stock", "Made to order", "Ships in 4-5 days"},
+		{brand.KeyFireworks, "Made to order", "Out of stock", "Ships in 3-5 days"},
 	} {
 		t.Run(tc.key, func(t *testing.T) {
 			brand.Set(tc.key)
@@ -46,6 +49,9 @@ func TestNoStockWordingPerBrand(t *testing.T) {
 			product := seoGet(e, http.MethodGet, "/shop/product/test-tray")
 			require.Equal(t, http.StatusOK, product.Code)
 			assert.Contains(t, product.Body.String(), tc.days)
+			if tc.key != brand.KeyLogans3D {
+				assert.Contains(t, product.Body.String(), `src="/public/images/products/test-tray.png"`)
+			}
 
 			for _, path := range []string{"/faq", "/shipping"} {
 				page := seoGet(e, http.MethodGet, path)
@@ -54,4 +60,24 @@ func TestNoStockWordingPerBrand(t *testing.T) {
 			}
 		})
 	}
+}
+
+// Products with colors keep stock per color, so the grid doesn't show the
+// product's own stock.
+func TestVariantTileHidesStock(t *testing.T) {
+	brand.Set(brand.KeyIronPine)
+	t.Cleanup(func() { brand.Set(brand.KeyLogans3D) })
+	e, svc := setupTestEcho(t)
+	_, err := svc.storage.Queries.CreateProduct(context.Background(), db.CreateProductParams{
+		ID: "part", Name: "Test Part", Slug: "test-part", PriceCents: 2000,
+		StockQuantity: sql.NullInt64{Int64: 0, Valid: true},
+		IsActive:      sql.NullBool{Bool: true, Valid: true},
+		IsPremium:     sql.NullBool{Valid: true},
+		HasVariants:   sql.NullBool{Bool: true, Valid: true},
+	})
+	require.NoError(t, err)
+
+	body := seoGet(e, http.MethodGet, "/shop").Body.String()
+	assert.Contains(t, body, "Test Part")
+	assert.NotContains(t, body, "Out of stock")
 }

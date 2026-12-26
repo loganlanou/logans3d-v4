@@ -1,0 +1,340 @@
+package shop
+
+import (
+	"fmt"
+
+	"github.com/labstack/echo/v4"
+	"github.com/loganlanou/logans3d-v4/internal/auth"
+	"github.com/loganlanou/logans3d-v4/internal/brand"
+	"github.com/loganlanou/logans3d-v4/internal/utils"
+	"github.com/loganlanou/logans3d-v4/storage/db"
+	"github.com/loganlanou/logans3d-v4/views/layout"
+)
+
+// Shop pages for brands other than the hub, colored by the --bp-* variables.
+
+func dollars(cents int64) string {
+	return fmt.Sprintf("$%.2f", float64(cents)/100)
+}
+
+func inStock(p db.Product) bool {
+	return p.StockQuantity.Valid && p.StockQuantity.Int64 > 0
+}
+
+func stockLabel(p db.Product) string {
+	switch {
+	case inStock(p):
+		return "In stock"
+	case brand.Current().MadeToOrder:
+		return "Made to order"
+	default:
+		return "Out of stock"
+	}
+}
+
+// productImageURL is the public path of a stored image filename.
+func productImageURL(img db.ProductImage) string {
+	return "/public/images/products/" + img.ImageUrl
+}
+
+// inches turns millimeters into inches with one decimal place.
+func inches(mm int64) string {
+	return fmt.Sprintf("%.1f in", float64(mm)/25.4)
+}
+
+// BrandTile is one product in a grid: picture, name and price.
+templ BrandTile(p db.Product, imageURL string) {
+	<a href={ templ.URL("/shop/product/" + p.Slug) } class="bp-tile group block">
+		<div class="bp-photo aspect-square">
+			if imageURL != "" {
+				<img src={ imageURL } alt={ p.Name } loading="lazy"/>
+			}
+		</div>
+		<div class="mt-4 flex items-baseline justify-between gap-4">
+			<h3 class="font-semibold group-hover:underline underline-offset-4">{ p.Name }</h3>
+			<p class="shrink-0">{ dollars(p.PriceCents) }</p>
+		</div>
+		if p.ShortDescription.Valid {
+			<p class="mt-1 text-sm bp-muted">{ p.ShortDescription.String }</p>
+		}
+		// Each color and size has its own stock, shown on the product page
+		if !p.HasVariants.Bool {
+			<p class="mt-1 text-sm bp-muted">{ stockLabel(p) }</p>
+		}
+	</a>
+}
+
+// BrandIndex lists a brand's products, all of them or one category.
+templ BrandIndex(c echo.Context, meta layout.PageMeta, products []ProductWithImage, categories []db.Category, current *db.Category) {
+	@layout.Base(c, meta) {
+		<div class="bp-page">
+			<div class="bp-wrap pt-10 pb-24 lg:pt-14">
+				<h1 class="bp-title">
+					if current != nil {
+						{ current.Name }
+					} else {
+						All products
+					}
+				</h1>
+				if current != nil && current.Description.Valid && current.Description.String != "" {
+					<p class="mt-3 max-w-xl bp-muted">{ current.Description.String }</p>
+				}
+				<div class="mt-8 flex flex-wrap items-center justify-between gap-x-8 gap-y-3 border-b bp-border-color pb-4">
+					<nav class="flex flex-wrap gap-x-6 gap-y-2" aria-label="Categories">
+						<a
+							href="/shop"
+							class="bp-filter"
+							if current == nil {
+								aria-current="page"
+							}
+						>All</a>
+						for _, cat := range categories {
+							<a
+								href={ templ.URL("/shop/category/" + cat.Slug) }
+								class="bp-filter"
+								if current != nil && current.ID == cat.ID {
+									aria-current="page"
+								}
+							>{ cat.Name }</a>
+						}
+					</nav>
+					<p class="text-sm bp-muted">
+						if len(products) == 1 {
+							1 product
+						} else {
+							{ fmt.Sprintf("%d products", len(products)) }
+						}
+					</p>
+				</div>
+				if len(products) == 0 {
+					<p class="mt-12 bp-muted">Nothing here yet. <a href="/contact" class="bp-link">Tell us what you're looking for.</a></p>
+				} else {
+					<div class="mt-10 grid gap-x-8 gap-y-14 sm:grid-cols-2 lg:grid-cols-3">
+						for _, p := range products {
+							@BrandTile(p.Product, p.ImageURL)
+						}
+					</div>
+				}
+			</div>
+		</div>
+	}
+}
+
+// BrandProduct is a brand's product page.
+templ BrandProduct(c echo.Context, meta layout.PageMeta, product db.Product, category db.Category, images []db.ProductImage, related []ProductWithImage, variantData *ProductVariantData) {
+	@layout.Base(c, meta) {
+		<div class="bp-page">
+			<div class="bp-wrap pt-6 pb-20">
+				<nav class="text-sm bp-muted" aria-label="Breadcrumb">
+					<a href="/shop" class="hover:underline">Shop</a>
+					<span class="mx-2" aria-hidden="true">/</span>
+					<a href={ templ.URL("/shop/category/" + category.Slug) } class="hover:underline">{ category.Name }</a>
+				</nav>
+				if variantData != nil && len(variantData.Colors) > 0 {
+					<div id="variant-data-json" style="display:none;">{ variantDataJSON(variantData) }</div>
+					<div id="shipping-config" data-in-stock={ utils.ShippingTimeInStock } data-out-of-stock={ utils.ShippingTimeOutOfStock() } style="display:none;"></div>
+					<div
+						class="mt-6 grid gap-10 lg:grid-cols-12 lg:gap-14"
+						data-product-id={ product.ID }
+						data-product-name={ product.Name }
+						data-category={ category.Name }
+						x-data={ fmt.Sprintf("productVariants('variant-data-json', { basePriceCents: %d, productId: $el.dataset.productId, productName: $el.dataset.productName, category: $el.dataset.category })", variantData.BasePriceCents) }
+					>
+						<div class="lg:col-span-7">
+							<div class="bp-photo aspect-square sm:aspect-[4/3]">
+								<template x-if="selectedImages.length > 0">
+									<img :src="selectedImages[selectedImageIndex]" alt={ product.Name }/>
+								</template>
+							</div>
+							<template x-if="selectedImages.length > 1">
+								<div class="mt-3 grid grid-cols-5 gap-3">
+									<template x-for="(image, idx) in selectedImages" :key="idx">
+										<button type="button" class="bp-thumb bp-photo aspect-square" @click="selectedImageIndex = idx" :aria-pressed="selectedImageIndex === idx" :aria-label="'Show picture ' + (idx + 1)">
+											<img :src="image" alt=""/>
+										</button>
+									</template>
+								</div>
+							</template>
+						</div>
+						<div class="lg:col-span-5">
+							@brandProductHeading(c, product)
+							<p class="mt-5 text-2xl font-semibold" x-text="formatPrice(priceCents)"></p>
+							<template x-if="selectedSize">
+								<p class="mt-1 bp-muted" x-text="shippingTimeText(selectedSize.stockQuantity)"></p>
+							</template>
+							<fieldset class="mt-7">
+								<legend class="text-sm">Color: <span class="font-semibold" x-text="selectedColor ? selectedColor.displayName : ''"></span></legend>
+								<div class="mt-3 flex flex-wrap gap-2">
+									<template x-for="color in colors" :key="color.id">
+										<button type="button" class="bp-option" @click="selectColor(color.id)" :aria-pressed="color.id === selectedColorId" x-text="color.displayName"></button>
+									</template>
+								</div>
+							</fieldset>
+							<fieldset class="mt-6">
+								<legend class="text-sm">Size: <span class="font-semibold" x-text="selectedSize ? selectedSize.displayName : ''"></span></legend>
+								<div class="mt-3 flex flex-wrap gap-2">
+									<template x-for="size in (selectedColor ? selectedColor.sizes : [])" :key="size.valueId">
+										<button type="button" class="bp-option" @click="selectSize(size.valueId)" :aria-pressed="size.valueId === selectedSizeId" x-text="size.displayName"></button>
+									</template>
+								</div>
+							</fieldset>
+							if brand.Current().CheckoutEnabled {
+								<div class="mt-8 flex gap-3">
+									<label for="product-quantity" class="sr-only">Quantity</label>
+									<input id="product-quantity" type="number" min="1" :max="quantityMax()" x-model.number="quantity" class="bp-qty"/>
+									<button
+										type="button"
+										class="add-to-cart-btn bp-btn bp-btn-primary flex-1"
+										:disabled="disableAdd()"
+										:data-product-id="productId"
+										:data-product-name="variantTitle()"
+										:data-product-sku-id="selectedSkuId"
+										:data-product-price="priceCents"
+										:data-product-category="category"
+										:data-quantity="quantity"
+									>
+										Add to cart
+									</button>
+								</div>
+							} else {
+								@askAboutItem()
+							}
+							@brandProductDetails(product)
+						</div>
+					</div>
+				} else {
+					<div class="mt-6 grid gap-10 lg:grid-cols-12 lg:gap-14">
+						<div class="lg:col-span-7" x-data="{ current: 0 }">
+							<div class="bp-photo aspect-square sm:aspect-[4/3]">
+								for i, img := range images {
+									<img
+										src={ productImageURL(img) }
+										if img.AltText.Valid && img.AltText.String != "" {
+											alt={ img.AltText.String }
+										} else {
+											alt={ product.Name }
+										}
+										x-show={ fmt.Sprintf("current === %d", i) }
+										if i > 0 {
+											x-cloak
+										}
+									/>
+								}
+							</div>
+							if len(images) > 1 {
+								<div class="mt-3 grid grid-cols-5 gap-3">
+									for i, img := range images {
+										<button type="button" class="bp-thumb bp-photo aspect-square" @click={ fmt.Sprintf("current = %d", i) } :aria-pressed={ fmt.Sprintf("current === %d", i) } aria-label={ fmt.Sprintf("Show picture %d", i+1) }>
+											<img src={ productImageURL(img) } alt=""/>
+										</button>
+									}
+								</div>
+							}
+						</div>
+						<div class="lg:col-span-5">
+							@brandProductHeading(c, product)
+							<p class="mt-5 text-2xl font-semibold">{ dollars(product.PriceCents) }</p>
+							<p class="mt-1 bp-muted">
+								if inStock(product) {
+									In stock. { utils.ShippingTimeInStock }.
+								} else if brand.Current().MadeToOrder {
+									Made to order. { utils.ShippingTimeOutOfStock() }.
+								} else {
+									{ utils.ShippingTimeOutOfStock() }.
+								}
+							</p>
+							if brand.Current().CheckoutEnabled {
+								<div class="mt-8 flex gap-3">
+									<label for="product-quantity" class="sr-only">Quantity</label>
+									<select id="product-quantity" class="bp-qty">
+										for i := 1; i <= 10; i++ {
+											<option value={ fmt.Sprintf("%d", i) }>{ fmt.Sprintf("%d", i) }</option>
+										}
+									</select>
+									<button
+										type="button"
+										class="add-to-cart-btn bp-btn bp-btn-primary flex-1"
+										data-product-id={ product.ID }
+										data-product-name={ product.Name }
+										data-product-price={ fmt.Sprintf("%d", product.PriceCents) }
+										if len(images) > 0 {
+											data-product-image={ productImageURL(images[0]) }
+										} else {
+											data-product-image=""
+										}
+									>
+										Add to cart
+									</button>
+								</div>
+							} else {
+								@askAboutItem()
+							}
+							@brandProductDetails(product)
+						</div>
+					</div>
+				}
+			</div>
+			if len(related) > 0 {
+				<section class="border-t bp-border-color">
+					<div class="bp-wrap py-16">
+						<h2 class="bp-heading">{ "More " + category.Name }</h2>
+						<div class="mt-8 grid gap-x-8 gap-y-14 sm:grid-cols-2 lg:grid-cols-4">
+							for _, p := range related {
+								@BrandTile(p.Product, p.ImageURL)
+							}
+						</div>
+					</div>
+				</section>
+			}
+		</div>
+		@productViewTracking(product, category)
+		@productVariantsScript()
+	}
+}
+
+templ brandProductHeading(c echo.Context, product db.Product) {
+	<h1 class="bp-title">{ product.Name }</h1>
+	if product.ShortDescription.Valid {
+		<p class="mt-3 text-lg bp-muted">{ product.ShortDescription.String }</p>
+	}
+	if auth.IsAdmin(c) {
+		<a href={ templ.SafeURL("/admin/product/edit?id=" + product.ID) } target="_blank" rel="noopener noreferrer" class="bp-link mt-3 inline-block text-sm">Edit product</a>
+	}
+}
+
+templ askAboutItem() {
+	<a href="/contact" class="bp-btn bp-btn-primary mt-8 w-full text-center">Ask about this item</a>
+	<p class="mt-3 text-sm bp-muted">Online ordering isn't open yet. Send us a message and we'll help you.</p>
+}
+
+templ brandProductDetails(product db.Product) {
+	if product.Description.Valid && product.Description.String != "" {
+		<div class="mt-10 border-t bp-border-color pt-6">
+			<h2 class="font-semibold">Details</h2>
+			<p class="mt-2 leading-relaxed whitespace-pre-line">{ product.Description.String }</p>
+		</div>
+	}
+	if product.DimensionsLengthMm.Valid || (product.Sku.Valid && product.Sku.String != "") {
+		<dl class="bp-specs mt-6">
+			if product.DimensionsLengthMm.Valid {
+				<div><dt>Length</dt><dd>{ inches(product.DimensionsLengthMm.Int64) }</dd></div>
+			}
+			if product.DimensionsWidthMm.Valid {
+				<div><dt>Width</dt><dd>{ inches(product.DimensionsWidthMm.Int64) }</dd></div>
+			}
+			if product.DimensionsHeightMm.Valid {
+				<div><dt>Height</dt><dd>{ inches(product.DimensionsHeightMm.Int64) }</dd></div>
+			}
+			if product.Sku.Valid && product.Sku.String != "" {
+				<div><dt>SKU</dt><dd>{ product.Sku.String }</dd></div>
+			}
+		</dl>
+	}
+	if product.Disclaimer.Valid && product.Disclaimer.String != "" {
+		<div class="mt-6">
+			<h2 class="font-semibold">Safety</h2>
+			<p class="mt-2 leading-relaxed">{ product.Disclaimer.String }</p>
+		</div>
+	}
+	<p class="mt-6 text-sm"><a href="/shipping" class="bp-link">Shipping and returns</a></p>
+}

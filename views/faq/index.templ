@@ -104,24 +104,42 @@ templ Index(c echo.Context, meta layout.PageMeta) {
 templ BrandPage(c echo.Context, meta layout.PageMeta, sections []Section) {
 	@layout.Base(c, meta) {
 		<div class="bp-page">
-			<section class="bp-hero">
-				<div class="mx-auto max-w-4xl px-6 py-16">
-					<p class="bp-eyebrow">Support</p>
-					<h1 class="mt-4 text-4xl sm:text-5xl font-bold">Frequently asked questions</h1>
-				</div>
-			</section>
-			<div class="px-6 pt-12 pb-20">
-				@list(sections)
+			<div class="bp-wrap pt-10 pb-24 lg:pt-14">
+				<h1 class="bp-title">Frequently asked questions</h1>
+				@schema(sections)
+				for _, s := range sections {
+					<section class="mt-12 grid gap-4 border-t bp-border-color pt-6 lg:grid-cols-12 lg:gap-8">
+						<h2 class="bp-heading lg:col-span-4">{ s.Title }</h2>
+						<dl class="space-y-8 lg:col-span-8">
+							for _, q := range s.Questions {
+								<div class="max-w-2xl">
+									<dt class="font-semibold">{ q.Q }</dt>
+									<dd class="mt-2 leading-relaxed bp-muted">
+										{ q.A }
+										if q.LinkURL != "" {
+											<a href={ templ.URL(q.LinkURL) } class="bp-link mt-2 block">{ q.LinkText }</a>
+										}
+									</dd>
+								</div>
+							}
+						</dl>
+					</section>
+				}
 			</div>
 		</div>
 	}
 }
 
-// list shows the questions, with structured data for search engines.
-templ list(sections []Section) {
+// schema is the questions as structured data for search engines.
+templ schema(sections []Section) {
 	if s := schemaJSON(sections); s != "" {
 		@templ.Raw(`<script type="application/ld+json">` + s + `</script>`)
 	}
+}
+
+// list shows the questions, with structured data for search engines.
+templ list(sections []Section) {
+	@schema(sections)
 	<style>
 		.faq-icon { transition: transform 0.2s; }
 		details[open] .faq-icon { transform: rotate(45deg); }

@@ -5,8 +5,8 @@ import (
 	"fmt"
 
 	"github.com/labstack/echo/v4"
-	"github.com/loganlanou/logans3d-v4/internal/brand"
 	"github.com/loganlanou/logans3d-v4/internal/auth"
+	"github.com/loganlanou/logans3d-v4/internal/brand"
 	"github.com/loganlanou/logans3d-v4/internal/utils"
 	"github.com/loganlanou/logans3d-v4/storage/db"
 	"github.com/loganlanou/logans3d-v4/views/components"
@@ -497,181 +497,191 @@ templ Product(c echo.Context, meta layout.PageMeta, product db.Product, category
 			IsAdmin:     auth.IsAdmin(c),
 			HasVariants: product.HasVariants.Valid && product.HasVariants.Bool && variantData != nil && len(variantData.Colors) > 1,
 		})
-		<!-- Meta Pixel ViewContent Event -->
-		<div
-			id="meta-pixel-data"
-			data-product-id={ product.ID }
-			data-product-name={ product.Name }
-			data-category-name={ category.Name }
-			data-price={ fmt.Sprintf("%.2f", float64(product.PriceCents)/100) }
-			style="display:none;"
-		></div>
-		<script>
-			(function() {
-				var el = document.getElementById('meta-pixel-data');
-				if (el) {
-					// GA4 view_item event
-					if (typeof Analytics !== 'undefined') {
-						Analytics.viewItem({
-							id: el.dataset.productId,
-							name: el.dataset.productName,
-							category: el.dataset.categoryName,
-							price: parseFloat(el.dataset.price)
-						});
-					}
-					// Meta Pixel ViewContent event
-					if (typeof fbq !== 'undefined') {
-						fbq('track', 'ViewContent', {
-							content_name: el.dataset.productName,
-							content_category: el.dataset.categoryName,
-							content_ids: [el.dataset.productId],
-							content_type: 'product',
-							value: parseFloat(el.dataset.price),
-							currency: 'USD'
-						});
-					}
+		@productViewTracking(product, category)
+		@productVariantsScript()
+	}
+}
+
+// productViewTracking reports the product view to the brand's analytics.
+templ productViewTracking(product db.Product, category db.Category) {
+	<!-- Meta Pixel ViewContent Event -->
+	<div
+		id="meta-pixel-data"
+		data-product-id={ product.ID }
+		data-product-name={ product.Name }
+		data-category-name={ category.Name }
+		data-price={ fmt.Sprintf("%.2f", float64(product.PriceCents)/100) }
+		style="display:none;"
+	></div>
+	<script>
+		(function() {
+			var el = document.getElementById('meta-pixel-data');
+			if (el) {
+				// GA4 view_item event
+				if (typeof Analytics !== 'undefined') {
+					Analytics.viewItem({
+						id: el.dataset.productId,
+						name: el.dataset.productName,
+						category: el.dataset.categoryName,
+						price: parseFloat(el.dataset.price)
+					});
 				}
-			})();
-		</script>
-		<script>
-			function productVariants(jsonElementId, meta) {
-				const el = document.getElementById(jsonElementId);
-				const data = el ? JSON.parse(el.textContent) : { colors: [], basePriceCents: meta.basePriceCents || 0 };
-				const firstColor = data.colors && data.colors.length > 0 ? data.colors[0] : null;
-				const firstSize = firstColor && firstColor.sizes && firstColor.sizes.length > 0 ? firstColor.sizes[0] : null;
+				// Meta Pixel ViewContent event
+				if (typeof fbq !== 'undefined') {
+					fbq('track', 'ViewContent', {
+						content_name: el.dataset.productName,
+						content_category: el.dataset.categoryName,
+						content_ids: [el.dataset.productId],
+						content_type: 'product',
+						value: parseFloat(el.dataset.price),
+						currency: 'USD'
+					});
+				}
+			}
+		})();
+	</script>
+}
 
-				// Read shipping config from hidden element
-				const shippingEl = document.getElementById('shipping-config');
-				const shippingConfig = {
-					inStock: shippingEl ? shippingEl.dataset.inStock : 'Ships in 1-3 days',
-					outOfStock: shippingEl ? shippingEl.dataset.outOfStock : 'Ships in 4-5 days'
-				};
+// productVariantsScript is the color and size picker.
+templ productVariantsScript() {
+	<script>
+		function productVariants(jsonElementId, meta) {
+			const el = document.getElementById(jsonElementId);
+			const data = el ? JSON.parse(el.textContent) : { colors: [], basePriceCents: meta.basePriceCents || 0 };
+			const firstColor = data.colors && data.colors.length > 0 ? data.colors[0] : null;
+			const firstSize = firstColor && firstColor.sizes && firstColor.sizes.length > 0 ? firstColor.sizes[0] : null;
 
-				return {
-					colors: data.colors || [],
-					basePriceCents: data.basePriceCents || meta.basePriceCents || 0,
-					productId: meta.productId || '',
-					productName: meta.productName || '',
-					category: meta.category || '',
-					shippingConfig: shippingConfig,
-					selectedColorId: firstColor ? firstColor.id : null,
-					selectedSizeId: firstSize ? firstSize.valueId : null,
-					selectedImageIndex: 0,
-					quantity: 1,
-					get selectedColor() {
-						return this.colors.find(c => c.id === this.selectedColorId);
-					},
-					get selectedImages() {
-						return this.selectedColor && this.selectedColor.images ? this.selectedColor.images : [];
-					},
-					get selectedSize() {
-						return this.selectedColor && this.selectedColor.sizes ? this.selectedColor.sizes.find(s => s.valueId === this.selectedSizeId) : null;
-					},
-					get selectedSkuId() {
-						return this.selectedSize ? this.selectedSize.skuId : '';
-					},
-					get priceCents() {
-						return this.basePriceCents + (this.selectedSize ? this.selectedSize.priceAdjustmentCents : 0);
-					},
-					selectColor(id) {
-						this.selectedColorId = id;
-						const sizes = this.selectedColor && this.selectedColor.sizes ? this.selectedColor.sizes : [];
-						this.selectedSizeId = sizes.length > 0 ? sizes[0].valueId : null;
-						this.selectedImageIndex = 0;
-						this.emitShareUpdate();
-					},
-					selectSize(id) {
-						this.selectedSizeId = id;
-						this.emitShareUpdate();
-					},
-					emitShareUpdate() {
-						window.dispatchEvent(new CustomEvent('share-data-update', {
-							detail: {
-								colorId: this.selectedColorId,
-								sizeId: this.selectedSizeId,
-								title: this.variantTitle(),
-								price: this.priceCents
-							}
-						}));
-					},
-					formatPrice(cents) {
-						return `$${(cents / 100).toFixed(2)}`;
-					},
-					relativePriceLabel(size) {
-						// Show price relative to currently selected size
-						if (!this.selectedSize) return size.priceAdjustmentCents ? `(+${this.formatPrice(size.priceAdjustmentCents)})` : '(Included)';
-						const diff = size.priceAdjustmentCents - this.selectedSize.priceAdjustmentCents;
-						if (diff === 0) return '(Included)';
-						if (diff > 0) return `(+${this.formatPrice(diff)})`;
-						return `(-${this.formatPrice(Math.abs(diff))})`;
-					},
-					colorPriceWithSelectedSize(color) {
-						// Get the price for a color using the equivalent size to currently selected
-						if (!color || !color.sizes || color.sizes.length === 0) return this.basePriceCents;
-						// Find same size in this color, or fall back to first size
-						const matchingSize = this.selectedSize
-							? color.sizes.find(s => s.displayName === this.selectedSize.displayName) || color.sizes[0]
-							: color.sizes[0];
-						return this.basePriceCents + (matchingSize ? matchingSize.priceAdjustmentCents : 0);
-					},
-					colorHasStock(color) {
-						if (!color || !color.sizes) return false;
-						return color.sizes.some(s => s.stockQuantity > 0);
-					},
-					shippingTimeText(stockQuantity) {
-						return stockQuantity > 0 ? this.shippingConfig.inStock : this.shippingConfig.outOfStock;
-					},
-					quantityMax() {
-						return 10;
-					},
-					disableAdd() {
-						return !this.selectedSize;
-					},
-					variantTitle() {
-						const parts = [];
-						if (this.selectedColor) parts.push(this.selectedColor.displayName);
-						if (this.selectedSize) parts.push(this.selectedSize.displayName);
-						return parts.length ? `${this.productName} - ${parts.join(', ')}` : this.productName;
-					},
-					init() {
-						// Check for variant selection from URL params (for shared links)
-						const params = new URLSearchParams(window.location.search);
-						const colorId = params.get('color');
-						const sizeId = params.get('size');
+			// Read shipping config from hidden element
+			const shippingEl = document.getElementById('shipping-config');
+			const shippingConfig = {
+				inStock: shippingEl ? shippingEl.dataset.inStock : 'Ships in 1-3 days',
+				outOfStock: shippingEl ? shippingEl.dataset.outOfStock : 'Ships in 4-5 days'
+			};
 
-						if (colorId) {
-							// Find the color by ID
-							const color = this.colors.find(c => c.id === colorId);
-							if (color) {
-								// Directly set the color without triggering selectColor (which auto-selects first size)
-								this.selectedColorId = colorId;
-								this.selectedImageIndex = 0;
+			return {
+				colors: data.colors || [],
+				basePriceCents: data.basePriceCents || meta.basePriceCents || 0,
+				productId: meta.productId || '',
+				productName: meta.productName || '',
+				category: meta.category || '',
+				shippingConfig: shippingConfig,
+				selectedColorId: firstColor ? firstColor.id : null,
+				selectedSizeId: firstSize ? firstSize.valueId : null,
+				selectedImageIndex: 0,
+				quantity: 1,
+				get selectedColor() {
+					return this.colors.find(c => c.id === this.selectedColorId);
+				},
+				get selectedImages() {
+					return this.selectedColor && this.selectedColor.images ? this.selectedColor.images : [];
+				},
+				get selectedSize() {
+					return this.selectedColor && this.selectedColor.sizes ? this.selectedColor.sizes.find(s => s.valueId === this.selectedSizeId) : null;
+				},
+				get selectedSkuId() {
+					return this.selectedSize ? this.selectedSize.skuId : '';
+				},
+				get priceCents() {
+					return this.basePriceCents + (this.selectedSize ? this.selectedSize.priceAdjustmentCents : 0);
+				},
+				selectColor(id) {
+					this.selectedColorId = id;
+					const sizes = this.selectedColor && this.selectedColor.sizes ? this.selectedColor.sizes : [];
+					this.selectedSizeId = sizes.length > 0 ? sizes[0].valueId : null;
+					this.selectedImageIndex = 0;
+					this.emitShareUpdate();
+				},
+				selectSize(id) {
+					this.selectedSizeId = id;
+					this.emitShareUpdate();
+				},
+				emitShareUpdate() {
+					window.dispatchEvent(new CustomEvent('share-data-update', {
+						detail: {
+							colorId: this.selectedColorId,
+							sizeId: this.selectedSizeId,
+							title: this.variantTitle(),
+							price: this.priceCents
+						}
+					}));
+				},
+				formatPrice(cents) {
+					return `$${(cents / 100).toFixed(2)}`;
+				},
+				relativePriceLabel(size) {
+					// Show price relative to currently selected size
+					if (!this.selectedSize) return size.priceAdjustmentCents ? `(+${this.formatPrice(size.priceAdjustmentCents)})` : '(Included)';
+					const diff = size.priceAdjustmentCents - this.selectedSize.priceAdjustmentCents;
+					if (diff === 0) return '(Included)';
+					if (diff > 0) return `(+${this.formatPrice(diff)})`;
+					return `(-${this.formatPrice(Math.abs(diff))})`;
+				},
+				colorPriceWithSelectedSize(color) {
+					// Get the price for a color using the equivalent size to currently selected
+					if (!color || !color.sizes || color.sizes.length === 0) return this.basePriceCents;
+					// Find same size in this color, or fall back to first size
+					const matchingSize = this.selectedSize
+						? color.sizes.find(s => s.displayName === this.selectedSize.displayName) || color.sizes[0]
+						: color.sizes[0];
+					return this.basePriceCents + (matchingSize ? matchingSize.priceAdjustmentCents : 0);
+				},
+				colorHasStock(color) {
+					if (!color || !color.sizes) return false;
+					return color.sizes.some(s => s.stockQuantity > 0);
+				},
+				shippingTimeText(stockQuantity) {
+					return stockQuantity > 0 ? this.shippingConfig.inStock : this.shippingConfig.outOfStock;
+				},
+				quantityMax() {
+					return 10;
+				},
+				disableAdd() {
+					return !this.selectedSize;
+				},
+				variantTitle() {
+					const parts = [];
+					if (this.selectedColor) parts.push(this.selectedColor.displayName);
+					if (this.selectedSize) parts.push(this.selectedSize.displayName);
+					return parts.length ? `${this.productName} - ${parts.join(', ')}` : this.productName;
+				},
+				init() {
+					// Check for variant selection from URL params (for shared links)
+					const params = new URLSearchParams(window.location.search);
+					const colorId = params.get('color');
+					const sizeId = params.get('size');
 
-								// If size param provided, try to select it
-								if (sizeId && color.sizes) {
-									const size = color.sizes.find(s => s.valueId === sizeId);
-									if (size) {
-										this.selectedSizeId = sizeId;
-									} else {
-										// Size not found, select first available
-										this.selectedSizeId = color.sizes.length > 0 ? color.sizes[0].valueId : null;
-									}
+					if (colorId) {
+						// Find the color by ID
+						const color = this.colors.find(c => c.id === colorId);
+						if (color) {
+							// Directly set the color without triggering selectColor (which auto-selects first size)
+							this.selectedColorId = colorId;
+							this.selectedImageIndex = 0;
+
+							// If size param provided, try to select it
+							if (sizeId && color.sizes) {
+								const size = color.sizes.find(s => s.valueId === sizeId);
+								if (size) {
+									this.selectedSizeId = sizeId;
 								} else {
-									// No size param, select first available
-									this.selectedSizeId = color.sizes && color.sizes.length > 0 ? color.sizes[0].valueId : null;
+									// Size not found, select first available
+									this.selectedSizeId = color.sizes.length > 0 ? color.sizes[0].valueId : null;
 								}
+							} else {
+								// No size param, select first available
+								this.selectedSizeId = color.sizes && color.sizes.length > 0 ? color.sizes[0].valueId : null;
 							}
 						}
-
-						// Emit initial share data on page load
-						this.$nextTick(() => {
-							this.emitShareUpdate();
-						});
 					}
-				};
-			}
-		</script>
-	}
+
+					// Emit initial share data on page load
+					this.$nextTick(() => {
+						this.emitShareUpdate();
+					});
+				}
+			};
+		}
+	</script>
 }
 
 templ CompactProductCard(product ProductWithImage) {
