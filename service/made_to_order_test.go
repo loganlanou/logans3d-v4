@@ -1,0 +1,50 @@
+package service
+
+import (
+	"context"
+	"database/sql"
+	"net/http"
+	"testing"
+
+	"github.com/loganlanou/logans3d-v4/internal/brand"
+	"github.com/loganlanou/logans3d-v4/storage/db"
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
+)
+
+// Items with no stock are made to order on the fireworks site, with its own
+// turnaround. Logan's 3D Creations keeps its wording.
+func TestNoStockWordingPerBrand(t *testing.T) {
+	e, svc := setupTestEcho(t)
+	t.Cleanup(func() { brand.Set(brand.KeyLogans3D) })
+	ctx := context.Background()
+	_, err := svc.storage.Queries.CreateCategory(ctx, db.CreateCategoryParams{ID: "trays", Name: "Trays", Slug: "trays"})
+	require.NoError(t, err)
+	_, err = svc.storage.Queries.CreateProduct(ctx, db.CreateProductParams{
+		ID: "tray", Name: "Test Tray", Slug: "test-tray", PriceCents: 1500,
+		CategoryID:    sql.NullString{String: "trays", Valid: true},
+		StockQuantity: sql.NullInt64{Int64: 0, Valid: true},
+		IsActive:      sql.NullBool{Bool: true, Valid: true},
+		IsPremium:     sql.NullBool{Valid: true},
+		HasVariants:   sql.NullBool{Valid: true},
+	})
+	require.NoError(t, err)
+
+	for _, tc := range []struct{ key, label, notLabel, days string }{
+		{brand.KeyLogans3D, "Out of Stock", "Made to Order", "Ships in 4-5 days"},
+		{brand.KeyIronPine, "Out of Stock", "Made to Order", "Ships in 4-5 days"},
+		{brand.KeyFireworks, "Made to Order", "Out of Stock", "Ships in 3-5 days"},
+	} {
+		t.Run(tc.key, func(t *testing.T) {
+			brand.Set(tc.key)
+			shop := seoGet(e, http.MethodGet, "/shop")
+			require.Equal(t, http.StatusOK, shop.Code)
+			assert.Contains(t, shop.Body.String(), tc.label)
+			assert.NotContains(t, shop.Body.String(), tc.notLabel)
+
+			product := seoGet(e, http.MethodGet, "/shop/product/test-tray")
+			require.Equal(t, http.StatusOK, product.Code)
+			assert.Contains(t, product.Body.String(), tc.days)
+		})
+	}
+}

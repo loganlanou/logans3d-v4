@@ -52,7 +52,7 @@ templ Shipping(c echo.Context, meta layout.PageMeta) {
 						<h3 class="text-xl font-semibold text-slate-900 mb-3">Processing & Shipping Time</h3>
 						<ul class="list-disc pl-6 mb-6">
 							<li><strong>In-stock items:</strong> { utils.ShippingTimeInStock }</li>
-							<li><strong>Items requiring printing:</strong> { utils.ShippingTimeOutOfStock }</li>
+							<li><strong>Items requiring printing:</strong> { utils.ShippingTimeOutOfStock() }</li>
 							<li><strong>Rush orders:</strong> Available for additional fee (contact us for details)</li>
 							<li><strong>Holiday periods:</strong> May experience extended processing times</li>
 						</ul>

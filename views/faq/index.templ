@@ -30,7 +30,7 @@ var sections = []Section{
 		{"Can I order something that's out of stock?", "Yes. Items that aren't in stock are printed for your order, so they take a few extra days to ship.", "", ""},
 	}},
 	{"Shipping and pickup", []Question{
-		{"How soon will my order ship?", "In-stock items ship in " + utils.ShippingTimeInStockShort + ". Items we print for your order ship in " + utils.ShippingTimeOutOfStockShort + ". Each product page shows which applies.", "", ""},
+		{"How soon will my order ship?", "In-stock items ship in " + utils.ShippingTimeInStockShort + ". Items we print for your order ship in " + utils.ShippingTimeOutOfStockShort() + ". Each product page shows which applies.", "", ""},
 		{"How much is shipping?", "Shipping is calculated at checkout from your address and the size of your order, so you see the exact cost before you pay.", "", ""},
 		{"Do you ship outside the United States?", "Yes, on request. Contact us for a quote. Customs duties and taxes are paid by the customer, and delivery takes longer.", "Contact us", "/contact"},
 		{"Can I pick up my order?", "Yes. You can pick up in Cadott, Wisconsin by appointment. Contact us to set a time.", "Contact us", "/contact"},

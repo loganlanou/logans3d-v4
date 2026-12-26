@@ -2471,7 +2471,7 @@ func (s *Service) handleGetCart(c echo.Context) error {
 		"totalDollar": float64(totalCents) / 100,
 		"shippingConfig": map[string]string{
 			"inStockMessage":    utils.ShippingTimeInStock,
-			"outOfStockMessage": utils.ShippingTimeOutOfStock,
+			"outOfStockMessage": utils.ShippingTimeOutOfStock(),
 		},
 	}
 

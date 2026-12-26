@@ -80,6 +80,11 @@ type Brand struct {
 	CheckoutEnabled    bool
 	ShipsInternational bool
 
+	// PrintTime is how long an item with no stock takes to print and ship.
+	PrintTime string
+	// MadeToOrder sells items with no stock as made to order, not out of stock.
+	MadeToOrder bool
+
 	// Hidden keeps search engines away from a brand that isn't ready.
 	Hidden bool
 
@@ -163,6 +168,7 @@ var profiles = map[string]Brand{
 		EmailPopup:         true,
 		CheckoutEnabled:    true,
 		ShipsInternational: true,
+		PrintTime:          "4-5 days",
 	},
 	KeyIronPine: {
 		Key:            KeyIronPine,
@@ -200,6 +206,7 @@ var profiles = map[string]Brand{
 		},
 		CheckoutEnabled:    false,
 		ShipsInternational: false,
+		PrintTime:          "4-5 days",
 		DisabledPaths:      hubOnlyPaths,
 	},
 	// The fireworks brand has no name yet. Name and SiteURL are placeholders:
@@ -239,6 +246,8 @@ var profiles = map[string]Brand{
 		},
 		CheckoutEnabled:    false,
 		ShipsInternational: true,
+		PrintTime:          "3-5 days",
+		MadeToOrder:        true,
 		Hidden:             true,
 		DisabledPaths:      hubOnlyPaths,
 	},

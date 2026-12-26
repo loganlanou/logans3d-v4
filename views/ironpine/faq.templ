@@ -17,7 +17,7 @@ var faqSections = []faq.Section{
 	{Title: "Orders and shipping", Questions: []faq.Question{
 		{Q: "Can I order online?", A: "Not yet. Online ordering opens soon. Until then, contact us with questions or bulk orders.", LinkText: "Contact us", LinkURL: "/contact"},
 		{Q: "Do you ship outside the United States?", A: "No. We ship to addresses within the United States only."},
-		{Q: "How soon will my order ship?", A: "In-stock items ship in " + utils.ShippingTimeInStockShort + ". Items we print for your order ship in " + utils.ShippingTimeOutOfStockShort + "."},
+		{Q: "How soon will my order ship?", A: "In-stock items ship in " + utils.ShippingTimeInStockShort + ". Items we print for your order ship in " + utils.ShippingTimeOutOfStockShort() + "."},
 		{Q: "Do you take bulk or dealer orders?", A: "Yes. Tell us which parts you need and how many.", LinkText: "Contact us", LinkURL: "/contact"},
 		{Q: "Can I return something?", A: "In-stock items can be returned within 14 days of delivery. Items made to order or customized for you can be returned only if they are defective or we made a mistake. Contact us before sending anything back.", LinkText: "Shipping and returns policy", LinkURL: "/shipping"},
 		{Q: "What if my order arrives damaged or defective?", A: "Report shipping damage within 48 hours of delivery, with photos. If an item is defective or we sent the wrong one, we'll repair, reprint or refund it.", LinkText: "Contact us", LinkURL: "/contact"},

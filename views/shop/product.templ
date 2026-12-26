@@ -84,7 +84,7 @@ templ Product(c echo.Context, meta layout.PageMeta, product db.Product, category
 				<div class="max-w-7xl mx-auto px-8 sm:px-12 lg:px-16 py-4">
 					if variantData != nil && len(variantData.Colors) > 0 {
 						<div id="variant-data-json" style="display:none;">{ variantDataJSON(variantData) }</div>
-						<div id="shipping-config" data-in-stock={ utils.ShippingTimeInStock } data-out-of-stock={ utils.ShippingTimeOutOfStock } style="display:none;"></div>
+						<div id="shipping-config" data-in-stock={ utils.ShippingTimeInStock } data-out-of-stock={ utils.ShippingTimeOutOfStock() } style="display:none;"></div>
 						<div
 							class="grid md:grid-cols-2 gap-6"
 							data-product-id={ product.ID }
@@ -363,7 +363,7 @@ templ Product(c echo.Context, meta layout.PageMeta, product db.Product, category
 											<svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
 												<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"></path>
 											</svg>
-											{ utils.ShippingTimeOutOfStock }
+											{ utils.ShippingTimeOutOfStock() }
 										</span>
 									}
 								</div>
@@ -699,7 +699,7 @@ templ CompactProductCard(product ProductWithImage) {
 				if product.Product.StockQuantity.Valid && product.Product.StockQuantity.Int64 > 0 {
 					<span class="text-emerald-400 text-[10px] font-medium">{ utils.ShippingTimeInStockShort }</span>
 				} else {
-					<span class="text-amber-400 text-[10px] font-medium">{ utils.ShippingTimeOutOfStockShort }</span>
+					<span class="text-amber-400 text-[10px] font-medium">{ utils.ShippingTimeOutOfStockShort() }</span>
 				}
 			</div>
 			<div class="mt-auto space-y-2">

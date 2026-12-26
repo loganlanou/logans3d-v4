@@ -16,7 +16,7 @@ var faqSections = []faq.Section{
 	{Title: "Orders and shipping", Questions: []faq.Question{
 		{Q: "When can I order?", A: "We're launching in 2027. Until then, contact us with questions or bulk orders.", LinkText: "Contact us", LinkURL: "/contact"},
 		{Q: "Do you take store or bulk orders?", A: "Yes. Tell us what you need, how many, and when you need it.", LinkText: "Ask about bulk orders", LinkURL: "/contact?subject=wholesale"},
-		{Q: "How soon will my order ship?", A: "In-stock items ship in " + utils.ShippingTimeInStockShort + ". Items we print for your order ship in " + utils.ShippingTimeOutOfStockShort + "."},
+		{Q: "How soon will my order ship?", A: "In-stock items ship in " + utils.ShippingTimeInStockShort + ". Items we print for your order ship in " + utils.ShippingTimeOutOfStockShort() + "."},
 		{Q: "Do you ship outside the United States?", A: "Contact us before ordering if you're in another country. Customs duties and taxes are the buyer's responsibility.", LinkText: "Contact us", LinkURL: "/contact"},
 		{Q: "Can I return something?", A: "In-stock items can be returned within 14 days of delivery. Items made to order or customized for you can be returned only if they are defective or we made a mistake. Contact us before sending anything back.", LinkText: "Shipping and returns policy", LinkURL: "/shipping"},
 		{Q: "What if my order arrives damaged or defective?", A: "Report shipping damage within 48 hours of delivery, with photos. If an item is defective or we sent the wrong one, we'll repair, reprint or refund it.", LinkText: "Contact us", LinkURL: "/contact"},
