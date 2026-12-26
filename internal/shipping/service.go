@@ -38,13 +38,13 @@ type ShippingQuoteResponse struct {
 }
 
 type ShippingService struct {
-	config                     *ShippingConfig
-	client                     *EasyPostClient
-	packer                     *Packer
-	carrierIDs                 []string
-	carrierMap                 map[string]Carrier // Maps carrier ID to carrier info
-	carrierAccountsByCadott    []string           // USPS carrier account IDs for Cadott (54727)
-	carrierAccountsByEauClaire []string           // UPS/FedEx carrier account IDs for Eau Claire (54701)
+	config               *ShippingConfig
+	client               *EasyPostClient
+	packer               *Packer
+	carrierIDs           []string
+	carrierMap           map[string]Carrier // Maps carrier ID to carrier info
+	uspsCarrierAccounts  []string           // EasyPost account IDs that ship from the USPS address
+	otherCarrierAccounts []string           // UPS and FedEx account IDs that ship from the non-USPS address
 }
 
 func NewShippingService(config *ShippingConfig, queries *db.Queries) (*ShippingService, error) {
@@ -62,8 +62,8 @@ func NewShippingService(config *ShippingConfig, queries *db.Queries) (*ShippingS
 		if client.IsUsingMockData() {
 			service.carrierIDs = []string{"usps", "ups", "fedex"}
 			// Load mock carrier accounts for local development
-			service.carrierAccountsByCadott = []string{"ca_mock_usps"}
-			service.carrierAccountsByEauClaire = []string{"ca_mock_ups", "ca_mock_fedex"}
+			service.uspsCarrierAccounts = []string{"ca_mock_usps"}
+			service.otherCarrierAccounts = []string{"ca_mock_ups", "ca_mock_fedex"}
 			return service, nil
 		}
 		return nil, fmt.Errorf("failed to load carrier IDs: %w", err)
@@ -96,27 +96,22 @@ func (s *ShippingService) loadCarrierIDs() error {
 func (s *ShippingService) loadCarrierAccounts(queries *db.Queries) error {
 	ctx := context.Background()
 
-	// Load carrier accounts for Cadott, WI (54727) - USPS
-	cadottAccounts, err := queries.GetCarrierAccountsByLocation(ctx, "54727")
+	accounts, err := queries.ListAllCarrierAccounts(ctx)
 	if err != nil {
-		return fmt.Errorf("failed to get Cadott carrier accounts: %w", err)
+		slog.Error("failed to load carrier accounts", "error", err)
+		return fmt.Errorf("list carrier accounts: %w", err)
 	}
-	s.carrierAccountsByCadott = make([]string, 0, len(cadottAccounts))
-	for _, account := range cadottAccounts {
-		s.carrierAccountsByCadott = append(s.carrierAccountsByCadott, account.EasypostID)
-	}
-	slog.Debug("loaded Cadott carrier accounts", "count", len(s.carrierAccountsByCadott), "accounts", s.carrierAccountsByCadott)
 
-	// Load carrier accounts for Eau Claire, WI (54701) - UPS/FedEx
-	eauClaireAccounts, err := queries.GetCarrierAccountsByLocation(ctx, "54701")
-	if err != nil {
-		return fmt.Errorf("failed to get Eau Claire carrier accounts: %w", err)
+	s.uspsCarrierAccounts = nil
+	s.otherCarrierAccounts = nil
+	for _, account := range accounts {
+		if account.CarrierType == "USPS" {
+			s.uspsCarrierAccounts = append(s.uspsCarrierAccounts, account.EasypostID)
+		} else {
+			s.otherCarrierAccounts = append(s.otherCarrierAccounts, account.EasypostID)
+		}
 	}
-	s.carrierAccountsByEauClaire = make([]string, 0, len(eauClaireAccounts))
-	for _, account := range eauClaireAccounts {
-		s.carrierAccountsByEauClaire = append(s.carrierAccountsByEauClaire, account.EasypostID)
-	}
-	slog.Debug("loaded Eau Claire carrier accounts", "count", len(s.carrierAccountsByEauClaire), "accounts", s.carrierAccountsByEauClaire)
+	slog.Debug("loaded carrier accounts", "usps", s.uspsCarrierAccounts, "other", s.otherCarrierAccounts)
 
 	return nil
 }
@@ -194,18 +189,22 @@ func (s *ShippingService) getRatesForBox(boxSelection BoxSelection, shipTo Addre
 
 	var allRates []Rate
 
-	// Get rates for USPS from Cadott, WI (54727) using only USPS carrier accounts
-	if len(s.carrierAccountsByCadott) > 0 {
-		uspsRates, err := s.getRatesForCarriers(s.carrierAccountsByCadott, boxSelection, shipTo, s.addressFromConfigUSPS())
-		if err == nil {
+	// Get rates for USPS using only USPS carrier accounts
+	if len(s.uspsCarrierAccounts) > 0 {
+		uspsRates, err := s.getRatesForCarriers(s.uspsCarrierAccounts, boxSelection, shipTo, s.addressFromConfigUSPS())
+		if err != nil {
+			slog.Warn("no USPS rates for box", "error", err)
+		} else {
 			allRates = append(allRates, uspsRates...)
 		}
 	}
 
-	// Get rates for UPS/FedEx from Eau Claire, WI (54701) using only UPS/FedEx carrier accounts
-	if len(s.carrierAccountsByEauClaire) > 0 {
-		otherRates, err := s.getRatesForCarriers(s.carrierAccountsByEauClaire, boxSelection, shipTo, s.addressFromConfigOther())
-		if err == nil {
+	// Get rates for UPS/FedEx using only UPS/FedEx carrier accounts
+	if len(s.otherCarrierAccounts) > 0 {
+		otherRates, err := s.getRatesForCarriers(s.otherCarrierAccounts, boxSelection, shipTo, s.addressFromConfigOther())
+		if err != nil {
+			slog.Warn("no UPS and FedEx rates for box", "error", err)
+		} else {
 			allRates = append(allRates, otherRates...)
 		}
 	}
@@ -382,7 +381,7 @@ func (s *ShippingService) addressFromConfig() Address {
 	}
 }
 
-// addressFromConfigUSPS returns the USPS ship-from address (Cadott, WI 54727)
+// addressFromConfigUSPS returns the USPS ship-from address
 func (s *ShippingService) addressFromConfigUSPS() Address {
 	// Use USPS-specific address if configured, fallback to default
 	cf := s.config.Shipping.ShipFromUSPS
@@ -401,7 +400,7 @@ func (s *ShippingService) addressFromConfigUSPS() Address {
 	}
 }
 
-// addressFromConfigOther returns the non-USPS ship-from address (Eau Claire, WI 54701)
+// addressFromConfigOther returns the UPS and FedEx ship-from address
 func (s *ShippingService) addressFromConfigOther() Address {
 	// Use non-USPS-specific address if configured, fallback to default
 	cf := s.config.Shipping.ShipFromOther

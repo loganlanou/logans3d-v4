@@ -350,3 +350,25 @@ func TestCreateLabelsForMultiBox_EmptyInput(t *testing.T) {
 	assert.Error(t, err, "Empty input should return error")
 	assert.Contains(t, err.Error(), "no shipments", "Error should mention no shipments")
 }
+
+// Every carrier ships from the storefront, and each account is asked for rates once.
+func TestShippingService_ShipsFromStorefront(t *testing.T) {
+	_, queries, cleanup, err := storage.NewTestDB()
+	require.NoError(t, err)
+	defer cleanup()
+
+	config, err := LoadShippingConfigFromDB(context.Background(), queries)
+	require.NoError(t, err)
+	service, err := NewShippingService(config, queries)
+	require.NoError(t, err)
+	require.NoError(t, service.loadCarrierAccounts(queries))
+
+	for _, from := range []Address{service.addressFromConfig(), service.addressFromConfigUSPS(), service.addressFromConfigOther()} {
+		assert.Equal(t, "25892 County Highway S", from.AddressLine1)
+		assert.Equal(t, "Cadott", from.CityLocality)
+		assert.Equal(t, "54727", from.PostalCode)
+	}
+	assert.Len(t, service.uspsCarrierAccounts, 1)
+	assert.Len(t, service.otherCarrierAccounts, 2)
+	assert.NotContains(t, service.otherCarrierAccounts, service.uspsCarrierAccounts[0])
+}
