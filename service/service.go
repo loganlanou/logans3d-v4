@@ -663,9 +663,6 @@ func (s *Service) handleShop(c echo.Context) error {
 		meta.Keywords = b.Keywords
 	}
 
-	if !brand.Current().IsHub() {
-		return Render(c, shop.BrandIndex(c, meta, productsWithImages, categories, nil))
-	}
 	return Render(c, shop.Index(c, meta, productsWithImages, categories, nil))
 }
 
@@ -867,9 +864,6 @@ func (s *Service) handleProduct(c echo.Context) error {
 		}
 	}
 
-	if !brand.Current().IsHub() {
-		return Render(c, shop.BrandProduct(c, meta, product, category, images, relatedProducts, variantData))
-	}
 	return Render(c, shop.Product(c, meta, product, category, images, relatedProducts, variantData))
 }
 
@@ -966,9 +960,6 @@ func (s *Service) handleCategory(c echo.Context) error {
 	meta.Keywords = []string{"3D printed " + category.Name, category.Name + " collectibles", "buy 3D prints", "custom 3D printing"}
 	meta.OGType = "website"
 
-	if !brand.Current().IsHub() {
-		return Render(c, shop.BrandIndex(c, meta, productsWithImages, categories, &category))
-	}
 	return Render(c, shop.Index(c, meta, productsWithImages, categories, &category))
 }
 
@@ -2016,24 +2007,24 @@ func (s *Service) handleContactSubmit(c echo.Context) error {
 	valid, score, err := recaptcha.IsValid(recaptchaToken)
 	if err != nil {
 		slog.Error("recaptcha verification error", "error", err)
-		return c.HTML(http.StatusBadRequest, `<div class="mb-4 p-4 bg-red-500/20 border border-red-500/50 rounded-xl text-red-300 text-sm">reCAPTCHA verification failed. Please try again.</div>`)
+		return c.HTML(http.StatusBadRequest, `<div class="bp-note bp-note-bad mb-4 p-4 text-sm">reCAPTCHA verification failed. Please try again.</div>`)
 	}
 
 	if !valid {
 		slog.Debug("recaptcha verification failed", "score", score)
-		return c.HTML(http.StatusBadRequest, `<div class="mb-4 p-4 bg-red-500/20 border border-red-500/50 rounded-xl text-red-300 text-sm">reCAPTCHA verification failed. Please try again.</div>`)
+		return c.HTML(http.StatusBadRequest, `<div class="bp-note bp-note-bad mb-4 p-4 text-sm">reCAPTCHA verification failed. Please try again.</div>`)
 	}
 
 	if strings.TrimSpace(firstName) == "" || strings.TrimSpace(lastName) == "" {
-		return c.HTML(http.StatusBadRequest, `<div class="mb-4 p-4 bg-red-500/20 border border-red-500/50 rounded-xl text-red-300 text-sm">First and last name are required.</div>`)
+		return c.HTML(http.StatusBadRequest, `<div class="bp-note bp-note-bad mb-4 p-4 text-sm">First and last name are required.</div>`)
 	}
 
 	if strings.TrimSpace(emailAddr) == "" && strings.TrimSpace(phone) == "" {
-		return c.HTML(http.StatusBadRequest, `<div class="mb-4 p-4 bg-red-500/20 border border-red-500/50 rounded-xl text-red-300 text-sm">Please provide at least an email address or phone number.</div>`)
+		return c.HTML(http.StatusBadRequest, `<div class="bp-note bp-note-bad mb-4 p-4 text-sm">Please provide at least an email address or phone number.</div>`)
 	}
 
 	if strings.TrimSpace(subject) == "" || strings.TrimSpace(message) == "" {
-		return c.HTML(http.StatusBadRequest, `<div class="mb-4 p-4 bg-red-500/20 border border-red-500/50 rounded-xl text-red-300 text-sm">Subject and message are required.</div>`)
+		return c.HTML(http.StatusBadRequest, `<div class="bp-note bp-note-bad mb-4 p-4 text-sm">Subject and message are required.</div>`)
 	}
 
 	id := ulid.Make().String()
@@ -2071,7 +2062,7 @@ func (s *Service) handleContactSubmit(c echo.Context) error {
 
 	if err != nil {
 		slog.Error("failed to create contact request", "error", err)
-		return c.HTML(http.StatusInternalServerError, `<div class="mb-4 p-4 bg-red-500/20 border border-red-500/50 rounded-xl text-red-300 text-sm">Failed to submit contact request. Please try again.</div>`)
+		return c.HTML(http.StatusInternalServerError, `<div class="bp-note bp-note-bad mb-4 p-4 text-sm">Failed to submit contact request. Please try again.</div>`)
 	}
 
 	go func() {
@@ -2107,7 +2098,7 @@ func (s *Service) handleContactSubmit(c echo.Context) error {
 		brand.Current().URL("/contact"),
 	)
 
-	return c.HTML(http.StatusOK, `<div class="mb-4 p-4 bg-emerald-500/20 border border-emerald-500/50 rounded-xl text-emerald-300 text-sm">Thank you! We've received your request and will get back to you soon.</div>`)
+	return c.HTML(http.StatusOK, `<div class="bp-note bp-note-ok mb-4 p-4 text-sm">Thank you! We've received your request and will get back to you soon.</div>`)
 }
 
 func (s *Service) handleCapabilities(c echo.Context) error {
@@ -2144,7 +2135,7 @@ func (s *Service) handleFAQ(c echo.Context) error {
 	meta = meta.WithPage("FAQ | Logan's 3D Creations",
 		"Answers about ordering, shipping, pickup, returns and custom 3D printing at Logan's 3D Creations in Cadott, Wisconsin.")
 	meta.OGType = "website"
-	return Render(c, faq.Index(c, meta))
+	return Render(c, faq.Page(c, meta, faq.HubSections()))
 }
 
 func (s *Service) handlePortfolio(c echo.Context) error {

@@ -5,6 +5,7 @@ import (
 	"github.com/labstack/echo/v4"
 	"github.com/loganlanou/logans3d-v4/storage/db"
 	"github.com/loganlanou/logans3d-v4/views/layout"
+	"github.com/loganlanou/logans3d-v4/views/shop"
 )
 
 type ProductWithImage struct {
@@ -34,107 +35,81 @@ var services = []service{
 
 templ Index(c echo.Context, meta layout.PageMeta, featuredProducts []ProductWithImage, categories []CategoryTile) {
 	@layout.Base(c, meta) {
-		<div class="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900">
-			@hero()
+		<div class="bp-page">
+			@hero(featuredProducts)
 			if len(categories) > 0 {
 				@categoryTiles(categories)
 			}
 			if len(featuredProducts) > 0 {
-				@featured(featuredProducts)
+				<section class="bp-wrap pb-16 lg:pb-20">
+					<div class="flex items-baseline justify-between gap-4">
+						<h2 class="bp-heading">Featured products</h2>
+						<a href="/shop" class="bp-link">See all</a>
+					</div>
+					<div class="mt-8 grid grid-cols-2 gap-x-5 gap-y-12 sm:gap-x-8 lg:grid-cols-4">
+						for _, p := range featuredProducts {
+							@shop.Tile(p.Product, p.ImageURL)
+						}
+					</div>
+				</section>
 			}
-			@serviceLinks()
+			for _, s := range services {
+				@layout.Section(s.Title) {
+					<p class="max-w-2xl leading-relaxed">{ s.Text }</p>
+					<p class="mt-4"><a href={ templ.URL(s.URL) } class="bp-link">{ s.Link }</a></p>
+				}
+			}
 		</div>
 	}
 }
 
-templ hero() {
-	<section class="px-6 sm:px-12 lg:px-16 pt-14 pb-12 sm:pt-20 text-center">
-		<h1 class="mx-auto max-w-4xl text-4xl sm:text-5xl lg:text-6xl font-black leading-tight tracking-tight bg-gradient-to-r from-blue-400 via-teal-400 to-emerald-400 bg-clip-text text-transparent">
-			3D-printed dragons, dinosaurs and more
-		</h1>
-		<p class="mt-5 mx-auto max-w-2xl text-lg sm:text-xl text-slate-300">
-			Printed in our shop in Cadott, Wisconsin.
-		</p>
-		<div class="mt-8 flex flex-col sm:flex-row gap-4 justify-center">
-			<a href="/shop" class="px-8 py-4 bg-gradient-to-r from-blue-600 to-emerald-600 text-white font-semibold rounded-2xl hover:from-blue-700 hover:to-emerald-700 transition-all duration-300 shadow-lg">Shop all products</a>
-			<a href="/custom" class="px-8 py-4 border-2 border-slate-600 text-slate-200 font-semibold rounded-2xl hover:bg-slate-800/50 hover:text-white hover:border-teal-500/50 transition-all duration-300">Get a custom quote</a>
+templ hero(products []ProductWithImage) {
+	<section class="bp-ground">
+		<div class="bp-wrap grid items-center gap-8 py-10 lg:grid-cols-12 lg:gap-12 lg:py-14">
+			<div class="lg:col-span-5">
+				<h1 class="bp-display">3D-printed dragons, dinosaurs and more</h1>
+				<p class="mt-5 text-lg">Printed in our shop in Cadott, Wisconsin.</p>
+				<div class="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4">
+					<a href="/shop" class="bp-btn bp-btn-primary">Shop all products</a>
+					<a href="/custom" class="bp-link">Get a custom quote</a>
+				</div>
+			</div>
+			if p, ok := heroProduct(products); ok {
+				<a href={ templ.URL("/shop/product/" + p.Product.Slug) } class="bp-tile group block lg:col-span-7">
+					<div class="bp-photo aspect-[4/3]">
+						<img src={ p.ImageURL } alt={ p.Product.Name }/>
+					</div>
+					<p class="mt-2 text-sm group-hover:underline underline-offset-4">{ p.Product.Name }, { fmt.Sprintf("$%.2f", float64(p.Product.PriceCents)/100) }</p>
+				</a>
+			}
 		</div>
 	</section>
+}
+
+// heroProduct is the first featured product that has a picture.
+func heroProduct(products []ProductWithImage) (ProductWithImage, bool) {
+	for _, p := range products {
+		if p.ImageURL != "" {
+			return p, true
+		}
+	}
+	return ProductWithImage{}, false
 }
 
 templ categoryTiles(categories []CategoryTile) {
-	<section class="px-6 sm:px-12 lg:px-16 py-10">
-		<div class="max-w-7xl mx-auto">
-			<h2 class="text-2xl sm:text-3xl font-bold text-white mb-6">Shop by category</h2>
-			<div class="flex flex-wrap justify-center gap-4 lg:gap-6">
-				for _, cat := range categories {
-					<a href={ templ.URL("/shop/category/" + cat.Slug) } class="group relative block aspect-square w-[calc(50%-0.5rem)] sm:w-[calc(33.333%-0.75rem)] lg:w-[calc(20%-1.25rem)] rounded-2xl overflow-hidden border border-slate-700/50 bg-slate-800 hover:border-emerald-500/50 transition-colors duration-300">
+	<section class="bp-wrap py-14 lg:py-16">
+		<h2 class="bp-heading">Shop by category</h2>
+		<div class="mt-8 grid grid-cols-2 gap-x-5 gap-y-8 sm:grid-cols-3 lg:grid-cols-5">
+			for _, cat := range categories {
+				<a href={ templ.URL("/shop/category/" + cat.Slug) } class="bp-tile group block">
+					<div class="bp-photo aspect-square">
 						if cat.ImageURL != "" {
-							<img src={ cat.ImageURL } alt="" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"/>
+							<img src={ cat.ImageURL } alt=""/>
 						}
-						<span class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 to-transparent px-4 pt-10 pb-4 text-lg font-bold text-white">{ cat.Name }</span>
-					</a>
-				}
-			</div>
-		</div>
-	</section>
-}
-
-templ featured(products []ProductWithImage) {
-	<section class="px-6 sm:px-12 lg:px-16 py-10">
-		<div class="max-w-7xl mx-auto">
-			<div class="flex items-end justify-between gap-4 mb-6">
-				<h2 class="text-2xl sm:text-3xl font-bold text-white">Featured products</h2>
-				<a href="/shop" class="shrink-0 font-semibold text-emerald-400 hover:text-emerald-300">See all →</a>
-			</div>
-			<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-				for _, p := range products {
-					@FeaturedProductCard(p)
-				}
-			</div>
-		</div>
-	</section>
-}
-
-templ serviceLinks() {
-	<section class="px-6 sm:px-12 lg:px-16 pt-10 pb-24">
-		<div class="max-w-7xl mx-auto">
-			<h2 class="text-2xl sm:text-3xl font-bold text-white mb-6">Need something else?</h2>
-			<div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-				for _, s := range services {
-					<a href={ templ.URL(s.URL) } class="group block bg-slate-800/50 rounded-2xl border border-slate-700/50 hover:border-emerald-500/50 transition-colors duration-300 p-6">
-						<h3 class="text-lg font-bold text-white">{ s.Title }</h3>
-						<p class="mt-2 text-slate-300">{ s.Text }</p>
-						<p class="mt-4 font-semibold text-emerald-400 group-hover:text-emerald-300">{ s.Link } →</p>
-					</a>
-				}
-			</div>
-		</div>
-	</section>
-}
-
-templ FeaturedProductCard(product ProductWithImage) {
-	<a href={ templ.URL(fmt.Sprintf("/shop/product/%s", product.Product.Slug)) } class="group block bg-gradient-to-br from-slate-800/50 to-slate-900/50 rounded-2xl overflow-hidden border border-slate-700/50 backdrop-blur-sm hover:border-emerald-500/50 hover:shadow-xl hover:shadow-emerald-500/20 transition-all duration-500 hover:-translate-y-2">
-		<div class="aspect-square bg-slate-800 overflow-hidden">
-			if product.ImageURL != "" {
-				<img src={ product.ImageURL } alt={ product.Product.Name } class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" loading="lazy"/>
-			} else {
-				<div class="w-full h-full flex items-center justify-center bg-gradient-to-br from-slate-700 to-slate-800">
-					<svg class="w-20 h-20 text-slate-600" fill="currentColor" viewBox="0 0 24 24">
-						<path d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"></path>
-					</svg>
-				</div>
+					</div>
+					<p class="mt-3 font-semibold group-hover:underline underline-offset-4">{ cat.Name }</p>
+				</a>
 			}
 		</div>
-		<div class="p-6">
-			<h3 class="text-lg font-bold text-white mb-2 group-hover:text-emerald-400 transition-colors duration-300">{ product.Product.Name }</h3>
-			if product.Product.ShortDescription.Valid {
-				<p class="text-sm text-slate-400 mb-4 line-clamp-2 group-hover:text-slate-300 transition-colors duration-300">{ product.Product.ShortDescription.String }</p>
-			}
-			<div class="flex items-center justify-between">
-				<span class="text-2xl font-bold text-transparent bg-gradient-to-r from-blue-400 to-emerald-400 bg-clip-text">${ fmt.Sprintf("%.2f", float64(product.Product.PriceCents)/100) }</span>
-				<span class="text-sm text-slate-400 group-hover:text-emerald-400 transition-colors duration-300">View Details →</span>
-			</div>
-		</div>
-	</a>
+	</section>
 }

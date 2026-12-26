@@ -242,10 +242,10 @@ class ShippingManager {
         return `
             <div class="shipping-loading text-center py-8">
                 <div class="flex justify-center items-center mb-4">
-                    <div class="animate-spin rounded-full h-12 w-12 border-4 border-slate-600 border-t-blue-500"></div>
+                    <div class="animate-spin rounded-full h-12 w-12 border-4 bp-border-color bp-spinner"></div>
                 </div>
-                <p class="text-lg font-semibold text-white">Getting shipping rates...</p>
-                <p class="text-sm text-slate-400 mt-2">Please wait...</p>
+                <p class="text-lg font-semibold">Getting shipping rates...</p>
+                <p class="text-sm bp-muted mt-2">Please wait...</p>
             </div>
         `;
     }
@@ -258,31 +258,31 @@ class ShippingManager {
         return `
             <div class="shipping-rates">
                 <div class="flex items-center justify-between mb-4">
-                    <h3 class="text-lg font-semibold text-white">Select Shipping Method</h3>
+                    <h3 class="text-lg font-semibold">Select Shipping Method</h3>
                     <button
                         onclick="window.shippingManager.showAddressForm()"
-                        class="text-sm text-blue-400 hover:text-blue-300 transition-colors"
+                        class="text-sm bp-link"
                     >
                         Change ZIP Code
                     </button>
                 </div>
                 <div class="space-y-3 max-h-96 overflow-y-auto pr-2 shipping-rates-scroll">
                     ${this.shippingRates.map(rate => `
-                        <div class="shipping-option bg-slate-700/30 rounded-xl p-4 border border-slate-600/50 hover:border-blue-500/50 transition-all duration-200 cursor-pointer" data-rate-id="${rate.rate_id}">
+                        <div class="bp-card shipping-option p-4 cursor-pointer" data-rate-id="${rate.rate_id}">
                             <label class="flex items-center justify-between cursor-pointer">
                                 <div class="flex items-center space-x-3">
-                                    <input type="radio" name="shipping-option" value="${rate.rate_id}" class="text-blue-500 focus:ring-blue-500">
+                                    <input type="radio" name="shipping-option" value="${rate.rate_id}" class="bp-accent">
                                     <div>
-                                        <div class="font-semibold text-white">
+                                        <div class="font-semibold">
                                             ${rate.carrier_name} ${rate.service_name}
                                         </div>
-                                        <div class="text-sm text-slate-300">
+                                        <div class="text-sm bp-muted">
                                             ${rate.delivery_days ? `${rate.delivery_days} business days` : 'Standard delivery'}
                                             ${rate.estimated_date ? ` • Arrives by ${new Date(rate.estimated_date).toLocaleDateString()}` : ''}
                                         </div>
                                     </div>
                                 </div>
-                                <div class="text-lg font-semibold text-emerald-400">
+                                <div class="text-lg font-semibold bp-accent">
                                     $${rate.total_cost.toFixed(2)}
                                 </div>
                             </label>
@@ -296,13 +296,13 @@ class ShippingManager {
     getErrorHTML(message) {
         return `
             <div class="shipping-error text-center py-8">
-                <div class="text-red-400 mb-4">
+                <div class="bp-bad mb-4">
                     <svg class="w-12 h-12 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L4.082 16.5c-.77.833.192 2.5 1.732 2.5z"></path>
                     </svg>
                 </div>
-                <p class="text-slate-300">${message}</p>
-                <button onclick="window.shippingManager.showAddressForm()" class="mt-4 bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors">
+                <p class="bp-muted">${message}</p>
+                <button onclick="window.shippingManager.showAddressForm()" class="bp-btn bp-btn-primary mt-4">
                     Enter Different Address
                 </button>
             </div>
@@ -312,26 +312,25 @@ class ShippingManager {
     getAddressRequiredHTML() {
         return `
             <div class="shipping-address-required text-center py-8">
-                <div class="text-slate-300 mb-4">
+                <div class="bp-muted mb-4">
                     <svg class="w-12 h-12 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path>
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path>
                     </svg>
                 </div>
-                <p class="text-slate-300 mb-6">Enter your ZIP code to see shipping options</p>
+                <p class="bp-muted mb-6">Enter your ZIP code to see shipping options</p>
                 <div class="max-w-sm mx-auto">
                     <div class="flex gap-3">
                         <input
                             type="text"
                             id="shipping-zip-input"
                             placeholder="ZIP Code"
-                            class="flex-1 bg-slate-700/50 border border-slate-600 rounded-lg px-4 py-3 text-white placeholder-slate-400 focus:border-blue-500 focus:outline-none focus:text-white"
+                            class="bp-input min-w-0 flex-1"
                             maxlength="10"
-                            style="color: white !important;"
                         >
                         <button
                             onclick="window.shippingManager.getQuickRates()"
-                            class="bg-blue-600 text-white px-6 py-3 rounded-lg hover:bg-blue-700 transition-colors whitespace-nowrap"
+                            class="bp-btn bp-btn-primary whitespace-nowrap"
                         >
                             Get Rates
                         </button>
@@ -496,15 +495,15 @@ class ShippingManager {
         const container = document.getElementById('shipping-options-container');
         if (container) {
             const messageDiv = document.createElement('div');
-            messageDiv.className = 'bg-yellow-500/20 border border-yellow-500/50 rounded-xl p-4 mb-4';
+            messageDiv.className = 'bp-note bp-note-warn p-4 mb-4';
             messageDiv.innerHTML = `
                 <div class="flex items-start">
-                    <svg class="w-5 h-5 text-yellow-400 mt-0.5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <svg class="w-5 h-5 bp-warn mt-0.5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L4.082 16.5c-.77.833.192 2.5 1.732 2.5z"></path>
                     </svg>
                     <div>
-                        <p class="text-yellow-300 font-semibold">Cart has changed</p>
-                        <p class="text-yellow-200 text-sm mt-1">Please select shipping again to continue.</p>
+                        <p class="bp-warn font-semibold">Cart has changed</p>
+                        <p class="bp-warn text-sm mt-1">Please select shipping again to continue.</p>
                     </div>
                 </div>
             `;
@@ -516,16 +515,16 @@ class ShippingManager {
         const container = document.getElementById('shipping-options-container');
         if (container && this.selectedShippingOption) {
             container.innerHTML = `
-                <div class="bg-green-500/20 border border-green-500/50 rounded-xl p-6">
+                <div class="bp-note bp-note-ok p-6">
                     <div class="flex items-start justify-between">
                         <div class="flex items-start">
-                            <svg class="w-6 h-6 text-green-400 mt-1 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <svg class="w-6 h-6 bp-ok mt-1 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
                             </svg>
                             <div>
-                                <p class="text-green-300 font-semibold text-lg">Shipping Selected</p>
-                                <p class="text-white font-medium mt-2">${this.selectedShippingOption.carrier_name} ${this.selectedShippingOption.service_name}</p>
-                                <p class="text-green-200 text-sm mt-1">
+                                <p class="bp-ok font-semibold text-lg">Shipping Selected</p>
+                                <p class="font-medium mt-2">${this.selectedShippingOption.carrier_name} ${this.selectedShippingOption.service_name}</p>
+                                <p class="bp-ok text-sm mt-1">
                                     ${this.selectedShippingOption.delivery_days} business days •
                                     $${(this.selectedShippingOption.price_cents / 100).toFixed(2)}
                                 </p>
@@ -533,7 +532,7 @@ class ShippingManager {
                         </div>
                         <button
                             onclick="window.shippingManager.changeShipping()"
-                            class="text-blue-400 hover:text-blue-300 text-sm font-medium"
+                            class="bp-link text-sm font-medium"
                         >
                             Change
                         </button>
@@ -561,12 +560,6 @@ class ShippingManager {
             console.log('Checkout button found, enabling...');
             checkoutBtn.disabled = false;
 
-            // Remove disabled styling
-            checkoutBtn.classList.remove('bg-slate-600', 'cursor-not-allowed', 'opacity-50');
-
-            // Add enabled styling
-            checkoutBtn.classList.add('bg-gradient-to-r', 'from-blue-600', 'to-emerald-600', 'hover:from-blue-700', 'hover:to-emerald-700', 'shadow-lg', 'hover:shadow-xl', 'hover:shadow-emerald-500/25', 'transform', 'hover:-translate-y-1');
-
             checkoutBtn.title = '';
 
             // Update button text with total
@@ -587,12 +580,6 @@ class ShippingManager {
 
         if (checkoutBtn) {
             checkoutBtn.disabled = true;
-
-            // Remove enabled styling
-            checkoutBtn.classList.remove('bg-gradient-to-r', 'from-blue-600', 'to-emerald-600', 'hover:from-blue-700', 'hover:to-emerald-700', 'shadow-lg', 'hover:shadow-xl', 'hover:shadow-emerald-500/25', 'transform', 'hover:-translate-y-1');
-
-            // Add disabled styling
-            checkoutBtn.classList.add('bg-slate-600', 'cursor-not-allowed', 'opacity-50');
 
             checkoutBtn.title = 'Please select shipping to continue';
 
@@ -616,49 +603,14 @@ class ShippingManager {
     }
 
     updateStepIndicators(state) {
-        const step2Indicator = document.getElementById('step-2-indicator');
-        const step2Label = document.getElementById('step-2-label');
-        const step3Indicator = document.getElementById('step-3-indicator');
-        const step3Label = document.getElementById('step-3-label');
+        const shippingStep = document.getElementById('cart-step-2');
+        const checkoutStep = document.getElementById('cart-step-3');
+        if (!shippingStep || !checkoutStep) return;
 
-        if (!step2Indicator) return;
-
-        if (state === 'shipping-selected') {
-            // Mark step 2 as complete
-            step2Indicator.innerHTML = '<svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>';
-            step2Indicator.classList.remove('bg-slate-700/50', 'border-slate-600', 'text-slate-400');
-            step2Indicator.classList.add('bg-green-500/20', 'border-green-500', 'text-green-400');
-            if (step2Label) {
-                step2Label.classList.remove('text-slate-400');
-                step2Label.classList.add('text-green-400');
-            }
-
-            // Activate step 3
-            step3Indicator.classList.remove('bg-slate-700/50', 'border-slate-600', 'text-slate-400');
-            step3Indicator.classList.add('bg-blue-500/20', 'border-blue-500', 'text-blue-400');
-            if (step3Label) {
-                step3Label.classList.remove('text-slate-400');
-                step3Label.classList.add('text-blue-400');
-            }
-        } else {
-            // Reset step 2 to pending
-            step2Indicator.textContent = '2';
-            step2Indicator.classList.remove('bg-green-500/20', 'border-green-500', 'text-green-400', 'bg-blue-500/20', 'border-blue-500', 'text-blue-400');
-            step2Indicator.classList.add('bg-slate-700/50', 'border-slate-600', 'text-slate-400');
-            if (step2Label) {
-                step2Label.classList.remove('text-green-400', 'text-blue-400');
-                step2Label.classList.add('text-slate-400');
-            }
-
-            // Reset step 3 to pending
-            step3Indicator.textContent = '3';
-            step3Indicator.classList.remove('bg-green-500/20', 'border-green-500', 'text-green-400', 'bg-blue-500/20', 'border-blue-500', 'text-blue-400');
-            step3Indicator.classList.add('bg-slate-700/50', 'border-slate-600', 'text-slate-400');
-            if (step3Label) {
-                step3Label.classList.remove('text-green-400', 'text-blue-400');
-                step3Label.classList.add('text-slate-400');
-            }
-        }
+        const done = state === 'shipping-selected';
+        shippingStep.classList.toggle('is-done', done);
+        shippingStep.classList.toggle('is-current', !done);
+        checkoutStep.classList.toggle('is-current', done);
     }
 }
 

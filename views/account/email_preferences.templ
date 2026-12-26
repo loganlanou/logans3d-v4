@@ -8,18 +8,13 @@ import (
 
 templ EmailPreferences(c echo.Context, prefs *db.EmailPreference, meta layout.PageMeta) {
 	@layout.Base(c, meta) {
-		<div class="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 py-12 px-4 sm:px-6 lg:px-8">
-			<!-- Animated background orbs -->
-			<div class="fixed inset-0 overflow-hidden pointer-events-none">
-				<div class="absolute top-1/4 left-1/4 w-96 h-96 bg-blue-500/10 rounded-full blur-3xl animate-pulse"></div>
-				<div class="absolute bottom-1/4 right-1/4 w-96 h-96 bg-purple-500/10 rounded-full blur-3xl animate-pulse" style="animation-delay: 1s;"></div>
-			</div>
+		<div class="bp-page py-12">
 			<!-- Toast Notification -->
 			<div id="toast-container" class="fixed top-4 right-4 z-50"></div>
-			<div class="relative max-w-4xl mx-auto">
+			<div class="max-w-4xl mx-auto px-4 sm:px-6">
 				<!-- Back Button -->
 				<div class="mb-6">
-					<a href="/account" class="inline-flex items-center text-slate-400 hover:text-white transition-colors duration-200">
+					<a href="/account" class="inline-flex items-center bp-muted">
 						<svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
 							<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
 						</svg>
@@ -28,35 +23,35 @@ templ EmailPreferences(c echo.Context, prefs *db.EmailPreference, meta layout.Pa
 				</div>
 				<!-- Header -->
 				<div class="mb-8">
-					<h1 class="text-4xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-blue-400 via-purple-400 to-pink-400">
+					<h1 class="bp-title">
 						Email Preferences
 					</h1>
-					<p class="mt-2 text-slate-400">Choose which emails you'd like to receive from us</p>
+					<p class="mt-2 bp-muted">Choose which emails you'd like to receive from us</p>
 				</div>
 				<!-- Preferences Card -->
-				<div class="bg-gradient-to-br from-slate-800/50 to-slate-900/50 backdrop-blur-sm rounded-2xl border border-slate-700/50 p-8 shadow-xl">
+				<div class="bp-card p-8">
 					<div id="email-preferences-form" class="space-y-6" data-email={ prefs.Email }>
 						<!-- Email Display -->
-						<div class="pb-6 border-b border-slate-700/50">
-							<label class="text-sm text-slate-400 uppercase tracking-wider">Your Email</label>
-							<p class="text-white font-medium mt-2">{ prefs.Email }</p>
+						<div class="pb-6 border-b bp-border-color">
+							<label class="text-sm bp-muted uppercase">Your Email</label>
+							<p class="font-medium mt-2">{ prefs.Email }</p>
 						</div>
 						<!-- Transactional (Read-only) -->
-						<div class="flex items-start bg-slate-900/30 rounded-lg p-4 border border-slate-700/30">
+						<div class="bp-card flex items-start rounded-lg p-4">
 							<div class="flex-1">
-								<h3 class="text-lg font-semibold text-white">Order Updates</h3>
-								<p class="text-sm text-slate-400 mt-1">Order confirmations, shipping updates, and important account notifications</p>
-								<p class="text-xs text-slate-500 mt-2 italic">Required - These emails cannot be disabled</p>
+								<h3 class="text-lg font-semibold">Order Updates</h3>
+								<p class="text-sm bp-muted mt-1">Order confirmations, shipping updates, and important account notifications</p>
+								<p class="text-xs bp-muted mt-2 italic">Required - These emails cannot be disabled</p>
 							</div>
 							<div class="ml-4 flex-shrink-0">
-								<input type="checkbox" checked disabled class="h-5 w-5 text-blue-500 rounded border-slate-600 bg-slate-800 opacity-50 cursor-not-allowed"/>
+								<input type="checkbox" checked disabled class="bp-surface-2 h-5 w-5 bp-accent rounded bp-border-color opacity-50 cursor-not-allowed"/>
 							</div>
 						</div>
 						<!-- Abandoned Cart -->
-						<div class="flex items-start bg-slate-900/30 rounded-lg p-4 border border-slate-700/30 hover:border-slate-600/50 transition-colors duration-200">
+						<div class="bp-card flex items-start rounded-lg p-4">
 							<div class="flex-1">
-								<h3 class="text-lg font-semibold text-white">Abandoned Cart Reminders</h3>
-								<p class="text-sm text-slate-400 mt-1">Helpful reminders about items you left in your cart</p>
+								<h3 class="text-lg font-semibold">Abandoned Cart Reminders</h3>
+								<p class="text-sm bp-muted mt-1">Helpful reminders about items you left in your cart</p>
 							</div>
 							<div class="ml-4 flex-shrink-0">
 								<input
@@ -64,16 +59,16 @@ templ EmailPreferences(c echo.Context, prefs *db.EmailPreference, meta layout.Pa
 									name="abandoned_cart"
 									id="pref-abandoned-cart"
 									checked?={ prefs.AbandonedCart.Valid && prefs.AbandonedCart.Int64 == 1 }
-									class="h-5 w-5 text-blue-500 rounded border-slate-600 bg-slate-800 focus:ring-2 focus:ring-blue-500 focus:ring-offset-0 cursor-pointer"
+									class="bp-surface-2 h-5 w-5 bp-accent rounded bp-border-color cursor-pointer"
 									onchange="updatePreference('abandoned_cart', this.checked)"
 								/>
 							</div>
 						</div>
 						<!-- Promotional -->
-						<div class="flex items-start bg-slate-900/30 rounded-lg p-4 border border-slate-700/30 hover:border-slate-600/50 transition-colors duration-200">
+						<div class="bp-card flex items-start rounded-lg p-4">
 							<div class="flex-1">
-								<h3 class="text-lg font-semibold text-white">Promotional Offers</h3>
-								<p class="text-sm text-slate-400 mt-1">Exclusive discounts, special offers, and sales announcements</p>
+								<h3 class="text-lg font-semibold">Promotional Offers</h3>
+								<p class="text-sm bp-muted mt-1">Exclusive discounts, special offers, and sales announcements</p>
 							</div>
 							<div class="ml-4 flex-shrink-0">
 								<input
@@ -81,16 +76,16 @@ templ EmailPreferences(c echo.Context, prefs *db.EmailPreference, meta layout.Pa
 									name="promotional"
 									id="pref-promotional"
 									checked?={ prefs.Promotional.Valid && prefs.Promotional.Int64 == 1 }
-									class="h-5 w-5 text-blue-500 rounded border-slate-600 bg-slate-800 focus:ring-2 focus:ring-blue-500 focus:ring-offset-0 cursor-pointer"
+									class="bp-surface-2 h-5 w-5 bp-accent rounded bp-border-color cursor-pointer"
 									onchange="updatePreference('promotional', this.checked)"
 								/>
 							</div>
 						</div>
 						<!-- Newsletter -->
-						<div class="flex items-start bg-slate-900/30 rounded-lg p-4 border border-slate-700/30 hover:border-slate-600/50 transition-colors duration-200">
+						<div class="bp-card flex items-start rounded-lg p-4">
 							<div class="flex-1">
-								<h3 class="text-lg font-semibold text-white">Newsletter</h3>
-								<p class="text-sm text-slate-400 mt-1">Monthly newsletter with 3D printing tips, project showcases, and community highlights</p>
+								<h3 class="text-lg font-semibold">Newsletter</h3>
+								<p class="text-sm bp-muted mt-1">Monthly newsletter with 3D printing tips, project showcases, and community highlights</p>
 							</div>
 							<div class="ml-4 flex-shrink-0">
 								<input
@@ -98,16 +93,16 @@ templ EmailPreferences(c echo.Context, prefs *db.EmailPreference, meta layout.Pa
 									name="newsletter"
 									id="pref-newsletter"
 									checked?={ prefs.Newsletter.Valid && prefs.Newsletter.Int64 == 1 }
-									class="h-5 w-5 text-blue-500 rounded border-slate-600 bg-slate-800 focus:ring-2 focus:ring-blue-500 focus:ring-offset-0 cursor-pointer"
+									class="bp-surface-2 h-5 w-5 bp-accent rounded bp-border-color cursor-pointer"
 									onchange="updatePreference('newsletter', this.checked)"
 								/>
 							</div>
 						</div>
 						<!-- Product Updates -->
-						<div class="flex items-start bg-slate-900/30 rounded-lg p-4 border border-slate-700/30 hover:border-slate-600/50 transition-colors duration-200">
+						<div class="bp-card flex items-start rounded-lg p-4">
 							<div class="flex-1">
-								<h3 class="text-lg font-semibold text-white">Product Updates</h3>
-								<p class="text-sm text-slate-400 mt-1">Notifications about new products, restocks, and featured items</p>
+								<h3 class="text-lg font-semibold">Product Updates</h3>
+								<p class="text-sm bp-muted mt-1">Notifications about new products, restocks, and featured items</p>
 							</div>
 							<div class="ml-4 flex-shrink-0">
 								<input
@@ -115,21 +110,21 @@ templ EmailPreferences(c echo.Context, prefs *db.EmailPreference, meta layout.Pa
 									name="product_updates"
 									id="pref-product-updates"
 									checked?={ prefs.ProductUpdates.Valid && prefs.ProductUpdates.Int64 == 1 }
-									class="h-5 w-5 text-blue-500 rounded border-slate-600 bg-slate-800 focus:ring-2 focus:ring-blue-500 focus:ring-offset-0 cursor-pointer"
+									class="bp-surface-2 h-5 w-5 bp-accent rounded bp-border-color cursor-pointer"
 									onchange="updatePreference('product_updates', this.checked)"
 								/>
 							</div>
 						</div>
 						<!-- Unsubscribe All Button -->
-						<div class="pt-6 mt-6 border-t border-slate-700/50">
+						<div class="pt-6 mt-6 border-t bp-border-color">
 							<button
 								type="button"
 								onclick="unsubscribeAll()"
-								class="w-full bg-gradient-to-r from-red-600 to-red-700 hover:from-red-700 hover:to-red-800 text-white font-semibold py-3 px-6 rounded-lg transition-all duration-200 shadow-lg hover:shadow-xl"
+								class="bp-btn bp-btn-danger w-full"
 							>
 								Unsubscribe from All Marketing Emails
 							</button>
-							<p class="text-xs text-slate-500 text-center mt-3">
+							<p class="text-xs bp-muted text-center mt-3">
 								This will disable all preferences except Order Updates
 							</p>
 						</div>

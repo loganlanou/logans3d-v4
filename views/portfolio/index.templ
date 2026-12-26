@@ -1,7 +1,6 @@
 package portfolio
 
 import (
-	"fmt"
 	"github.com/labstack/echo/v4"
 	"github.com/loganlanou/logans3d-v4/views/layout"
 	"github.com/loganlanou/logans3d-v4/views/shop"
@@ -11,37 +10,25 @@ import (
 // are photos and permission to share them.
 templ Index(c echo.Context, meta layout.PageMeta, products []shop.ProductWithImage) {
 	@layout.Base(c, meta) {
-		<div class="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900">
-			<section class="px-4 sm:px-8 lg:px-16 pt-32 pb-16">
-				<div class="max-w-4xl mx-auto text-center">
-					<h1 class="text-4xl sm:text-5xl lg:text-6xl font-black leading-tight tracking-tight mb-6">
-						<span class="bg-gradient-to-r from-blue-300 to-emerald-300 bg-clip-text text-transparent">Our work</span>
-					</h1>
-					<p class="text-lg sm:text-xl text-slate-300 leading-relaxed">A look at what comes off our printers in Cadott, Wisconsin. Tap any photo to see more.</p>
+		<div class="bp-page">
+			@layout.PageIntro("Our work", "A look at what comes off our printers in Cadott, Wisconsin. Tap any photo to see more.")
+			<div class="bp-wrap grid grid-cols-2 gap-x-5 gap-y-8 pb-20 md:grid-cols-3 lg:grid-cols-4">
+				for _, p := range products {
+					<a href={ templ.URL("/shop/product/" + p.Product.Slug) } class="bp-tile group block">
+						<div class="bp-photo aspect-square">
+							<img src={ p.ImageURL } alt={ "3D printed " + p.Product.Name } loading="lazy"/>
+						</div>
+						<h2 class="mt-3 text-sm font-medium group-hover:underline underline-offset-4">{ p.Product.Name }</h2>
+					</a>
+				}
+			</div>
+			@layout.Section("Want something made?") {
+				<p class="max-w-2xl leading-relaxed">Tell us what you have in mind and we'll get you a price.</p>
+				<div class="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4">
+					<a href="/custom" class="bp-btn bp-btn-primary">Get a custom quote</a>
+					<a href="/capabilities" class="bp-link">See what we can do</a>
 				</div>
-			</section>
-			<section class="px-4 sm:px-8 lg:px-16 pb-20">
-				<div class="max-w-6xl mx-auto grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">
-					for _, p := range products {
-						<a href={ templ.URL(fmt.Sprintf("/shop/product/%s", p.Product.Slug)) } class="group block bg-slate-800/50 border border-slate-700/50 rounded-2xl overflow-hidden hover:border-emerald-500/50 transition-all duration-300">
-							<div class="aspect-square bg-slate-800 overflow-hidden">
-								<img src={ p.ImageURL } alt={ "3D printed " + p.Product.Name } loading="lazy" class="w-full h-full object-cover"/>
-							</div>
-							<h2 class="p-4 text-base font-semibold text-white">{ p.Product.Name }</h2>
-						</a>
-					}
-				</div>
-			</section>
-			<section class="px-4 sm:px-8 lg:px-16 py-20 border-t border-slate-700/50">
-				<div class="max-w-3xl mx-auto text-center">
-					<h2 class="text-3xl sm:text-4xl font-bold text-white mb-4">Want something made?</h2>
-					<p class="text-lg text-slate-300 mb-10">Tell us what you have in mind and we'll get you a price.</p>
-					<div class="flex flex-col sm:flex-row gap-4 justify-center">
-						<a href="/custom" class="px-8 py-4 bg-gradient-to-r from-blue-600 to-emerald-600 text-white rounded-xl font-semibold hover:from-blue-700 hover:to-emerald-700 transition-all duration-300">Get a custom quote</a>
-						<a href="/capabilities" class="px-8 py-4 border border-slate-600/50 text-slate-300 hover:text-white rounded-xl font-semibold hover:bg-slate-700/50 transition-all duration-300">See what we can do</a>
-					</div>
-				</div>
-			</section>
+			}
 		</div>
 	}
 }

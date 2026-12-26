@@ -2,179 +2,144 @@ package shop
 
 import (
 	"fmt"
+
 	"github.com/labstack/echo/v4"
 	"github.com/loganlanou/logans3d-v4/internal/brand"
 	"github.com/loganlanou/logans3d-v4/storage/db"
 	"github.com/loganlanou/logans3d-v4/views/layout"
 )
 
-templ Index(c echo.Context, meta layout.PageMeta, products []ProductWithImage, categories []db.Category, currentCategory *db.Category) {
-	@layout.Base(c, meta) {
-		<div class="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 relative overflow-hidden">
-			<!-- Animated Background Elements -->
-			<div class="absolute inset-0 opacity-10">
-				<div class="absolute top-1/4 left-1/4 w-72 h-72 bg-gradient-to-r from-blue-400 to-emerald-500 rounded-full mix-blend-multiply filter blur-xl animate-pulse"></div>
-				<div class="absolute top-3/4 right-1/4 w-72 h-72 bg-gradient-to-r from-cyan-400 to-blue-500 rounded-full mix-blend-multiply filter blur-xl animate-pulse animation-delay-2000"></div>
-				<div class="absolute bottom-1/4 left-1/2 w-72 h-72 bg-gradient-to-r from-teal-400 to-emerald-500 rounded-full mix-blend-multiply filter blur-xl animate-pulse animation-delay-4000"></div>
-			</div>
-			<div class="relative z-10">
-				<!-- Compact Header -->
-				<section class="pt-24 pb-4 px-8 sm:px-12 lg:px-16">
-					<div class="max-w-7xl mx-auto">
-						<div class="flex flex-col items-center">
-							<h1 class="text-3xl sm:text-4xl lg:text-5xl font-black leading-tight tracking-tight text-center">
-								<span class="bg-gradient-to-r from-blue-300 via-blue-200 to-teal-300 bg-clip-text text-transparent hover:from-blue-400 hover:via-teal-300 hover:to-emerald-400 transition-all duration-300">
-									Our Collection
-								</span>
-							</h1>
-						</div>
-					</div>
-				</section>
-				<!-- Categories Filter -->
-				<section class="px-8 sm:px-12 lg:px-16 py-4">
-					<div class="max-w-6xl mx-auto">
-						<div class="flex flex-wrap justify-center gap-4 lg:gap-6">
-							if currentCategory == nil {
-								<a href="/shop" class="group px-8 py-4 bg-gradient-to-r from-blue-600 to-teal-600 text-white shadow-lg shadow-blue-500/25 rounded-2xl border border-blue-500/50 transition-all duration-300 font-semibold backdrop-blur-sm hover:shadow-xl hover:shadow-blue-500/30 hover:-translate-y-1">
-									<span class="group-hover:scale-105 transition-transform duration-200">All Products</span>
-								</a>
-							} else {
-								<a href="/shop" class="group px-8 py-4 bg-slate-800/50 text-slate-300 hover:text-white hover:bg-slate-700/50 rounded-2xl border border-slate-600/50 transition-all duration-300 font-semibold backdrop-blur-sm hover:border-teal-500/50 hover:shadow-lg hover:shadow-teal-500/10 hover:-translate-y-1">
-									<span class="group-hover:scale-105 transition-transform duration-200">All Products</span>
-								</a>
-							}
-							for _, category := range categories {
-								if currentCategory != nil && currentCategory.ID == category.ID {
-									<a
-										href={ templ.URL(fmt.Sprintf("/shop/category/%s", category.Slug)) }
-										class="group px-8 py-4 bg-gradient-to-r from-blue-600 to-teal-600 text-white shadow-lg shadow-blue-500/25 rounded-2xl border border-blue-500/50 transition-all duration-300 font-semibold backdrop-blur-sm hover:shadow-xl hover:shadow-blue-500/30 hover:-translate-y-1"
-									>
-										<span class="group-hover:scale-105 transition-transform duration-200">{ category.Name }</span>
-									</a>
-								} else {
-									<a
-										href={ templ.URL(fmt.Sprintf("/shop/category/%s", category.Slug)) }
-										class="group px-8 py-4 bg-slate-800/50 text-slate-300 hover:text-white hover:bg-slate-700/50 rounded-2xl border border-slate-600/50 transition-all duration-300 font-semibold backdrop-blur-sm hover:border-teal-500/50 hover:shadow-lg hover:shadow-teal-500/10 hover:-translate-y-1"
-									>
-										<span class="group-hover:scale-105 transition-transform duration-200">{ category.Name }</span>
-									</a>
-								}
-							}
-						</div>
-					</div>
-				</section>
-				<!-- Products Grid -->
-				<section class="px-8 sm:px-12 lg:px-16 py-12">
-					<div class="max-w-7xl mx-auto">
-						<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8 lg:gap-12">
-							for _, product := range products {
-								@ProductCard(product)
-							}
-						</div>
-						if len(products) == 0 {
-							<div class="text-center py-24">
-								<div class="w-32 h-32 bg-gradient-to-br from-slate-800/50 to-slate-900/50 rounded-3xl flex items-center justify-center mx-auto mb-8 border border-slate-700/50 backdrop-blur-sm">
-									<div class="text-6xl">🔍</div>
-								</div>
-								<h3 class="text-3xl font-bold text-white mb-4">No products found</h3>
-								<p class="text-slate-400 text-lg">Check back soon for new additions to our collection!</p>
-							</div>
-						}
-					</div>
-				</section>
-				<!-- CTA Section -->
-				if brand.Current().IsHub() {
-					<section class="px-8 sm:px-12 lg:px-16 py-32">
-						<div class="max-w-4xl mx-auto text-center">
-							<div class="relative bg-gradient-to-r from-slate-800/50 to-slate-900/50 rounded-3xl p-20 border border-slate-700/50 backdrop-blur-sm hover:border-emerald-500/30 transition-all duration-500 group">
-								<!-- Subtle floating animation elements -->
-								<div class="absolute inset-0 opacity-20 pointer-events-none">
-									<div class="absolute top-4 right-4 w-16 h-16 bg-gradient-to-br from-emerald-400 to-blue-500 rounded-full blur-xl animate-pulse"></div>
-									<div class="absolute bottom-4 left-4 w-12 h-12 bg-gradient-to-br from-teal-400 to-emerald-500 rounded-full blur-lg animate-pulse animation-delay-2000"></div>
-								</div>
-								<div class="relative z-10">
-									<h2 class="text-3xl sm:text-4xl font-bold text-white mb-8 group-hover:scale-105 transition-transform duration-300">Need Something Custom?</h2>
-									<p class="text-xl text-slate-300 mb-12">Can't find what you're looking for? We offer custom 3D printing services for your unique projects.</p>
-									<a href="/custom" class="group/btn inline-flex items-center px-10 py-5 bg-gradient-to-r from-blue-600 to-emerald-600 text-white font-semibold rounded-2xl hover:from-blue-700 hover:to-emerald-700 transition-all duration-300 shadow-lg hover:shadow-2xl hover:shadow-emerald-500/25 transform hover:-translate-y-1 hover:scale-105">
-										<span class="group-hover/btn:scale-110 transition-transform duration-200">Request Custom Quote</span>
-										<svg class="ml-3 w-5 h-5 group-hover/btn:translate-x-1 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-											<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"></path>
-										</svg>
-									</a>
-								</div>
-							</div>
-						</div>
-					</section>
-				}
-			</div>
-		</div>
-	}
-}
-
 type ProductWithImage struct {
 	Product  db.Product
 	ImageURL string
 }
 
-templ ProductCard(product ProductWithImage) {
-	<div class="group relative bg-gradient-to-br from-slate-800/50 to-slate-900/50 rounded-3xl overflow-hidden border border-slate-700/50 backdrop-blur-sm hover:border-emerald-500/50 hover:shadow-2xl hover:shadow-emerald-500/10 transition-all duration-700 hover:-translate-y-2 cursor-pointer h-full flex flex-col">
-		<a href={ templ.URL(fmt.Sprintf("/shop/product/%s", product.Product.Slug)) } class="aspect-square bg-gradient-to-br from-slate-700 to-slate-800 overflow-hidden block cursor-pointer relative">
-			<div class="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent z-10"></div>
-			if product.ImageURL != "" {
-				<img src={ product.ImageURL } alt={ product.Product.Name } class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"/>
-			} else {
-				<div class="w-full h-full flex items-center justify-center">
-					<div class="w-24 h-24 bg-gradient-to-br from-slate-600 to-slate-700 rounded-2xl flex items-center justify-center group-hover:scale-110 transition-transform duration-500">
-						<svg class="w-12 h-12 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-							<path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
-						</svg>
-					</div>
-				</div>
+func dollars(cents int64) string {
+	return fmt.Sprintf("$%.2f", float64(cents)/100)
+}
+
+func inStock(p db.Product) bool {
+	return p.StockQuantity.Valid && p.StockQuantity.Int64 > 0
+}
+
+func stockLabel(p db.Product) string {
+	switch {
+	case inStock(p):
+		return "In stock"
+	case brand.Current().MadeToOrder:
+		return "Made to order"
+	default:
+		return "Out of stock"
+	}
+}
+
+// productImageURL is the public path of a stored image filename.
+func productImageURL(img db.ProductImage) string {
+	return "/public/images/products/" + img.ImageUrl
+}
+
+// inches turns millimeters into inches with one decimal place.
+func inches(mm int64) string {
+	return fmt.Sprintf("%.1f in", float64(mm)/25.4)
+}
+
+// Tile is one product in a grid: picture, name and price.
+templ Tile(p db.Product, imageURL string) {
+	<div class="bp-tile">
+		<a href={ templ.URL("/shop/product/" + p.Slug) } class="group block">
+			<div class="bp-photo aspect-square">
+				if imageURL != "" {
+					<img src={ imageURL } alt={ p.Name } loading="lazy"/>
+				}
+			</div>
+			<div class="mt-4 flex items-baseline justify-between gap-4">
+				<h3 class="font-semibold group-hover:underline underline-offset-4">{ p.Name }</h3>
+				<p class="shrink-0">{ dollars(p.PriceCents) }</p>
+			</div>
+			if p.ShortDescription.Valid {
+				<p class="mt-1 text-sm bp-muted line-clamp-2">{ p.ShortDescription.String }</p>
 			}
 		</a>
-		<div class="p-8 flex flex-col flex-grow">
-			<h3 class="text-xl font-bold text-white mb-4 line-clamp-2 min-h-[3.5rem] group-hover:text-emerald-400 transition-colors duration-300">{ product.Product.Name }</h3>
-			<div class="mb-6 min-h-[4.5rem]">
-				if product.Product.Description.Valid {
-					<p class="text-slate-400 text-sm line-clamp-3 group-hover:text-slate-300 transition-colors duration-300">{ product.Product.Description.String }</p>
-				} else {
-					<p class="text-slate-500 text-sm italic">No description available</p>
-				}
-			</div>
-			<div class="flex items-center justify-between mb-6 min-h-[2rem]">
-				<div class="text-2xl font-bold text-transparent bg-gradient-to-br from-blue-400 to-emerald-400 bg-clip-text">
-					${ fmt.Sprintf("%.2f", float64(product.Product.PriceCents)/100) }
-				</div>
-				if product.Product.StockQuantity.Valid && product.Product.StockQuantity.Int64 > 0 {
-					<span class="text-green-400 text-sm font-medium px-3 py-1 bg-green-400/10 rounded-full border border-green-400/20">In Stock</span>
-				} else if brand.Current().MadeToOrder {
-					<span class="text-amber-400 text-sm font-medium px-3 py-1 bg-amber-400/10 rounded-full border border-amber-400/20">Made to Order</span>
-				} else {
-					<span class="text-red-400 text-sm font-medium px-3 py-1 bg-red-400/10 rounded-full border border-red-400/20">Out of Stock</span>
-				}
-			</div>
-			<div class="mt-auto space-y-3">
-				<a
-					href={ templ.URL(fmt.Sprintf("/shop/product/%s", product.Product.Slug)) }
-					class="block w-full bg-gradient-to-r from-blue-600 to-emerald-600 text-white text-center px-6 py-4 rounded-xl font-semibold hover:from-blue-700 hover:to-emerald-700 transition-all duration-300 shadow-lg hover:shadow-xl hover:shadow-emerald-500/25 transform hover:-translate-y-1"
+		// Each color and size has its own stock, shown on the product page
+		if !p.HasVariants.Bool {
+			if brand.Current().CheckoutEnabled && inStock(p) {
+				<button
+					type="button"
+					class="add-to-cart-btn bp-link mt-2 text-sm"
+					data-product-id={ p.ID }
+					data-product-name={ p.Name }
+					data-product-price={ fmt.Sprintf("%d", p.PriceCents) }
+					data-product-image={ imageURL }
+					data-quantity="1"
+					aria-label={ "Add " + p.Name + " to cart" }
 				>
-					View Details
-				</a>
-				if brand.Current().MadeToOrder || (product.Product.StockQuantity.Valid && product.Product.StockQuantity.Int64 > 0) {
-					<!-- Add to Cart Button -->
-					<button
-						type="button"
-						class="add-to-cart-btn w-full bg-gradient-to-r from-emerald-600 to-teal-600 text-white px-6 py-3 rounded-xl font-semibold hover:from-emerald-700 hover:to-teal-700 transition-all duration-300 shadow-lg hover:shadow-xl hover:shadow-emerald-500/25 transform hover:-translate-y-1"
-						data-product-id={ product.Product.ID }
-						data-product-name={ product.Product.Name }
-						data-product-price={ fmt.Sprintf("%d", product.Product.PriceCents) }
-						data-product-image={ product.ImageURL }
-						data-quantity="1"
-					>
-						Add to Cart
-					</button>
+					Add to cart
+				</button>
+			} else {
+				<p class="mt-1 text-sm bp-muted">{ stockLabel(p) }</p>
+			}
+		}
+	</div>
+}
+
+// Index lists the products, all of them or one category.
+templ Index(c echo.Context, meta layout.PageMeta, products []ProductWithImage, categories []db.Category, current *db.Category) {
+	@layout.Base(c, meta) {
+		<div class="bp-page">
+			<div class="bp-wrap pt-10 pb-24 lg:pt-14">
+				<h1 class="bp-title">
+					if current != nil {
+						{ current.Name }
+					} else {
+						All products
+					}
+				</h1>
+				if current != nil && current.Description.Valid && current.Description.String != "" {
+					<p class="mt-3 max-w-xl bp-muted">{ current.Description.String }</p>
+				}
+				<div class="mt-8 flex flex-wrap items-center justify-between gap-x-8 gap-y-3 border-b bp-border-color pb-4">
+					<nav class="flex flex-wrap gap-x-6 gap-y-2" aria-label="Categories">
+						<a
+							href="/shop"
+							class="bp-filter"
+							if current == nil {
+								aria-current="page"
+							}
+						>All</a>
+						for _, cat := range categories {
+							<a
+								href={ templ.URL("/shop/category/" + cat.Slug) }
+								class="bp-filter"
+								if current != nil && current.ID == cat.ID {
+									aria-current="page"
+								}
+							>{ cat.Name }</a>
+						}
+					</nav>
+					<p class="text-sm bp-muted">
+						if len(products) == 1 {
+							1 product
+						} else {
+							{ fmt.Sprintf("%d products", len(products)) }
+						}
+					</p>
+				</div>
+				if len(products) == 0 {
+					<p class="mt-12 bp-muted">Nothing here yet. <a href="/contact" class="bp-link">Tell us what you're looking for.</a></p>
+				} else {
+					<div class="mt-10 grid gap-x-8 gap-y-14 sm:grid-cols-2 lg:grid-cols-4">
+						for _, p := range products {
+							@Tile(p.Product, p.ImageURL)
+						}
+					</div>
 				}
 			</div>
+			if brand.Current().IsHub() {
+				@layout.Section("Can't find what you're looking for?") {
+					<p class="max-w-2xl leading-relaxed">Send us your idea or your 3D file and we'll quote it for you.</p>
+					<p class="mt-4"><a href="/custom" class="bp-link">Get a custom quote</a></p>
+				}
+			}
 		</div>
-	</div>
+	}
 }

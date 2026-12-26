@@ -274,7 +274,7 @@ function showError(elementId, message) {
         if (stepContainer) {
             const errorDiv = document.createElement('div');
             errorDiv.id = `error-${elementId}`;
-            errorDiv.className = 'error-message bg-red-500/20 border border-red-500/50 text-red-300 px-4 py-3 rounded-lg mb-4 flex items-center gap-2';
+            errorDiv.className = 'bp-note bp-note-bad error-message bp-bad px-4 py-3 rounded-lg mb-4 flex items-center gap-2';
             errorDiv.innerHTML = `<svg class="w-5 h-5 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"></path></svg><span>${message}</span>`;
             stepContainer.insertBefore(errorDiv, stepContainer.firstChild.nextSibling);
         }
@@ -287,7 +287,7 @@ function showError(elementId, message) {
     // Create error message element
     const errorDiv = document.createElement('div');
     errorDiv.id = `error-${elementId}`;
-    errorDiv.className = 'error-message text-red-400 text-sm mt-1 flex items-center gap-1';
+    errorDiv.className = 'error-message bp-bad text-sm mt-1 flex items-center gap-1';
     errorDiv.innerHTML = `<svg class="w-4 h-4 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"></path></svg><span>${message}</span>`;
 
     // Insert after the element
@@ -509,10 +509,7 @@ function selectProjectType(type, element) {
     // Update UI to show selection - clear all cards first
     const allCards = document.querySelectorAll('.project-type-card');
     allCards.forEach(card => {
-        card.style.borderColor = '';
-        card.style.backgroundColor = '';
-        card.style.boxShadow = '';
-        card.style.transform = '';
+        card.setAttribute('aria-pressed', 'false');
     });
 
     // Use the passed element directly, or try to find by data attribute as fallback
@@ -526,10 +523,7 @@ function selectProjectType(type, element) {
     }
 
     if (selectedCard) {
-        selectedCard.style.borderColor = '#10b981';
-        selectedCard.style.backgroundColor = 'rgba(16, 185, 129, 0.15)';
-        selectedCard.style.boxShadow = '0 0 0 3px rgba(16, 185, 129, 0.5)';
-        selectedCard.style.transform = 'scale(1.02)';
+        selectedCard.setAttribute('aria-pressed', 'true');
     }
 }
 
@@ -567,15 +561,11 @@ function updateMaterial(material) {
     clearError('material');
 
     document.querySelectorAll('.material-btn').forEach(btn => {
-        btn.style.borderColor = '';
-        btn.style.boxShadow = '';
-        btn.style.backgroundColor = '';
+        btn.setAttribute('aria-pressed', 'false');
     });
     const selectedBtn = document.querySelector(`[data-material="${material}"]`);
     if (selectedBtn) {
-        selectedBtn.style.borderColor = '#3b82f6';
-        selectedBtn.style.boxShadow = '0 0 0 3px rgba(59, 130, 246, 0.5)';
-        selectedBtn.style.backgroundColor = 'rgba(59, 130, 246, 0.1)';
+        selectedBtn.setAttribute('aria-pressed', 'true');
     }
 }
 
@@ -644,7 +634,7 @@ function showSuccessMessage(message) {
     const form = document.getElementById('customOrderForm');
     const successDiv = document.createElement('div');
     successDiv.id = 'success-message';
-    successDiv.className = 'bg-emerald-500/20 border border-emerald-500/50 text-emerald-300 px-6 py-4 rounded-xl mb-6 flex items-center gap-3';
+    successDiv.className = 'bp-note bp-note-ok bp-ok px-6 py-4 mb-6 flex items-center gap-3';
     successDiv.innerHTML = `<svg class="w-6 h-6 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path></svg><span>${message}</span>`;
     form.parentNode.insertBefore(successDiv, form);
     form.classList.add('hidden');
@@ -656,7 +646,7 @@ function showFormError(message) {
     const submitBtn = document.getElementById('submitBtn');
     const errorDiv = document.createElement('div');
     errorDiv.id = 'error-form-error';
-    errorDiv.className = 'error-message bg-red-500/20 border border-red-500/50 text-red-300 px-4 py-3 rounded-lg mb-4 flex items-center gap-2';
+    errorDiv.className = 'bp-note bp-note-bad error-message bp-bad px-4 py-3 rounded-lg mb-4 flex items-center gap-2';
     errorDiv.innerHTML = `<svg class="w-5 h-5 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"></path></svg><span>${message}</span>`;
     submitBtn.parentNode.insertBefore(errorDiv, submitBtn.parentNode.firstChild);
 }

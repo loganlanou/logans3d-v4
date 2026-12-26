@@ -129,6 +129,7 @@ var profiles = map[string]Brand{
 		FaviconURL:  "/public/images/favicon.png",
 		LogoURL:     "/public/images/favicon.png",
 		OGImageURL:  "/public/images/social/default-og.jpg",
+		ThemeClass:  "brand-logans3d",
 		Nav: []Link{
 			{"Shop", "/shop"},
 			{"Custom Orders", "/custom"},

@@ -35,7 +35,7 @@ func TestNoStockWordingPerBrand(t *testing.T) {
 	require.NoError(t, err)
 
 	for _, tc := range []struct{ key, label, notLabel, days string }{
-		{brand.KeyLogans3D, "Out of Stock", "Made to Order", "Ships in 4-5 days"},
+		{brand.KeyLogans3D, "Out of stock", "Made to order", "Ships in 4-5 days"},
 		{brand.KeyIronPine, "Out of stock", "Made to order", "Ships in 4-5 days"},
 		{brand.KeyFireworks, "Made to order", "Out of stock", "Ships in 3-5 days"},
 	} {
@@ -49,9 +49,7 @@ func TestNoStockWordingPerBrand(t *testing.T) {
 			product := seoGet(e, http.MethodGet, "/shop/product/test-tray")
 			require.Equal(t, http.StatusOK, product.Code)
 			assert.Contains(t, product.Body.String(), tc.days)
-			if tc.key != brand.KeyLogans3D {
-				assert.Contains(t, product.Body.String(), `src="/public/images/products/test-tray.png"`)
-			}
+			assert.Contains(t, product.Body.String(), `src="/public/images/products/test-tray.png"`)
 
 			for _, path := range []string{"/faq", "/shipping"} {
 				page := seoGet(e, http.MethodGet, path)
