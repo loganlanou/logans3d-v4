@@ -189,6 +189,7 @@ var profiles = map[string]Brand{
 			}},
 			{"Support", []Link{
 				{"About Us", "/about"},
+				{"FAQ", "/faq"},
 				{"Contact", "/contact"},
 				{"Shipping & Returns", "/shipping"},
 			}},
@@ -199,8 +200,7 @@ var profiles = map[string]Brand{
 		},
 		CheckoutEnabled:    false,
 		ShipsInternational: false,
-		// The FAQ answers are about Logan's 3D Creations until Iron Pine has its own.
-		DisabledPaths: append(append([]string{}, hubOnlyPaths...), "/faq"),
+		DisabledPaths:      hubOnlyPaths,
 	},
 	// The fireworks brand has no name yet. Name and SiteURL are placeholders:
 	// replace them, and turn off Hidden, before this site goes live.
@@ -228,6 +228,7 @@ var profiles = map[string]Brand{
 			}},
 			{"Support", []Link{
 				{"About Us", "/about"},
+				{"FAQ", "/faq"},
 				{"Contact", "/contact"},
 				{"Shipping & Returns", "/shipping"},
 			}},
@@ -239,7 +240,7 @@ var profiles = map[string]Brand{
 		CheckoutEnabled:    false,
 		ShipsInternational: true,
 		Hidden:             true,
-		DisabledPaths:      append(append([]string{}, hubOnlyPaths...), "/faq"),
+		DisabledPaths:      hubOnlyPaths,
 	},
 }
 

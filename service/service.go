@@ -2083,6 +2083,9 @@ func (s *Service) handleBrands(c echo.Context) error {
 
 func (s *Service) handleFAQ(c echo.Context) error {
 	meta := layout.NewPageMeta(c, s.storage.Queries)
+	if page, ok := currentBrandPage("faq"); ok {
+		return Render(c, page.view(c, meta.WithPage(page.title, page.description)))
+	}
 	meta = meta.WithPage("FAQ | Logan's 3D Creations",
 		"Answers about ordering, shipping, pickup, returns and custom 3D printing at Logan's 3D Creations in Cadott, Wisconsin.")
 	meta.OGType = "website"

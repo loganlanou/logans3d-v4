@@ -9,36 +9,38 @@ import (
 	"github.com/loganlanou/logans3d-v4/views/layout"
 )
 
-type question struct {
+// Question is one question with its answer and an optional link.
+type Question struct {
 	Q        string
 	A        string
 	LinkText string
 	LinkURL  string
 }
 
-type section struct {
+// Section is a titled group of questions.
+type Section struct {
 	Title     string
-	Questions []question
+	Questions []Question
 }
 
-var sections = []section{
-	{"Ordering and payment", []question{
+var sections = []Section{
+	{"Ordering and payment", []Question{
 		{"How do I order?", "Add products to your cart in our shop and check out online. For something custom, request a quote and we'll email you a price before anything is made.", "Request a custom quote", "/custom"},
 		{"What payment methods do you accept?", "Online, you can pay by credit or debit card at our secure checkout. At events and in person, we take cards on a card reader.", "", ""},
 		{"Can I order something that's out of stock?", "Yes. Items that aren't in stock are printed for your order, so they take a few extra days to ship.", "", ""},
 	}},
-	{"Shipping and pickup", []question{
+	{"Shipping and pickup", []Question{
 		{"How soon will my order ship?", "In-stock items ship in " + utils.ShippingTimeInStockShort + ". Items we print for your order ship in " + utils.ShippingTimeOutOfStockShort + ". Each product page shows which applies.", "", ""},
 		{"How much is shipping?", "Shipping is calculated at checkout from your address and the size of your order, so you see the exact cost before you pay.", "", ""},
 		{"Do you ship outside the United States?", "Yes, on request. Contact us for a quote. Customs duties and taxes are paid by the customer, and delivery takes longer.", "Contact us", "/contact"},
 		{"Can I pick up my order?", "Yes. You can pick up in Cadott, Wisconsin by appointment. Contact us to set a time.", "Contact us", "/contact"},
 	}},
-	{"Returns and problems", []question{
+	{"Returns and problems", []Question{
 		{"Can I return something?", "In-stock products can be returned within 14 days of delivery. Custom and made-to-order items can't be returned unless there's a defect or we made a mistake. Email us first with photos so we can approve the return.", "Shipping and returns policy", "/shipping"},
 		{"My order arrived damaged. What should I do?", "Report it within 48 hours of delivery with photos of the item and the packaging. We'll make it right and handle the claim with the carrier.", "Contact us", "/contact"},
 		{"What if a print has a defect?", "We stand behind our work. If a print has a defect or doesn't match what we agreed, we'll reprint it, repair it or refund you.", "", ""},
 	}},
-	{"Custom orders and wholesale", []question{
+	{"Custom orders and wholesale", []Question{
 		{"Can you print my 3D file?", "Yes. Send an STL, OBJ, 3MF or STEP file up to 50MB with your quote request. Printing your own file is usually the cheapest way to get something custom made.", "Request a custom quote", "/custom"},
 		{"I don't have a 3D file. Can you design it?", "We can design simple models from a sketch, photo or description. Design work is priced by how complex it is, and we'll include it in your quote.", "", ""},
 		{"What materials do you print in?", "Mostly PLA, ABS and carbon fiber filaments, plus PETG, ASA, TPU and nylon and PPS carbon fiber blends for tougher parts.", "See our capabilities", "/capabilities"},
@@ -46,14 +48,14 @@ var sections = []section{
 		{"Do you paint or finish prints?", "Not right now. Prints come in the filament colors you choose.", "", ""},
 		{"Is there a minimum order?", "No. We'll quote anything from a single replacement part to a large production run. Our largest order so far was 10,000 pieces.", "Wholesale and large orders", "/wholesale"},
 	}},
-	{"About us", []question{
+	{"About us", []Question{
 		{"Where are you located?", "Our shop is in Cadott, Wisconsin. Everything we sell is 3D printed there.", "About us", "/about"},
 		{"How do I reach you?", "Email prints@logans3dcreations.com, call 715-703-3768 or use our contact form.", "Contact us", "/contact"},
 	}},
 }
 
 // schemaJSON builds FAQPage structured data so search engines can show the answers.
-func schemaJSON() string {
+func schemaJSON(sections []Section) string {
 	var entities []map[string]interface{}
 	for _, s := range sections {
 		for _, q := range s.Questions {
@@ -78,14 +80,6 @@ func schemaJSON() string {
 
 templ Index(c echo.Context, meta layout.PageMeta) {
 	@layout.Base(c, meta) {
-		if s := schemaJSON(); s != "" {
-			@templ.Raw(`<script type="application/ld+json">` + s + `</script>`)
-		}
-		<style>
-			.faq-icon { transition: transform 0.2s; }
-			details[open] .faq-icon { transform: rotate(45deg); }
-			summary::-webkit-details-marker { display: none; }
-		</style>
 		<div class="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900">
 			<section class="px-4 sm:px-8 lg:px-16 pt-32 pb-12">
 				<div class="max-w-4xl mx-auto text-center">
@@ -98,30 +92,60 @@ templ Index(c echo.Context, meta layout.PageMeta) {
 				</div>
 			</section>
 			<div class="px-4 sm:px-8 lg:px-16 pb-24">
-				<div class="max-w-4xl mx-auto space-y-12">
-					for _, s := range sections {
-						<section>
-							<h2 class="text-2xl sm:text-3xl font-bold text-white mb-5">{ s.Title }</h2>
-							<div class="space-y-3">
-								for _, q := range s.Questions {
-									<details class="bg-slate-800/50 border border-slate-700/50 rounded-xl open:border-emerald-500/40">
-										<summary class="flex justify-between items-center gap-4 cursor-pointer list-none p-5 text-lg font-semibold text-white">
-											{ q.Q }
-											<span class="faq-icon text-emerald-400 text-2xl leading-none" aria-hidden="true">+</span>
-										</summary>
-										<div class="px-5 pb-5 text-slate-300 leading-relaxed">
-											<p>{ q.A }</p>
-											if q.LinkURL != "" {
-												<a href={ templ.URL(q.LinkURL) } class="inline-block mt-3 text-emerald-400 hover:text-emerald-300 font-semibold">{ q.LinkText } →</a>
-											}
-										</div>
-									</details>
-								}
-							</div>
-						</section>
-					}
-				</div>
+				@list(sections)
 			</div>
 		</div>
 	}
+}
+
+// BrandPage is the FAQ page for brands other than the hub.
+templ BrandPage(c echo.Context, meta layout.PageMeta, sections []Section) {
+	@layout.Base(c, meta) {
+		<div class="bp-page">
+			<section class="bp-hero">
+				<div class="mx-auto max-w-4xl px-6 py-16">
+					<p class="bp-eyebrow">Support</p>
+					<h1 class="mt-4 text-4xl sm:text-5xl font-bold">Frequently asked questions</h1>
+				</div>
+			</section>
+			<div class="px-6 pt-12 pb-20">
+				@list(sections)
+			</div>
+		</div>
+	}
+}
+
+// list shows the questions, with structured data for search engines.
+templ list(sections []Section) {
+	if s := schemaJSON(sections); s != "" {
+		@templ.Raw(`<script type="application/ld+json">` + s + `</script>`)
+	}
+	<style>
+		.faq-icon { transition: transform 0.2s; }
+		details[open] .faq-icon { transform: rotate(45deg); }
+		summary::-webkit-details-marker { display: none; }
+	</style>
+	<div class="max-w-4xl mx-auto space-y-12">
+		for _, s := range sections {
+			<section>
+				<h2 class="text-2xl sm:text-3xl font-bold text-white mb-5">{ s.Title }</h2>
+				<div class="space-y-3">
+					for _, q := range s.Questions {
+						<details class="bg-slate-800/50 border border-slate-700/50 rounded-xl open:border-emerald-500/40">
+							<summary class="flex justify-between items-center gap-4 cursor-pointer list-none p-5 text-lg font-semibold text-white">
+								{ q.Q }
+								<span class="faq-icon text-emerald-400 text-2xl leading-none" aria-hidden="true">+</span>
+							</summary>
+							<div class="px-5 pb-5 text-slate-300 leading-relaxed">
+								<p>{ q.A }</p>
+								if q.LinkURL != "" {
+									<a href={ templ.URL(q.LinkURL) } class="inline-block mt-3 text-emerald-400 hover:text-emerald-300 font-semibold">{ q.LinkText } →</a>
+								}
+							</div>
+						</details>
+					}
+				</div>
+			</section>
+		}
+	</div>
 }
