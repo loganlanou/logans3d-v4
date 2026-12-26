@@ -222,6 +222,10 @@ func TestCreateDefaultConfig(t *testing.T) {
 		assert.NoError(t, err, "Default config should pass validation")
 	})
 
+	t.Run("should_ship_from_storefront", func(t *testing.T) {
+		assert.Equal(t, "25892 County Highway S", config.Shipping.ShipFrom.AddressLine1)
+	})
+
 	t.Run("should_have_all_required_ItemWeights", func(t *testing.T) {
 		requiredCategories := []string{"small", "medium", "large", "xlarge"}
 		for _, cat := range requiredCategories {

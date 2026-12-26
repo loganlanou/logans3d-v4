@@ -263,7 +263,7 @@ func CreateDefaultConfig() *ShippingConfig {
 			ShipFrom: ShipFromAddress{
 				Name:                        "Creswood Corners",
 				Phone:                       "715-703-3768",
-				AddressLine1:                "25580 County Highway S",
+				AddressLine1:                "25892 County Highway S",
 				CityLocality:                "Cadott",
 				StateProvince:               "WI",
 				PostalCode:                  "54727",
