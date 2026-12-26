@@ -54,7 +54,7 @@ func TestEmailsUseHubBrand(t *testing.T) {
 		assert.Contains(t, html, "Logan&#39;s 3D Creations", name)
 		assert.Contains(t, html, `href="mailto:prints@logans3dcreations.com"`, name)
 		assert.Contains(t, html, `src="https://www.logans3dcreations.com/public/images/favicon.png"`, name)
-		assert.Contains(t, html, "Cadott WI 54727", name)
+		assert.Contains(t, html, "25892 County Highway S, Cadott WI 54727", name)
 		assert.NotContains(t, html, "ZgotmplZ", name)
 	}
 }
