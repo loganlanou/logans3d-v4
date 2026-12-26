@@ -1,0 +1,25 @@
+package layout
+
+// PageIntro is the title and opening lines at the top of a page. Children go
+// under the text, such as buttons.
+templ PageIntro(title, text string) {
+	<div class="bp-wrap pt-10 pb-12 lg:pt-16 lg:pb-16">
+		<h1 class="bp-title max-w-3xl">{ title }</h1>
+		if text != "" {
+			<p class="mt-5 max-w-2xl text-lg leading-relaxed">{ text }</p>
+		}
+		{ children... }
+	</div>
+}
+
+// Section is a titled band across the page: title on the left, content beside it.
+templ Section(title string) {
+	<section class="border-t bp-border-color">
+		<div class="bp-wrap grid gap-6 py-14 lg:grid-cols-12 lg:gap-8 lg:py-16">
+			<h2 class="bp-heading lg:col-span-4">{ title }</h2>
+			<div class="lg:col-span-8">
+				{ children... }
+			</div>
+		</div>
+	</section>
+}

@@ -23,7 +23,7 @@ type Section struct {
 	Questions []Question
 }
 
-func faqSections() []Section {
+func HubSections() []Section {
 	return []Section{
 		{"Ordering and payment", []Question{
 			{"How do I order?", "Add products to your cart in our shop and check out online. For something custom, request a quote and we'll email you a price before anything is made.", "Request a custom quote", "/custom"},
@@ -80,28 +80,8 @@ func schemaJSON(sections []Section) string {
 	return string(b)
 }
 
-templ Index(c echo.Context, meta layout.PageMeta) {
-	@layout.Base(c, meta) {
-		<div class="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900">
-			<section class="px-4 sm:px-8 lg:px-16 pt-32 pb-12">
-				<div class="max-w-4xl mx-auto text-center">
-					<h1 class="text-4xl sm:text-5xl lg:text-6xl font-black leading-tight tracking-tight mb-6">
-						<span class="bg-gradient-to-r from-blue-300 to-emerald-300 bg-clip-text text-transparent">Frequently asked questions</span>
-					</h1>
-					<p class="text-lg sm:text-xl text-slate-300 leading-relaxed">
-						Answers about ordering, shipping, returns and custom printing. Can't find yours? <a href="/contact" class="text-emerald-400 hover:text-emerald-300 underline">Ask us</a>.
-					</p>
-				</div>
-			</section>
-			<div class="px-4 sm:px-8 lg:px-16 pb-24">
-				@list(faqSections())
-			</div>
-		</div>
-	}
-}
-
-// BrandPage is the FAQ page for brands other than the hub.
-templ BrandPage(c echo.Context, meta layout.PageMeta, sections []Section) {
+// Page is the FAQ page.
+templ Page(c echo.Context, meta layout.PageMeta, sections []Section) {
 	@layout.Base(c, meta) {
 		<div class="bp-page">
 			<div class="bp-wrap pt-10 pb-24 lg:pt-14">
@@ -135,37 +115,4 @@ templ schema(sections []Section) {
 	if s := schemaJSON(sections); s != "" {
 		@templ.Raw(`<script type="application/ld+json">` + s + `</script>`)
 	}
-}
-
-// list shows the questions, with structured data for search engines.
-templ list(sections []Section) {
-	@schema(sections)
-	<style>
-		.faq-icon { transition: transform 0.2s; }
-		details[open] .faq-icon { transform: rotate(45deg); }
-		summary::-webkit-details-marker { display: none; }
-	</style>
-	<div class="max-w-4xl mx-auto space-y-12">
-		for _, s := range sections {
-			<section>
-				<h2 class="text-2xl sm:text-3xl font-bold text-white mb-5">{ s.Title }</h2>
-				<div class="space-y-3">
-					for _, q := range s.Questions {
-						<details class="bg-slate-800/50 border border-slate-700/50 rounded-xl open:border-emerald-500/40">
-							<summary class="flex justify-between items-center gap-4 cursor-pointer list-none p-5 text-lg font-semibold text-white">
-								{ q.Q }
-								<span class="faq-icon text-emerald-400 text-2xl leading-none" aria-hidden="true">+</span>
-							</summary>
-							<div class="px-5 pb-5 text-slate-300 leading-relaxed">
-								<p>{ q.A }</p>
-								if q.LinkURL != "" {
-									<a href={ templ.URL(q.LinkURL) } class="inline-block mt-3 text-emerald-400 hover:text-emerald-300 font-semibold">{ q.LinkText } →</a>
-								}
-							</div>
-						</details>
-					}
-				</div>
-			</section>
-		}
-	</div>
 }

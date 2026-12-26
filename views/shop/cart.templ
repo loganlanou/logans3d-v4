@@ -5,161 +5,50 @@ import (
 	"github.com/loganlanou/logans3d-v4/views/layout"
 )
 
+// Cart is filled in by cart-render.js and shipping.js, which find the parts of
+// the page by id.
 templ Cart(c echo.Context, meta layout.PageMeta) {
 	@layout.Base(c, meta) {
-		<div class="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 relative overflow-hidden">
-			<!-- Animated Background Elements -->
-			<div class="absolute inset-0 opacity-10">
-				<div class="absolute top-1/4 left-1/4 w-72 h-72 bg-gradient-to-r from-blue-400 to-emerald-500 rounded-full mix-blend-multiply filter blur-xl animate-pulse"></div>
-				<div class="absolute top-3/4 right-1/4 w-72 h-72 bg-gradient-to-r from-cyan-400 to-blue-500 rounded-full mix-blend-multiply filter blur-xl animate-pulse animation-delay-2000"></div>
-				<div class="absolute bottom-1/4 left-1/2 w-72 h-72 bg-gradient-to-r from-teal-400 to-emerald-500 rounded-full mix-blend-multiply filter blur-xl animate-pulse animation-delay-4000"></div>
-			</div>
-			<div class="relative z-10">
-				<!-- Breadcrumb -->
-				<nav class="pt-32 pb-8 px-8 sm:px-12 lg:px-16" aria-label="Breadcrumb">
-					<div class="max-w-7xl mx-auto">
-						<ol class="inline-flex items-center space-x-1 md:space-x-3 text-sm">
-							<li class="inline-flex items-center">
-								<a href="/" class="text-slate-300 hover:text-blue-400 transition-colors duration-200">Home</a>
-							</li>
-							<li>
-								<div class="flex items-center">
-									<svg class="w-4 h-4 mx-1 text-slate-500" fill="currentColor" viewBox="0 0 20 20">
-										<path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 111.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd"></path>
-									</svg>
-									<a href="/shop" class="text-slate-300 hover:text-blue-400 transition-colors duration-200">Shop</a>
-								</div>
-							</li>
-							<li>
-								<div class="flex items-center">
-									<svg class="w-4 h-4 mx-1 text-slate-500" fill="currentColor" viewBox="0 0 20 20">
-										<path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 111.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd"></path>
-									</svg>
-									<span class="text-slate-400">Shopping Cart</span>
-								</div>
-							</li>
-						</ol>
+		<div class="bp-page">
+			<div class="bp-wrap pt-10 pb-24 lg:pt-14">
+				<h1 class="bp-title">Your cart</h1>
+				<ol id="checkout-steps" class="bp-progress hidden mt-6">
+					<li id="cart-step-1" class="is-done">Items</li>
+					<li id="cart-step-2" class="is-current">Shipping</li>
+					<li id="cart-step-3">Checkout</li>
+				</ol>
+				<div id="empty-cart" class="mt-8">
+					<p class="text-lg">Your cart is empty.</p>
+					<a href="/shop" class="bp-btn bp-btn-primary mt-6">Shop all products</a>
+				</div>
+				<div class="mt-10 grid items-start gap-10 lg:grid-cols-12 lg:gap-14">
+					<div class="space-y-12 lg:col-span-7">
+						<section id="cart-items-section" class="hidden">
+							<h2 class="bp-heading">Items</h2>
+							<div id="cart-items" class="mt-5"></div>
+						</section>
+						<section id="cart-shipping" class="hidden">
+							<h2 class="bp-heading">Shipping</h2>
+							<div id="shipping-options-container" class="mt-5"></div>
+						</section>
 					</div>
-				</nav>
-				<div class="max-w-4xl mx-auto px-8 sm:px-12 lg:px-16 py-12">
-					<h1 class="text-4xl font-bold text-white mb-12 bg-gradient-to-r from-blue-300 to-emerald-300 bg-clip-text text-transparent text-center">
-						Your Shopping Cart
-					</h1>
-					<!-- Progress Steps (hidden when empty) -->
-					<div id="checkout-steps" class="hidden mb-8">
-						<div class="flex items-center justify-center space-x-4">
-							<!-- Step 1: Review Items -->
-							<div class="flex items-center">
-								<div id="step-1-indicator" class="flex items-center justify-center w-10 h-10 rounded-full bg-green-500/20 border-2 border-green-500 text-green-400 font-bold">
-									<svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-										<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
-									</svg>
-								</div>
-								<span class="ml-2 text-sm font-medium text-green-400">Review Items</span>
-							</div>
-							<!-- Connector Line -->
-							<div class="w-16 h-0.5 bg-slate-600"></div>
-							<!-- Step 2: Select Shipping -->
-							<div class="flex items-center">
-								<div id="step-2-indicator" class="flex items-center justify-center w-10 h-10 rounded-full bg-slate-700/50 border-2 border-slate-600 text-slate-400 font-bold">
-									2
-								</div>
-								<span id="step-2-label" class="ml-2 text-sm font-medium text-slate-400">Select Shipping</span>
-							</div>
-							<!-- Connector Line -->
-							<div class="w-16 h-0.5 bg-slate-600"></div>
-							<!-- Step 3: Checkout -->
-							<div class="flex items-center">
-								<div id="step-3-indicator" class="flex items-center justify-center w-10 h-10 rounded-full bg-slate-700/50 border-2 border-slate-600 text-slate-400 font-bold">
-									3
-								</div>
-								<span id="step-3-label" class="ml-2 text-sm font-medium text-slate-400">Checkout</span>
-							</div>
-						</div>
-					</div>
-					<!-- Cart Items Container (populated by JavaScript) -->
-					<div id="cart-items-container">
-						<!-- Empty cart state -->
-						<div id="empty-cart" class="text-center py-16">
-							<div class="bg-gradient-to-br from-slate-800/50 to-slate-900/50 rounded-3xl border border-slate-700/50 backdrop-blur-sm shadow-2xl p-12">
-								<svg class="w-24 h-24 text-slate-500 mx-auto mb-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-									<path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M3 3h2l.4 2M7 13h10l4-8H5.4m0 0L7 13m0 0l-2.5 5M7 13l2.5 5m6-5v6a2 2 0 11-4 0v-6m4 0V9a2 2 0 00-2-2H9a2 2 0 00-2 2v4.01"></path>
-								</svg>
-								<h3 class="text-2xl font-bold text-slate-300 mb-4">Your cart is empty</h3>
-								<p class="text-slate-400 mb-8">Start adding some amazing 3D printed items to your cart!</p>
-								<a href="/shop" class="inline-flex items-center bg-gradient-to-r from-blue-600 to-emerald-600 text-white py-4 px-8 rounded-2xl font-bold text-lg hover:from-blue-700 hover:to-emerald-700 transition-all duration-300 shadow-lg hover:shadow-xl hover:shadow-emerald-500/25 transform hover:-translate-y-1">
-									<svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-										<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"></path>
-									</svg>
-									Continue Shopping
-								</a>
-							</div>
-						</div>
-						<!-- Cart items section with header -->
-						<div id="cart-items-section" class="hidden">
-							<div class="bg-gradient-to-br from-slate-800/50 to-slate-900/50 rounded-3xl border border-slate-700/50 backdrop-blur-sm shadow-2xl p-8">
-								<h2 class="text-2xl font-bold text-white mb-6 flex items-center">
-									<svg class="w-6 h-6 mr-2 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-										<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"></path>
-									</svg>
-									Step 1: Review Your Items
-								</h2>
-								<div id="cart-items" class="space-y-6">
-									<!-- Items will be inserted here -->
-								</div>
-							</div>
-						</div>
-					</div>
-					<!-- Shipping Section with clear header -->
-					<div id="cart-shipping" class="hidden mt-8 bg-gradient-to-br from-slate-800/50 to-slate-900/50 rounded-3xl border border-slate-700/50 backdrop-blur-sm shadow-2xl p-8">
-						<h2 class="text-2xl font-bold text-white mb-6 flex items-center">
-							<svg class="w-6 h-6 mr-2 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-								<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h18v18H3zM3 9h18M9 21V9"></path>
-							</svg>
-							Step 2: Select Shipping Method
-						</h2>
-						<div id="shipping-options-container">
-							<!-- Shipping options will be populated by JavaScript -->
-						</div>
-					</div>
-					<!-- Cart Summary with prominent checkout button -->
-					<div id="cart-summary" class="hidden mt-8 bg-gradient-to-br from-slate-800/50 to-slate-900/50 rounded-3xl border border-slate-700/50 backdrop-blur-sm shadow-2xl p-8">
-						<h2 class="text-2xl font-bold text-white mb-6 flex items-center">
-							<svg class="w-6 h-6 mr-2 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-								<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path>
-							</svg>
-							Order Summary
-						</h2>
-						<div class="space-y-4 mb-6 pb-6 border-b border-slate-600/50">
-							<div class="flex justify-between items-center">
-								<span class="text-lg text-slate-300">Subtotal:</span>
-								<span id="cart-subtotal" class="text-lg text-white">$0.00</span>
-							</div>
-							<div class="flex justify-between items-center">
-								<span class="text-lg text-slate-300">Shipping:</span>
-								<span id="shipping-cost" class="text-lg text-white">TBD</span>
-							</div>
-							<div class="flex justify-between items-center pt-4 border-t border-slate-600/50">
-								<span class="text-xl font-bold text-white">Total:</span>
-								<span id="cart-total" class="text-3xl font-bold bg-gradient-to-r from-blue-400 to-emerald-400 bg-clip-text text-transparent">$0.00</span>
-							</div>
-							<div class="flex justify-center pt-2">
-								<span class="text-sm text-slate-400 italic">Tax calculated at checkout</span>
-							</div>
-						</div>
-						<div class="flex flex-col sm:flex-row gap-4">
-							<a href="/shop" class="flex-1 bg-gradient-to-r from-slate-700/50 to-slate-800/50 text-slate-300 py-4 px-6 rounded-xl font-semibold text-center hover:from-slate-600/50 hover:to-slate-700/50 hover:text-white transition-all duration-300 border border-slate-600/50 hover:border-slate-500/50 backdrop-blur-sm">
-								Continue Shopping
-							</a>
-							<button id="proceed-checkout-btn" class="proceed-checkout-btn flex-1 py-4 px-6 rounded-xl font-bold text-lg transition-all duration-300">
-								<span id="checkout-btn-text">Select Shipping to Continue</span>
-							</button>
-						</div>
-					</div>
+					<section id="cart-summary" class="bp-card hidden p-6 lg:col-span-5 lg:p-8">
+						<h2 class="bp-heading">Order summary</h2>
+						<dl class="mt-5 space-y-3">
+							<div class="flex justify-between gap-4"><dt>Subtotal</dt><dd id="cart-subtotal">$0.00</dd></div>
+							<div class="flex justify-between gap-4"><dt>Shipping</dt><dd id="shipping-cost">TBD</dd></div>
+							<div class="flex items-baseline justify-between gap-4 border-t bp-border-color pt-4 text-lg font-semibold"><dt>Total</dt><dd id="cart-total">$0.00</dd></div>
+						</dl>
+						<p class="mt-2 text-sm bp-muted">Tax is calculated at checkout.</p>
+						<button id="proceed-checkout-btn" class="proceed-checkout-btn bp-btn bp-btn-primary mt-6 w-full">
+							<span id="checkout-btn-text" class="pointer-events-none">Select Shipping to Continue</span>
+						</button>
+						<p class="mt-4 text-center text-sm"><a href="/shop" class="bp-link">Continue shopping</a></p>
+					</section>
 				</div>
 			</div>
 		</div>
 		<!-- Load cart rendering script -->
-		<script src="/public/js/cart-render.js?v=2"></script>
+		<script src="/public/js/cart-render.js?v=3"></script>
 	}
 }

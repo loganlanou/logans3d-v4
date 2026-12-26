@@ -68,7 +68,7 @@ templ Home(c echo.Context, meta layout.PageMeta, products []home.ProductWithImag
 					</div>
 					<div class="mt-8 grid gap-x-8 gap-y-14 sm:grid-cols-2 lg:grid-cols-3">
 						for _, p := range products {
-							@shop.BrandTile(p.Product, p.ImageURL)
+							@shop.Tile(p.Product, p.ImageURL)
 						}
 					</div>
 				</section>

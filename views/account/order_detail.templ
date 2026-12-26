@@ -17,16 +17,11 @@ type OrderItemWithProduct struct {
 
 templ OrderDetail(c echo.Context, order db.Order, orderItems []OrderItemWithProduct, meta layout.PageMeta) {
 	@layout.Base(c, meta) {
-		<div class="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 py-12 px-4 sm:px-6 lg:px-8">
-			<!-- Animated background orbs -->
-			<div class="fixed inset-0 overflow-hidden pointer-events-none">
-				<div class="absolute top-1/4 left-1/4 w-96 h-96 bg-blue-500/10 rounded-full blur-3xl animate-pulse"></div>
-				<div class="absolute bottom-1/4 right-1/4 w-96 h-96 bg-purple-500/10 rounded-full blur-3xl animate-pulse" style="animation-delay: 1s;"></div>
-			</div>
-			<div class="relative max-w-5xl mx-auto">
+		<div class="bp-page py-12">
+			<div class="max-w-5xl mx-auto px-4 sm:px-6">
 				<!-- Back button -->
 				<div class="mb-6">
-					<a href="/account" class="inline-flex items-center text-blue-400 hover:text-blue-300 transition-colors">
+					<a href="/account" class="inline-flex items-center bp-link">
 						<svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
 							<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
 						</svg>
@@ -34,55 +29,55 @@ templ OrderDetail(c echo.Context, order db.Order, orderItems []OrderItemWithProd
 					</a>
 				</div>
 				<!-- Order Header -->
-				<div class="bg-gradient-to-br from-slate-800/50 to-slate-900/50 backdrop-blur-sm rounded-2xl border border-slate-700/50 p-8 shadow-xl mb-8">
+				<div class="bp-card p-8 mb-8">
 					<div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-6">
 						<div>
-							<h1 class="text-3xl font-bold text-white mb-2">Order #{ order.ID[:8] }</h1>
-							<p class="text-slate-400">Placed on { formatOrderDate(order.CreatedAt.Time) }</p>
+							<h1 class="bp-title">Order #{ order.ID[:8] }</h1>
+							<p class="bp-muted">Placed on { formatOrderDate(order.CreatedAt.Time) }</p>
 						</div>
 						<div class="flex items-center gap-3">
 							@OrderStatusBadge(order.Status.String)
 						</div>
 					</div>
 					<!-- Order Summary -->
-					<div class="grid grid-cols-1 md:grid-cols-2 gap-6 pt-6 border-t border-slate-700/50">
+					<div class="grid grid-cols-1 md:grid-cols-2 gap-6 pt-6 border-t bp-border-color">
 						<div>
-							<p class="text-sm text-slate-400 mb-1">Order Date</p>
-							<p class="text-lg font-semibold text-white">{ formatOrderDate(order.CreatedAt.Time) }</p>
+							<p class="text-sm bp-muted mb-1">Order Date</p>
+							<p class="text-lg font-semibold">{ formatOrderDate(order.CreatedAt.Time) }</p>
 						</div>
 						<div>
-							<p class="text-sm text-slate-400 mb-1">Order Total</p>
-							<p class="text-2xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-green-400 to-emerald-400">
+							<p class="text-sm bp-muted mb-1">Order Total</p>
+							<p class="text-2xl font-bold">
 								${ formatCents(order.TotalCents) }
 							</p>
 						</div>
 					</div>
 					<!-- Tracking Information -->
 					if order.TrackingNumber.Valid && order.TrackingNumber.String != "" {
-						<div class="mt-6 pt-6 border-t border-slate-700/50">
-							<h3 class="text-lg font-semibold text-white mb-4 flex items-center">
-								<svg class="w-5 h-5 mr-2 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+						<div class="mt-6 pt-6 border-t bp-border-color">
+							<h3 class="text-lg font-semibold mb-4 flex items-center">
+								<svg class="w-5 h-5 mr-2 bp-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24">
 									<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"></path>
 								</svg>
 								Tracking Information
 							</h3>
-							<div class="flex flex-col sm:flex-row sm:items-center gap-4 bg-slate-900/50 rounded-lg p-4 border border-slate-700/50">
+							<div class="bp-card flex flex-col sm:flex-row sm:items-center gap-4 rounded-lg p-4">
 								if order.Carrier.Valid && order.Carrier.String != "" {
 									<div>
-										<span class="text-sm text-slate-400">Carrier:</span>
-										<span class="text-white font-medium ml-2">{ order.Carrier.String }</span>
+										<span class="text-sm bp-muted">Carrier:</span>
+										<span class="font-medium ml-2">{ order.Carrier.String }</span>
 									</div>
 								}
 								<div>
-									<span class="text-sm text-slate-400">Tracking #:</span>
-									<span class="text-white font-medium ml-2">{ order.TrackingNumber.String }</span>
+									<span class="text-sm bp-muted">Tracking #:</span>
+									<span class="font-medium ml-2">{ order.TrackingNumber.String }</span>
 								</div>
 								if order.TrackingUrl.Valid && order.TrackingUrl.String != "" {
 									<a
 										href={ templ.SafeURL(order.TrackingUrl.String) }
 										target="_blank"
 										rel="noopener noreferrer"
-										class="inline-flex items-center px-4 py-2 bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white text-sm font-semibold rounded-lg transition-all duration-200 shadow-lg hover:shadow-xl"
+										class="bp-btn bp-btn-primary"
 									>
 										Track Package
 										<svg class="w-4 h-4 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -95,19 +90,19 @@ templ OrderDetail(c echo.Context, order db.Order, orderItems []OrderItemWithProd
 					}
 				</div>
 				<!-- Shipping Address -->
-				<div class="bg-gradient-to-br from-slate-800/50 to-slate-900/50 backdrop-blur-sm rounded-2xl border border-slate-700/50 p-6 shadow-xl mb-8">
-					<h2 class="text-xl font-bold text-white mb-4 flex items-center">
-						<svg class="w-5 h-5 mr-2 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+				<div class="bp-card p-6 mb-8">
+					<h2 class="text-xl font-bold mb-4 flex items-center">
+						<svg class="w-5 h-5 mr-2 bp-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24">
 							<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path>
 							<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path>
 						</svg>
 						Shipping Address
 					</h2>
-					<div class="text-slate-300 space-y-1">
+					<div class="bp-muted space-y-1">
 						<p class="font-semibold">{ order.CustomerName }</p>
-						<p class="text-slate-400">{ order.CustomerEmail }</p>
+						<p class="bp-muted">{ order.CustomerEmail }</p>
 						if order.CustomerPhone.Valid && order.CustomerPhone.String != "" {
-							<p class="text-slate-400">Phone: { order.CustomerPhone.String }</p>
+							<p class="bp-muted">Phone: { order.CustomerPhone.String }</p>
 						}
 						<div class="pt-4">
 							<p>{ order.ShippingAddressLine1 }</p>
@@ -120,10 +115,10 @@ templ OrderDetail(c echo.Context, order db.Order, orderItems []OrderItemWithProd
 					</div>
 				</div>
 				<!-- Order Items -->
-				<div class="bg-gradient-to-br from-slate-800/50 to-slate-900/50 backdrop-blur-sm rounded-2xl border border-slate-700/50 p-8 shadow-xl mb-8">
-					<h2 class="text-2xl font-bold text-white mb-6">Order Items</h2>
+				<div class="bp-card p-8 mb-8">
+					<h2 class="bp-heading mb-6">Order Items</h2>
 					if len(orderItems) == 0 {
-						<p class="text-slate-400 text-center py-8">No items found for this order.</p>
+						<p class="bp-muted text-center py-8">No items found for this order.</p>
 					} else {
 						<div class="space-y-4">
 							for _, itemWithProduct := range orderItems {
@@ -131,9 +126,9 @@ templ OrderDetail(c echo.Context, order db.Order, orderItems []OrderItemWithProd
 							}
 						</div>
 						<!-- Order Totals -->
-						<div class="mt-8 pt-6 border-t border-slate-700/50">
+						<div class="mt-8 pt-6 border-t bp-border-color">
 							<div class="space-y-2 max-w-sm ml-auto">
-								<div class="flex justify-between text-slate-300">
+								<div class="flex justify-between bp-muted">
 									<span>Subtotal:</span>
 									if order.OriginalSubtotalCents.Valid && order.OriginalSubtotalCents.Int64 > 0 {
 										<span>${ formatCents(order.OriginalSubtotalCents.Int64) }</span>
@@ -142,7 +137,7 @@ templ OrderDetail(c echo.Context, order db.Order, orderItems []OrderItemWithProd
 									}
 								</div>
 								if order.DiscountCents.Valid && order.DiscountCents.Int64 > 0 {
-									<div class="flex justify-between text-emerald-400">
+									<div class="flex justify-between bp-accent">
 										<span>
 											Discount
 											if order.PromotionCode.Valid && order.PromotionCode.String != "" {
@@ -154,20 +149,20 @@ templ OrderDetail(c echo.Context, order db.Order, orderItems []OrderItemWithProd
 									</div>
 								}
 								if order.TaxCents > 0 {
-									<div class="flex justify-between text-slate-300">
+									<div class="flex justify-between bp-muted">
 										<span>Tax:</span>
 										<span>${ formatCents(order.TaxCents) }</span>
 									</div>
 								}
 								if order.ShippingCents > 0 {
-									<div class="flex justify-between text-slate-300">
+									<div class="flex justify-between bp-muted">
 										<span>Shipping:</span>
 										<span>${ formatCents(order.ShippingCents) }</span>
 									</div>
 								}
-								<div class="flex justify-between text-xl font-bold text-white pt-2 border-t border-slate-700/50">
+								<div class="flex justify-between text-xl font-bold pt-2 border-t bp-border-color">
 									<span>Total:</span>
-									<span class="text-transparent bg-clip-text bg-gradient-to-r from-green-400 to-emerald-400">
+									<span>
 										${ formatCents(order.TotalCents) }
 									</span>
 								</div>
@@ -177,9 +172,9 @@ templ OrderDetail(c echo.Context, order db.Order, orderItems []OrderItemWithProd
 				</div>
 				<!-- Order Notes -->
 				if order.Notes.Valid && order.Notes.String != "" {
-					<div class="bg-gradient-to-br from-slate-800/50 to-slate-900/50 backdrop-blur-sm rounded-2xl border border-slate-700/50 p-6 shadow-xl">
-						<h2 class="text-xl font-bold text-white mb-4">Order Notes</h2>
-						<p class="text-slate-300">{ order.Notes.String }</p>
+					<div class="bp-card p-6">
+						<h2 class="text-xl font-bold mb-4">Order Notes</h2>
+						<p class="bp-muted">{ order.Notes.String }</p>
 					</div>
 				}
 				<!-- GA4 Purchase Tracking Data -->
@@ -281,7 +276,7 @@ templ OrderDetail(c echo.Context, order db.Order, orderItems []OrderItemWithProd
 }
 
 templ OrderItemCard(itemWithProduct OrderItemWithProduct) {
-	<div class="flex items-center gap-4 bg-slate-900/50 rounded-lg p-4 border border-slate-700/50 hover:border-slate-600/50 transition-all duration-200">
+	<div class="bp-card flex items-center gap-4 rounded-lg p-4">
 		<!-- Product Image -->
 		<div class="flex-shrink-0">
 			if itemWithProduct.ImageURL != "" {
@@ -290,7 +285,7 @@ templ OrderItemCard(itemWithProduct OrderItemWithProduct) {
 						<img
 							src={ itemWithProduct.ImageURL }
 							alt={ itemWithProduct.Item.ProductName }
-							class="w-20 h-20 rounded-lg object-cover border-2 border-transparent hover:border-blue-500/50 transition-all"
+							class="w-20 h-20 rounded-lg object-cover border-2 border-transparent"
 						/>
 					</a>
 				} else {
@@ -301,8 +296,8 @@ templ OrderItemCard(itemWithProduct OrderItemWithProduct) {
 					/>
 				}
 			} else {
-				<div class="w-20 h-20 rounded-lg bg-slate-800 flex items-center justify-center">
-					<svg class="w-8 h-8 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+				<div class="bp-surface-2 w-20 h-20 rounded-lg flex items-center justify-center">
+					<svg class="w-8 h-8 bp-muted" fill="none" stroke="currentColor" viewBox="0 0 24 24">
 						<path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
 					</svg>
 				</div>
@@ -311,34 +306,34 @@ templ OrderItemCard(itemWithProduct OrderItemWithProduct) {
 		<!-- Product Info -->
 		<div class="flex-1 min-w-0">
 			if itemWithProduct.IsAvailable {
-				<a href={ templ.SafeURL("/shop/product/" + itemWithProduct.ProductSlug) } class="group">
-					<h3 class="text-lg font-semibold text-white group-hover:text-blue-400 transition-colors truncate">
+				<a href={ templ.SafeURL("/shop/product/" + itemWithProduct.ProductSlug) }>
+					<h3 class="text-lg font-semibold truncate">
 						{ itemWithProduct.Item.ProductName }
 					</h3>
 				</a>
 			} else {
-				<h3 class="text-lg font-semibold text-slate-400 truncate">
+				<h3 class="text-lg font-semibold bp-muted truncate">
 					{ itemWithProduct.Item.ProductName }
-					<span class="text-xs font-normal text-slate-500 ml-2">(No longer available)</span>
+					<span class="text-xs font-normal bp-muted ml-2">(No longer available)</span>
 				</h3>
 			}
 			if itemWithProduct.Item.ProductSku.Valid && itemWithProduct.Item.ProductSku.String != "" {
-				<p class="text-sm text-slate-400">{ itemWithProduct.Item.ProductSku.String }</p>
+				<p class="text-sm bp-muted">{ itemWithProduct.Item.ProductSku.String }</p>
 			}
-			<p class="text-slate-400 text-sm mt-1">Qty: { fmt.Sprintf("%d", itemWithProduct.Item.Quantity) } × ${ formatCents(itemWithProduct.Item.UnitPriceCents) }</p>
+			<p class="bp-muted text-sm mt-1">Qty: { fmt.Sprintf("%d", itemWithProduct.Item.Quantity) } × ${ formatCents(itemWithProduct.Item.UnitPriceCents) }</p>
 		</div>
 		<!-- Price & Actions -->
 		<div class="flex flex-col items-end gap-2">
 			<div class="text-right">
-				<p class="text-sm text-slate-400">Total</p>
-				<p class="text-xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-purple-400">
+				<p class="text-sm bp-muted">Total</p>
+				<p class="text-xl font-bold">
 					${ formatCents(itemWithProduct.Item.TotalPriceCents) }
 				</p>
 			</div>
 			if itemWithProduct.IsAvailable {
 				<button
 					onclick={ buyAgainClick(itemWithProduct.Item.ProductID, itemWithProduct.Item.ProductSkuID.String) }
-					class="inline-flex items-center px-3 py-1.5 bg-gradient-to-r from-emerald-600 to-green-600 hover:from-emerald-700 hover:to-green-700 text-white text-sm font-medium rounded-lg transition-all duration-200 shadow-md hover:shadow-lg"
+					class="bp-btn bp-btn-primary"
 				>
 					<svg class="w-4 h-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
 						<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>

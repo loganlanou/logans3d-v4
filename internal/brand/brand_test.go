@@ -38,8 +38,8 @@ func TestDisabled(t *testing.T) {
 }
 
 func TestBodyClass(t *testing.T) {
-	if got := profiles[KeyLogans3D].BodyClass(); got != "" {
-		t.Errorf("hub BodyClass = %q, want empty", got)
+	if got := profiles[KeyLogans3D].BodyClass(); got != "brand-logans3d" {
+		t.Errorf("hub BodyClass = %q", got)
 	}
 	if got := profiles[KeyIronPine].BodyClass(); got != "brand-ironpine checkout-off" {
 		t.Errorf("ironpine BodyClass = %q", got)

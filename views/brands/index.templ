@@ -44,47 +44,28 @@ var brandList = []brand{
 
 templ Index(c echo.Context, meta layout.PageMeta) {
 	@layout.Base(c, meta) {
-		<div class="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900">
-			<section class="px-4 sm:px-8 lg:px-16 pt-32 pb-16">
-				<div class="max-w-4xl mx-auto text-center">
-					<h1 class="text-4xl sm:text-5xl lg:text-6xl font-black leading-tight tracking-tight mb-6">
-						<span class="bg-gradient-to-r from-blue-300 to-emerald-300 bg-clip-text text-transparent">Our brands</span>
-					</h1>
-					<p class="text-lg sm:text-xl text-slate-300 leading-relaxed">
-						Logan's 3D Creations has grown into a few brands, each focused on a different kind of customer. Every one of them is printed in our shop in Cadott, Wisconsin.
-					</p>
-				</div>
-			</section>
-			<section class="px-4 sm:px-8 lg:px-16 pb-20">
-				<div class="max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-6">
-					for _, b := range brandList {
-						<div class="flex flex-col bg-slate-800/50 border border-slate-700/50 rounded-2xl p-6 sm:p-8">
-							<span class="self-start text-xs font-semibold uppercase tracking-wide text-emerald-300 bg-emerald-500/10 border border-emerald-500/30 rounded-full px-3 py-1 mb-4">{ b.Status }</span>
-							<h2 class="text-2xl font-bold text-white mb-3">{ b.Name }</h2>
-							<p class="text-slate-300 leading-relaxed">{ b.Body }</p>
-							if b.Note != "" {
-								<p class="text-sm text-slate-400 mt-3">{ b.Note }</p>
-							}
-							if len(b.Links) > 0 {
-								<div class="flex flex-wrap gap-x-5 gap-y-2 mt-6">
-									for _, l := range b.Links {
-										<a href={ templ.URL(l.Href) } class="text-emerald-400 hover:text-emerald-300 font-semibold">{ l.Label } →</a>
-									}
-								</div>
+		<div class="bp-page">
+			@layout.PageIntro("Our brands", "Logan's 3D Creations has grown into a few brands, each focused on a different kind of customer. Every one of them is printed in our shop in Cadott, Wisconsin.")
+			for _, b := range brandList {
+				@layout.Section(b.Name) {
+					<p class="text-sm font-semibold bp-accent">{ b.Status }</p>
+					<p class="mt-2 max-w-2xl leading-relaxed">{ b.Body }</p>
+					if b.Note != "" {
+						<p class="mt-2 text-sm bp-muted">{ b.Note }</p>
+					}
+					if len(b.Links) > 0 {
+						<div class="mt-4 flex flex-wrap gap-x-6 gap-y-2">
+							for _, l := range b.Links {
+								<a href={ templ.URL(l.Href) } class="bp-link">{ l.Label }</a>
 							}
 						</div>
 					}
-				</div>
-			</section>
-			<section class="px-4 sm:px-8 lg:px-16 py-20 border-t border-slate-700/50">
-				<div class="max-w-4xl mx-auto text-center">
-					<h2 class="text-3xl sm:text-4xl font-bold text-white mb-4">Why separate brands?</h2>
-					<p class="text-lg text-slate-300 leading-relaxed mb-8">
-						Each brand gets a store built for the people who shop it, so you only see products made for you. Behind them is the same shop, the same printers and the same care in every piece.
-					</p>
-					<a href="/contact" class="inline-block px-8 py-4 border border-slate-600/50 text-slate-300 hover:text-white rounded-xl font-semibold hover:bg-slate-700/50 transition-all duration-300">Questions? Contact us</a>
-				</div>
-			</section>
+				}
+			}
+			@layout.Section("Why separate brands?") {
+				<p class="max-w-2xl leading-relaxed">Each brand gets a store built for the people who shop it, so you only see products made for you. Behind them is the same shop and the same printers.</p>
+				<p class="mt-4"><a href="/contact" class="bp-link">Questions? Contact us</a></p>
+			}
 		</div>
 	}
 }

@@ -13,10 +13,10 @@ templ SignOut(publishableKey string) {
 			<!-- Clerk JS SDK Script with publishable key -->
 			<script data-clerk-publishable-key={ publishableKey } src="https://cdn.jsdelivr.net/npm/@clerk/clerk-js@5/dist/clerk.browser.js" crossorigin="anonymous"></script>
 		</head>
-		<body class="bg-gray-900">
-			<div class="min-h-screen flex items-center justify-center">
+		<body class={ brand.Current().BodyClass() }>
+			<div class="bp-page min-h-screen flex items-center justify-center">
 				<div class="text-center">
-					<h2 class="text-2xl font-bold text-white">Signing out...</h2>
+					<h2 class="text-2xl font-bold">Signing out...</h2>
 				</div>
 			</div>
 			<script>

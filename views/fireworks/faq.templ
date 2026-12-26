@@ -27,5 +27,5 @@ func faqSections() []faq.Section {
 
 // FAQ is the fireworks brand's FAQ page.
 templ FAQ(c echo.Context, meta layout.PageMeta) {
-	@faq.BrandPage(c, meta, faqSections())
+	@faq.Page(c, meta, faqSections())
 }

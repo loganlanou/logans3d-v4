@@ -240,6 +240,13 @@
   transform: translateY(-1px);
 }
 
+.nav-signup {
+  color: #ffffff;
+  font-size: 0.875rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
 .nav-link:focus {
   outline: none;
   box-shadow: 0 0 0 2px var(--color-primary);
@@ -868,8 +875,83 @@ Note: Only do this if you have the required privacy text on your page
   display: none !important;
 }
 
+/* Logan's 3D Creations: white pages, the brand blue, and the dark header the
+   logo was made for */
+.brand-logans3d {
+  --bp-bg: #ffffff;
+  --bp-surface: #f3f5f6;
+  --bp-surface-2: #e9edef;
+  --bp-border: #d5dbdf;
+  --bp-font: inherit;
+  --bp-accent: #00729f;
+  --bp-accent-light: #005a7e;
+  --bp-accent2: #1a1a1a;
+  --bp-text: #1a1a1a;
+  --bp-muted: #57606a;
+  --bp-link: #00648c;
+  --bp-on-accent: #ffffff;
+
+  background-color: var(--bp-bg);
+  color: var(--bp-text);
+}
+
+.brand-logans3d .nav-primary {
+  background: #1a1a1a;
+  border-top: 0;
+  border-bottom: 0;
+  box-shadow: none;
+  backdrop-filter: none;
+}
+
+.brand-logans3d .nav-primary .xl\:hidden.bg-gradient-to-b {
+  background: #1a1a1a;
+  box-shadow: none;
+}
+
+.brand-logans3d .nav-link:hover {
+  background: none;
+  border-bottom: 0;
+  box-shadow: none;
+  text-decoration: underline;
+  text-underline-offset: 0.35em;
+  transform: none;
+}
+
+.brand-logans3d .nav-signup {
+  background: var(--bp-accent);
+  border-radius: 0.25rem;
+  padding: 0.5rem 1rem;
+}
+
+.brand-logans3d .nav-signup:hover {
+  background: var(--bp-accent-light);
+}
+
+.brand-logans3d .footer {
+  background: #1a1a1a;
+}
+
+.brand-logans3d .footer-title {
+  color: #ffffff;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.brand-logans3d .footer-link:hover {
+  color: #ffffff;
+  text-decoration: underline;
+}
+
+.brand-logans3d.custom-scrollbar::-webkit-scrollbar-thumb {
+  background-color: #a9b1b7;
+}
+
 /* Iron Pine Precision: dark and rugged, olive and burnt orange */
 .brand-ironpine {
+  --bp-ok: #8fce9f;
+  --bp-warn: #e8c069;
+  --bp-bad: #f2a097;
+  --bp-field: #6d6a60;
   --bp-bg: #0e0f0c;
   --bp-surface: #171915;
   --bp-border: #2c2f26;
@@ -1123,7 +1205,7 @@ Note: Only do this if you have the required privacy text on your page
   mix-blend-mode: multiply;
 }
 
-/* Page building blocks for brands other than the hub, colored by --bp-* */
+/* Page building blocks for every brand, colored by --bp-* */
 .bp-page {
   background-color: var(--bp-bg);
   color: var(--bp-text);
@@ -1347,53 +1429,200 @@ a.bp-card:hover {
   }
 }
 
-/* The shared contact form, without its card */
-.bp-form > div {
-  background: none;
-  border: 0;
-  padding: 0;
-  backdrop-filter: none;
-}
-
-.bp-form h2 {
-  display: none;
-}
-
-.bp-form label,
-.bp-form p,
-.bp-form div {
-  color: var(--bp-text);
-}
-
-.bp-form input:not([type='checkbox']),
-.bp-form select,
-.bp-form textarea {
+.bp-input {
+  display: block;
+  padding: 0.75rem 1rem;
   background: var(--bp-bg);
-  border: 1px solid var(--bp-muted);
+  border: 1px solid var(--bp-field, var(--bp-muted));
   border-radius: 0.25rem;
   color: var(--bp-text);
-  backdrop-filter: none;
 }
 
-.bp-form ::placeholder {
+.bp-input::placeholder {
   color: var(--bp-muted);
 }
 
-.bp-form option {
+.bp-input option {
   background: var(--bp-bg);
   color: var(--bp-text);
 }
 
-.bp-form button[type='submit'] {
-  background: var(--bp-accent);
-  border-radius: 0.25rem;
-  box-shadow: none;
-  color: var(--bp-on-accent, #0e0f0c);
-  transform: none;
+.bp-btn {
+  cursor: pointer;
+  text-align: center;
 }
 
-.bp-form button[type='submit']:hover {
-  background: var(--bp-accent-light);
+.bp-btn:has(> svg):not(.hidden) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.bp-btn > svg {
+  margin: 0;
+  flex-shrink: 0;
+}
+
+.bp-btn.hidden,
+.bp-card.hidden {
+  display: none;
+}
+
+.bp-btn:disabled {
+  background: var(--bp-surface-2);
+  color: var(--bp-muted);
+  cursor: not-allowed;
+}
+
+.bp-btn-danger {
+  background: #b3261e;
+  color: #ffffff;
+}
+
+.bp-btn-danger:hover {
+  background: #8c1d17;
+}
+
+/* A choice in a form, such as a material */
+.bp-choice {
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--bp-border);
+  border-radius: 0.25rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.bp-choice:hover {
+  border-color: var(--bp-muted);
+}
+
+.bp-choice[aria-pressed='true'] {
+  border-color: var(--bp-accent);
+  box-shadow: inset 0 0 0 1px var(--bp-accent);
+}
+
+/* Messages. The tint comes from the text color, so it works on any background */
+.bp-note {
+  border: 1px solid currentColor;
+  border-radius: 0.25rem;
+  color: var(--bp-text);
+}
+
+.bp-ok,
+.bp-note-ok {
+  color: var(--bp-ok, #1c6b3a);
+}
+
+.bp-warn,
+.bp-note-warn {
+  color: var(--bp-warn, #8a5a00);
+}
+
+.bp-bad,
+.bp-note-bad {
+  color: var(--bp-bad, #b3261e);
+}
+
+.bp-progress,
+.bp-steps {
+  counter-reset: step;
+}
+
+.bp-progress {
+  gap: 1.5rem;
+  color: var(--bp-muted);
+}
+
+.bp-progress:not(.hidden) {
+  display: flex;
+}
+
+.bp-progress li,
+.bp-steps li {
+  counter-increment: step;
+}
+
+.bp-progress li::before {
+  content: counter(step) '. ';
+}
+
+.bp-progress .is-current,
+.progress-step.active {
+  color: var(--bp-text);
+  font-weight: 600;
+}
+
+.bp-progress .is-done::before {
+  content: '\2713  ';
+}
+
+.progress-step {
+  color: var(--bp-muted);
+}
+
+.bp-fill {
+  background: var(--bp-accent);
+  transition: width 0.3s;
+}
+
+.bp-steps li {
+  position: relative;
+  max-width: 42rem;
+  padding-left: 2.5rem;
+}
+
+.bp-steps li + li {
+  margin-top: 1.5rem;
+}
+
+.bp-steps li::before {
+  content: counter(step) '.';
+  position: absolute;
+  left: 0;
+  font-weight: 600;
+}
+
+.bp-step-btn {
+  width: 2.25rem;
+  height: 2.25rem;
+  border: 1px solid var(--bp-border);
+  border-radius: 0.25rem;
+  cursor: pointer;
+}
+
+.bp-step-btn:hover {
+  border-color: var(--bp-text);
+}
+
+.bp-tab-current {
+  box-shadow: inset 0 -3px 0 var(--bp-accent);
+}
+
+.bp-spinner {
+  border-top-color: var(--bp-accent);
+}
+
+.shipping-option.selected {
+  border-color: var(--bp-accent);
+  box-shadow: inset 0 0 0 1px var(--bp-accent);
+}
+
+.bp-share {
+  background: none !important;
+  border-color: var(--bp-border) !important;
+  color: var(--bp-text) !important;
+}
+
+/* Photos taken on a backdrop fill their frame */
+.brand-logans3d .bp-tile .bp-photo img,
+.brand-logans3d .bp-thumb img,
+.brand-logans3d #cart-items .bp-photo img {
+  object-fit: cover;
+}
+
+button.bp-link {
+  cursor: pointer;
 }
 
 .bp-page :focus-visible {

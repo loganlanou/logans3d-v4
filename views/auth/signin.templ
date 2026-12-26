@@ -13,8 +13,9 @@ templ SignIn(publishableKey string, redirectURL string) {
 			<!-- Clerk JS SDK Script with publishable key -->
 			<script data-clerk-publishable-key={ publishableKey } src="https://cdn.jsdelivr.net/npm/@clerk/clerk-js@5/dist/clerk.browser.js" crossorigin="anonymous"></script>
 		</head>
-		<body class="bg-gray-900">
-			<div class="min-h-screen flex items-center justify-center">
+		<body class={ brand.Current().BodyClass() }>
+			<div class="bp-page min-h-screen flex flex-col items-center justify-center gap-6 px-4 py-10">
+				<a href="/" class="bp-link">Back to { brand.Current().Name }</a>
 				<!-- Target container for Clerk SignIn component -->
 				<div id="sign-in" data-redirect-url={ redirectURL }></div>
 			</div>
