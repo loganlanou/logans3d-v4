@@ -134,7 +134,7 @@ templ SocialMediaDashboard(c echo.Context, products []types.ProductWithStatus) {
 				</div>
 			</div>
 			<!-- Loading Indicator -->
-			<div id="loading" class="htmx-indicator fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+			<div id="loading" class="htmx-indicator fixed inset-0 bg-black/50 flex items-center justify-center z-50">
 				<div class="bg-white p-6 rounded-lg shadow-xl">
 					<div class="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto"></div>
 					<p class="mt-4 text-gray-700">Generating posts...</p>
@@ -197,7 +197,7 @@ templ SocialMediaProductView(c echo.Context, product db.Product, categoryName st
 				}
 			</div>
 			<!-- Loading Indicator -->
-			<div id="loading" class="htmx-indicator fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+			<div id="loading" class="htmx-indicator fixed inset-0 bg-black/50 flex items-center justify-center z-50">
 				<div class="bg-white p-6 rounded-lg shadow-xl">
 					<div class="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto"></div>
 					<p class="mt-4 text-gray-700">Regenerating posts...</p>
