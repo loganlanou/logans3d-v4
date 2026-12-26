@@ -223,6 +223,7 @@ var profiles = map[string]Brand{
 		Endorsement:    "A Logan's 3D Creations company",
 		EndorsementURL: "https://www.logans3dcreations.com",
 		ThemeClass:     "brand-fireworks",
+		FontsURL:       "https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&display=swap",
 		Notice:         "Launching in 2027. Questions or bulk orders? Contact us.",
 		Nav: []Link{
 			{"Shop", "/shop"},

@@ -5,82 +5,82 @@ package fireworks
 import (
 	"fmt"
 	"github.com/labstack/echo/v4"
+	"github.com/loganlanou/logans3d-v4/internal/utils"
 	"github.com/loganlanou/logans3d-v4/views/contact"
 	"github.com/loganlanou/logans3d-v4/views/home"
 	"github.com/loganlanou/logans3d-v4/views/layout"
 	"github.com/loganlanou/logans3d-v4/views/policy"
+	"github.com/loganlanou/logans3d-v4/views/shop"
 )
 
-type promise struct {
+type fact struct {
 	Name string
 	Text string
 }
 
-var promises = []promise{
-	{"Accessories only", "We make the gear that goes with your fireworks. We don't sell fireworks or anything explosive."},
-	{"Made in Wisconsin", "Designed, printed and checked in our own shop."},
-	{"One or thousands", "Order a single piece, or ask for a quote on a production run for your store or crew."},
+// facts is a function because the print time depends on the brand in use.
+func facts() []fact {
+	return []fact{
+		{"Accessories only", "We don't sell fireworks, or anything that contains them."},
+		{"Made in Cadott, Wisconsin", "We design, print and check every piece in our own shop."},
+		{"Printed when you order", "Made-to-order pieces ship in " + utils.ShippingTimeOutOfStockShort() + "."},
+		{"One or thousands", "Buy a single piece, or ask for a quote on a run for your store or crew."},
+	}
+}
+
+templ factList() {
+	<dl class="bp-specs bp-specs-wide">
+		for _, f := range facts() {
+			<div><dt>{ f.Name }</dt><dd>{ f.Text }</dd></div>
+		}
+	</dl>
 }
 
 // Home is the fireworks brand's homepage.
 templ Home(c echo.Context, meta layout.PageMeta, products []home.ProductWithImage) {
 	@layout.Base(c, meta) {
 		<div class="bp-page">
-			<section class="bp-hero">
-				<div class="mx-auto max-w-6xl px-6 py-24 lg:py-32">
-					<p class="bp-eyebrow">Launching in 2027</p>
-					<h1 class="mt-4 max-w-3xl text-4xl sm:text-5xl lg:text-6xl font-extrabold leading-tight">
-						3D-printed gear for fireworks fans.
-					</h1>
-					<p class="mt-6 max-w-2xl text-lg bp-muted">
-						Accessories for backyard shows, stores and crews, designed and printed in Wisconsin.
-					</p>
-					<div class="mt-10 flex flex-wrap gap-4">
-						<a href="/shop" class="bp-btn bp-btn-primary">Browse accessories</a>
-						<a href="/contact?subject=wholesale" class="bp-btn bp-btn-outline">Ask about bulk orders</a>
-					</div>
-				</div>
-			</section>
-			<section class="border-y bp-border-color">
-				<div class="mx-auto max-w-6xl px-6 py-12 grid gap-8 md:grid-cols-3">
-					for _, p := range promises {
-						<div>
-							<h2 class="text-lg font-bold bp-accent">{ p.Name }</h2>
-							<p class="mt-2 bp-muted">{ p.Text }</p>
+			<section class="bp-ground">
+				<div class="bp-wrap grid items-center gap-8 py-10 lg:grid-cols-12 lg:gap-10 lg:py-16">
+					<div class="lg:col-span-5">
+						<h1 class="bp-display">Fireworks gear, made in Wisconsin</h1>
+						<p class="mt-5 max-w-md text-lg">
+							Fuse trays and other accessories for mortar racks, designed and 3D printed in our Cadott shop.
+						</p>
+						<div class="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4">
+							<a href="/shop" class="bp-btn bp-btn-primary">Shop all products</a>
+							<a href="/contact?subject=wholesale" class="bp-link">Bulk orders</a>
 						</div>
+					</div>
+					if len(products) > 0 && products[0].ImageURL != "" {
+						<a href={ templ.URL("/shop/product/" + products[0].Product.Slug) } class="group block lg:col-span-7">
+							<div class="bp-photo aspect-[16/10]">
+								<img src={ products[0].ImageURL } alt={ products[0].Product.Name }/>
+							</div>
+							<p class="mt-2 text-sm group-hover:underline underline-offset-4">{ products[0].Product.Name }, { fmt.Sprintf("$%.2f", float64(products[0].Product.PriceCents)/100) }</p>
+						</a>
 					}
 				</div>
 			</section>
 			if len(products) > 0 {
-				<section class="mx-auto max-w-6xl px-6 py-20">
-					<div class="flex items-end justify-between gap-4">
-						<h2 class="text-3xl font-extrabold">Featured</h2>
+				<section class="bp-wrap py-16 lg:py-20">
+					<div class="flex items-baseline justify-between gap-4">
+						<h2 class="bp-heading">Products</h2>
 						<a href="/shop" class="bp-link">See all</a>
 					</div>
-					<div class="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+					<div class="mt-8 grid gap-x-8 gap-y-14 sm:grid-cols-2 lg:grid-cols-3">
 						for _, p := range products {
-							<a href={ templ.URL("/shop/product/" + p.Product.Slug) } class="bp-card group block overflow-hidden">
-								<div class="aspect-square bp-surface-2 overflow-hidden">
-									if p.ImageURL != "" {
-										<img src={ p.ImageURL } alt={ p.Product.Name } class="h-full w-full object-cover" loading="lazy"/>
-									}
-								</div>
-								<div class="p-4">
-									<h3 class="font-semibold">{ p.Product.Name }</h3>
-									<p class="mt-1 bp-accent font-semibold">${ fmt.Sprintf("%.2f", float64(p.Product.PriceCents)/100) }</p>
-								</div>
-							</a>
+							@shop.BrandTile(p.Product, p.ImageURL)
 						}
 					</div>
 				</section>
 			}
-			<section class="bp-cta">
-				<div class="mx-auto max-w-6xl px-6 py-16 flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
-					<div>
-						<h2 class="text-2xl font-extrabold">Have an idea for your next show?</h2>
-						<p class="mt-2 bp-muted">Tell us what you need and how many. Stores and crews welcome.</p>
+			<section class="border-t bp-border-color">
+				<div class="bp-wrap grid gap-6 py-16 lg:grid-cols-12 lg:gap-8 lg:py-20">
+					<h2 class="bp-heading lg:col-span-4">How we work</h2>
+					<div class="lg:col-span-8">
+						@factList()
 					</div>
-					<a href="/contact" class="bp-btn bp-btn-primary">Contact us</a>
 				</div>
 			</section>
 		</div>
@@ -91,23 +91,16 @@ templ Home(c echo.Context, meta layout.PageMeta, products []home.ProductWithImag
 templ About(c echo.Context, meta layout.PageMeta) {
 	@layout.Base(c, meta) {
 		<div class="bp-page">
-			<section class="bp-hero">
-				<div class="mx-auto max-w-4xl px-6 py-20">
-					<p class="bp-eyebrow">About us</p>
-					<h1 class="mt-4 text-4xl sm:text-5xl font-extrabold">Fireworks gear from a Wisconsin print shop</h1>
-					<p class="mt-6 text-lg bp-muted">
-						We're the fireworks accessories line from Logan's 3D Creations, a 3D printing shop in Cadott, Wisconsin. We design, print and check every piece in our own shop.
-					</p>
+			<div class="bp-wrap pt-10 pb-24 lg:pt-14">
+				<h1 class="bp-title max-w-2xl">Fireworks gear from a Wisconsin print shop</h1>
+				<p class="mt-5 max-w-2xl text-lg leading-relaxed">
+					We're the fireworks accessories line from Logan's 3D Creations, a 3D printing shop in Cadott, Wisconsin.
+				</p>
+				<div class="mt-12 max-w-4xl">
+					@factList()
 				</div>
-			</section>
-			<section class="mx-auto max-w-4xl px-6 py-16 grid gap-6 md:grid-cols-3">
-				for _, p := range promises {
-					<div class="bp-card p-6">
-						<h2 class="text-lg font-bold bp-accent">{ p.Name }</h2>
-						<p class="mt-2 bp-muted">{ p.Text }</p>
-					</div>
-				}
-			</section>
+				<p class="mt-10"><a href="/contact" class="bp-link">Contact us</a></p>
+			</div>
 		</div>
 	}
 }
@@ -125,15 +118,15 @@ func contactSubjects(c echo.Context) []contact.Subject {
 templ Contact(c echo.Context, meta layout.PageMeta) {
 	@layout.Base(c, meta) {
 		<div class="bp-page">
-			<section class="bp-hero">
-				<div class="mx-auto max-w-3xl px-6 py-16">
-					<p class="bp-eyebrow">Get in touch</p>
-					<h1 class="mt-4 text-4xl sm:text-5xl font-extrabold">Contact us</h1>
+			<div class="bp-wrap grid gap-10 pt-10 pb-24 lg:grid-cols-12 lg:pt-14">
+				<div class="lg:col-span-4">
+					<h1 class="bp-title">Contact us</h1>
+					<p class="mt-4 bp-muted">Ask about a product, an order or a bulk run for your store or crew.</p>
 				</div>
-			</section>
-			<section class="mx-auto max-w-3xl px-6 py-12">
-				@contact.Form(contactSubjects(c), "What do you need, how many, and when is your show?")
-			</section>
+				<div class="bp-form lg:col-span-7 lg:col-start-6">
+					@contact.Form(contactSubjects(c), "What do you need, how many, and when is your show?")
+				</div>
+			</div>
 		</div>
 	}
 }

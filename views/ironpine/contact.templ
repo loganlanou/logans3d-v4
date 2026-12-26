@@ -20,31 +20,28 @@ func contactSubjects(c echo.Context) []contact.Subject {
 templ Contact(c echo.Context, meta layout.PageMeta) {
 	@layout.Base(c, meta) {
 		<div class="bp-page">
-			<section class="bp-hero">
-				<div class="mx-auto max-w-5xl px-6 py-16">
-					<p class="bp-eyebrow">Get in touch</p>
-					<h1 class="mt-4 text-4xl sm:text-5xl font-bold uppercase">Contact us</h1>
+			<div class="bp-wrap grid gap-10 pt-10 pb-24 lg:grid-cols-12 lg:pt-14">
+				<div class="lg:col-span-4">
+					<h1 class="bp-title">Contact us</h1>
+					<div class="mt-6 space-y-6 leading-relaxed">
+						<div>
+							<h2 class="font-semibold">Bulk and dealer orders</h2>
+							<p class="mt-1 bp-muted">Tell us the product, the quantity and when you need it, and we'll send you a quote.</p>
+						</div>
+						<div>
+							<h2 class="font-semibold">What we don't make</h2>
+							<p class="mt-1 bp-muted">Firearms, frames, receivers, or any part that legally requires an FFL. Please don't send files for them.</p>
+						</div>
+						<div>
+							<h2 class="font-semibold">Where we ship</h2>
+							<p class="mt-1 bp-muted">Within the United States only.</p>
+						</div>
+					</div>
 				</div>
-			</section>
-			<section class="mx-auto max-w-5xl px-6 py-12 grid gap-10 lg:grid-cols-3">
-				<div class="lg:col-span-2">
+				<div class="bp-form lg:col-span-7 lg:col-start-6">
 					@contact.Form(contactSubjects(c), "Which product or firearm model is it for? For bulk orders, tell us how many you need and where they're shipping.")
 				</div>
-				<div class="space-y-6">
-					<div class="bp-card p-6">
-						<h2 class="text-lg font-semibold uppercase bp-accent">Bulk and dealer orders</h2>
-						<p class="mt-2 bp-muted">Tell us the product, the quantity and when you need it, and we'll send you a quote.</p>
-					</div>
-					<div class="bp-card p-6">
-						<h2 class="text-lg font-semibold uppercase bp-accent">What we don't make</h2>
-						<p class="mt-2 bp-muted">Firearms, frames, receivers, or any part that legally requires an FFL. Please don't send files for them.</p>
-					</div>
-					<div class="bp-card p-6">
-						<h2 class="text-lg font-semibold uppercase bp-accent">Where we ship</h2>
-						<p class="mt-2 bp-muted">Within the United States only.</p>
-					</div>
-				</div>
-			</section>
+			</div>
 		</div>
 	}
 }

@@ -663,6 +663,9 @@ func (s *Service) handleShop(c echo.Context) error {
 		meta.Keywords = b.Keywords
 	}
 
+	if !brand.Current().IsHub() {
+		return Render(c, shop.BrandIndex(c, meta, productsWithImages, categories, nil))
+	}
 	return Render(c, shop.Index(c, meta, productsWithImages, categories, nil))
 }
 
@@ -864,6 +867,9 @@ func (s *Service) handleProduct(c echo.Context) error {
 		}
 	}
 
+	if !brand.Current().IsHub() {
+		return Render(c, shop.BrandProduct(c, meta, product, category, images, relatedProducts, variantData))
+	}
 	return Render(c, shop.Product(c, meta, product, category, images, relatedProducts, variantData))
 }
 
@@ -960,6 +966,9 @@ func (s *Service) handleCategory(c echo.Context) error {
 	meta.Keywords = []string{"3D printed " + category.Name, category.Name + " collectibles", "buy 3D prints", "custom 3D printing"}
 	meta.OGType = "website"
 
+	if !brand.Current().IsHub() {
+		return Render(c, shop.BrandIndex(c, meta, productsWithImages, categories, &category))
+	}
 	return Render(c, shop.Index(c, meta, productsWithImages, categories, &category))
 }
 
