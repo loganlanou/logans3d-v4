@@ -7,24 +7,26 @@ import (
 	"github.com/loganlanou/logans3d-v4/views/layout"
 )
 
-var faqSections = []faq.Section{
-	{Title: "Products", Questions: []faq.Question{
-		{Q: "Do I need an FFL to buy from you?", A: "No. We don't make or sell firearms, frames, receivers, or any part that legally requires an FFL."},
-		{Q: "Are your accessories legal where I live?", A: "Check your federal, state and local laws before you order. Some accessories are restricted in some places or on some firearms, and following the law is your responsibility.", LinkText: "Terms of service", LinkURL: "/terms"},
-		{Q: "What are the parts made of?", A: "Engineering plastics matched to the job: carbon fiber nylon, ASA, PETG and flexible TPU.", LinkText: "More about our materials", LinkURL: "/about"},
-		{Q: "Can plastic parts handle heat?", A: "They can soften or fail near high heat. Keep them away from barrels, gas blocks and suppressors."},
-	}},
-	{Title: "Orders and shipping", Questions: []faq.Question{
-		{Q: "Can I order online?", A: "Not yet. Online ordering opens soon. Until then, contact us with questions or bulk orders.", LinkText: "Contact us", LinkURL: "/contact"},
-		{Q: "Do you ship outside the United States?", A: "No. We ship to addresses within the United States only."},
-		{Q: "How soon will my order ship?", A: "In-stock items ship in " + utils.ShippingTimeInStockShort + ". Items we print for your order ship in " + utils.ShippingTimeOutOfStockShort() + "."},
-		{Q: "Do you take bulk or dealer orders?", A: "Yes. Tell us which parts you need and how many.", LinkText: "Contact us", LinkURL: "/contact"},
-		{Q: "Can I return something?", A: "In-stock items can be returned within 14 days of delivery. Items made to order or customized for you can be returned only if they are defective or we made a mistake. Contact us before sending anything back.", LinkText: "Shipping and returns policy", LinkURL: "/shipping"},
-		{Q: "What if my order arrives damaged or defective?", A: "Report shipping damage within 48 hours of delivery, with photos. If an item is defective or we sent the wrong one, we'll repair, reprint or refund it.", LinkText: "Contact us", LinkURL: "/contact"},
-	}},
+func faqSections() []faq.Section {
+	return []faq.Section{
+		{Title: "Products", Questions: []faq.Question{
+			{Q: "Do I need an FFL to buy from you?", A: "No. We don't make or sell firearms, frames, receivers, or any part that legally requires an FFL."},
+			{Q: "Are your accessories legal where I live?", A: "Check your federal, state and local laws before you order. Some accessories are restricted in some places or on some firearms, and following the law is your responsibility.", LinkText: "Terms of service", LinkURL: "/terms"},
+			{Q: "What are the parts made of?", A: "Engineering plastics matched to the job: carbon fiber nylon, ASA, PETG and flexible TPU.", LinkText: "More about our materials", LinkURL: "/about"},
+			{Q: "Can plastic parts handle heat?", A: "They can soften or fail near high heat. Keep them away from barrels, gas blocks and suppressors."},
+		}},
+		{Title: "Orders and shipping", Questions: []faq.Question{
+			{Q: "Can I order online?", A: "Not yet. Online ordering opens soon. Until then, contact us with questions or bulk orders.", LinkText: "Contact us", LinkURL: "/contact"},
+			{Q: "Do you ship outside the United States?", A: "No. We ship to addresses within the United States only."},
+			{Q: "How soon will my order ship?", A: "In-stock items ship in " + utils.ShippingTimeInStockShort + ". Items we print for your order ship in " + utils.ShippingTimeOutOfStockShort() + "."},
+			{Q: "Do you take bulk or dealer orders?", A: "Yes. Tell us which parts you need and how many.", LinkText: "Contact us", LinkURL: "/contact"},
+			{Q: "Can I return something?", A: "In-stock items can be returned within 14 days of delivery. Items made to order or customized for you can be returned only if they are defective or we made a mistake. Contact us before sending anything back.", LinkText: "Shipping and returns policy", LinkURL: "/shipping"},
+			{Q: "What if my order arrives damaged or defective?", A: "Report shipping damage within 48 hours of delivery, with photos. If an item is defective or we sent the wrong one, we'll repair, reprint or refund it.", LinkText: "Contact us", LinkURL: "/contact"},
+		}},
+	}
 }
 
 // FAQ is the Iron Pine Precision FAQ page.
 templ FAQ(c echo.Context, meta layout.PageMeta) {
-	@faq.BrandPage(c, meta, faqSections)
+	@faq.BrandPage(c, meta, faqSections())
 }

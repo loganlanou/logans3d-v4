@@ -4,6 +4,7 @@ import (
 	"context"
 	"database/sql"
 	"net/http"
+	"strings"
 	"testing"
 
 	"github.com/loganlanou/logans3d-v4/internal/brand"
@@ -45,6 +46,12 @@ func TestNoStockWordingPerBrand(t *testing.T) {
 			product := seoGet(e, http.MethodGet, "/shop/product/test-tray")
 			require.Equal(t, http.StatusOK, product.Code)
 			assert.Contains(t, product.Body.String(), tc.days)
+
+			for _, path := range []string{"/faq", "/shipping"} {
+				page := seoGet(e, http.MethodGet, path)
+				require.Equal(t, http.StatusOK, page.Code)
+				assert.Contains(t, page.Body.String(), strings.TrimPrefix(tc.days, "Ships in "), path)
+			}
 		})
 	}
 }
