@@ -199,7 +199,7 @@ templ BrandProduct(c echo.Context, meta layout.PageMeta, product db.Product, cat
 							} else {
 								@askAboutItem()
 							}
-							@brandProductDetails(product)
+							@brandProductDetails(product, true)
 						</div>
 					</div>
 				} else {
@@ -269,7 +269,7 @@ templ BrandProduct(c echo.Context, meta layout.PageMeta, product db.Product, cat
 							} else {
 								@askAboutItem()
 							}
-							@brandProductDetails(product)
+							@brandProductDetails(product, false)
 						</div>
 					</div>
 				}
@@ -307,14 +307,17 @@ templ askAboutItem() {
 	<p class="mt-3 text-sm bp-muted">Online ordering isn't open yet. Send us a message and we'll help you.</p>
 }
 
-templ brandProductDetails(product db.Product) {
+// brandProductDetails lists what a customer needs to know about an item. With
+// variants it must sit inside the productVariants component, so the SKU follows
+// the chosen color and size.
+templ brandProductDetails(product db.Product, variants bool) {
 	if product.Description.Valid && product.Description.String != "" {
 		<div class="mt-10 border-t bp-border-color pt-6">
 			<h2 class="font-semibold">Details</h2>
 			<p class="mt-2 leading-relaxed whitespace-pre-line">{ product.Description.String }</p>
 		</div>
 	}
-	if product.DimensionsLengthMm.Valid || (product.Sku.Valid && product.Sku.String != "") {
+	if variants || product.DimensionsLengthMm.Valid || (product.Sku.Valid && product.Sku.String != "") {
 		<dl class="bp-specs mt-6">
 			if product.DimensionsLengthMm.Valid {
 				<div><dt>Length</dt><dd>{ inches(product.DimensionsLengthMm.Int64) }</dd></div>
@@ -325,7 +328,9 @@ templ brandProductDetails(product db.Product) {
 			if product.DimensionsHeightMm.Valid {
 				<div><dt>Height</dt><dd>{ inches(product.DimensionsHeightMm.Int64) }</dd></div>
 			}
-			if product.Sku.Valid && product.Sku.String != "" {
+			if variants {
+				<div><dt>SKU</dt><dd data-fallback={ product.Sku.String } x-text="(selectedSize && selectedSize.sku) || $el.dataset.fallback"></dd></div>
+			} else if product.Sku.Valid && product.Sku.String != "" {
 				<div><dt>SKU</dt><dd>{ product.Sku.String }</dd></div>
 			}
 		</dl>

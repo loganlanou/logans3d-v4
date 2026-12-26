@@ -1556,10 +1556,6 @@
     border-style: var(--tw-border-style);
     border-width: 4px;
   }
-  .border-y {
-    border-block-style: var(--tw-border-style);
-    border-block-width: 1px;
-  }
   .border-t {
     border-top-style: var(--tw-border-style);
     border-top-width: 1px;
@@ -3282,6 +3278,9 @@
   .pt-14 {
     padding-top: calc(var(--spacing) * 14);
   }
+  .pt-16 {
+    padding-top: calc(var(--spacing) * 16);
+  }
   .pt-24 {
     padding-top: calc(var(--spacing) * 24);
   }
@@ -3347,6 +3346,9 @@
   }
   .pl-4 {
     padding-left: calc(var(--spacing) * 4);
+  }
+  .pl-5 {
+    padding-left: calc(var(--spacing) * 5);
   }
   .pl-6 {
     padding-left: calc(var(--spacing) * 6);
@@ -7361,6 +7363,11 @@
       grid-column: span 5 / span 5;
     }
   }
+  .lg\:col-span-6 {
+    @media (width >= 64rem) {
+      grid-column: span 6 / span 6;
+    }
+  }
   .lg\:col-span-7 {
     @media (width >= 64rem) {
       grid-column: span 7 / span 7;
@@ -7414,11 +7421,6 @@
   .lg\:grid-cols-12 {
     @media (width >= 64rem) {
       grid-template-columns: repeat(12, minmax(0, 1fr));
-    }
-  }
-  .lg\:items-center {
-    @media (width >= 64rem) {
-      align-items: center;
     }
   }
   .lg\:gap-6 {
@@ -7499,11 +7501,6 @@
   .lg\:py-20 {
     @media (width >= 64rem) {
       padding-block: calc(var(--spacing) * 20);
-    }
-  }
-  .lg\:py-32 {
-    @media (width >= 64rem) {
-      padding-block: calc(var(--spacing) * 32);
     }
   }
   .lg\:pt-14 {
@@ -8889,6 +8886,23 @@
 .brand-ironpine .footer-title {
   color: var(--bp-accent);
   text-transform: uppercase;
+}
+.brand-ironpine .nav-primary a[href='/sign-up'] {
+  background: none;
+  font-family: var(--bp-font);
+  font-size: 0.875rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+.brand-ironpine .nav-primary a[href='/sign-up']:hover {
+  text-decoration: underline;
+}
+.brand-ironpine.custom-scrollbar::-webkit-scrollbar-thumb {
+  background-color: #4f4d45;
+}
+.brand-ironpine.custom-scrollbar::-webkit-scrollbar-track {
+  background-color: var(--bp-bg);
 }
 .brand-ironpine .brand-notice {
   background: var(--bp-accent2);

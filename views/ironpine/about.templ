@@ -21,36 +21,24 @@ var rules = []string{
 templ About(c echo.Context, meta layout.PageMeta) {
 	@layout.Base(c, meta) {
 		<div class="bp-page">
-			<section class="bp-hero">
-				<div class="mx-auto max-w-4xl px-6 py-20">
-					<p class="bp-eyebrow">About us</p>
-					<h1 class="mt-4 text-4xl sm:text-5xl font-bold uppercase">Built in a Wisconsin print shop</h1>
-					<p class="mt-6 text-lg bp-muted">
-						Iron Pine Precision is the firearm accessories line from Logan's 3D Creations, a 3D printing shop in Cadott, Wisconsin. We design, print and check every part in our own shop.
-					</p>
-				</div>
-			</section>
-			<section class="mx-auto max-w-4xl px-6 py-16">
-				<h2 class="text-3xl font-bold uppercase">Materials</h2>
-				<p class="mt-4 bp-muted">We print in engineering plastics, matched to what each part has to do.</p>
-				<div class="mt-8 grid gap-6 md:grid-cols-3">
-					for _, m := range materials {
-						<div class="bp-card p-6">
-							<h3 class="text-lg font-semibold uppercase">{ m.Name }</h3>
-							<p class="mt-2 bp-muted">{ m.Text }</p>
-						</div>
-					}
-				</div>
-			</section>
-			<section class="mx-auto max-w-4xl px-6 pb-20">
-				<h2 class="text-3xl font-bold uppercase">Our rules</h2>
-				<ul class="mt-6 space-y-4">
-					for _, r := range rules {
-						<li class="flex gap-3"><span class="bp-accent">&#9656;</span><span>{ r }</span></li>
-					}
-				</ul>
-				<div class="mt-12">
-					<a href="/contact" class="bp-btn bp-btn-primary">Contact us</a>
+			<div class="bp-wrap pt-10 pb-16 lg:pt-14">
+				<h1 class="bp-title max-w-2xl">Built in a Wisconsin print shop</h1>
+				<p class="mt-5 max-w-2xl text-lg leading-relaxed">
+					Iron Pine Precision is the firearm accessories line from Logan's 3D Creations, a 3D printing shop in Cadott, Wisconsin. We design, print and check every part in our own shop.
+				</p>
+			</div>
+			@row("Materials", materials)
+			<section class="border-t bp-border-color">
+				<div class="bp-wrap grid gap-6 pt-16 pb-24 lg:grid-cols-12 lg:gap-8">
+					<h2 class="bp-heading lg:col-span-4">Our rules</h2>
+					<div class="lg:col-span-8">
+						<ul class="max-w-2xl list-disc space-y-3 pl-5 leading-relaxed">
+							for _, r := range rules {
+								<li>{ r }</li>
+							}
+						</ul>
+						<p class="mt-8"><a href="/contact" class="bp-link">Contact us</a></p>
+					</div>
 				</div>
 			</section>
 		</div>

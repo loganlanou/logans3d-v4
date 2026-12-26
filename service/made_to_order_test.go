@@ -81,3 +81,35 @@ func TestVariantTileHidesStock(t *testing.T) {
 	assert.Contains(t, body, "Test Part")
 	assert.NotContains(t, body, "Out of stock")
 }
+
+// The SKU on the page follows the chosen color and size.
+func TestVariantProductShowsChosenSku(t *testing.T) {
+	brand.Set(brand.KeyIronPine)
+	t.Cleanup(func() { brand.Set(brand.KeyLogans3D) })
+	e, svc := setupTestEcho(t)
+	ctx := context.Background()
+	q := svc.storage.Queries
+	yes := sql.NullBool{Bool: true, Valid: true}
+	_, err := q.CreateCategory(ctx, db.CreateCategoryParams{ID: "parts", Name: "Parts", Slug: "parts"})
+	require.NoError(t, err)
+	_, err = q.CreateProduct(ctx, db.CreateProductParams{
+		ID: "part", Name: "Part", Slug: "part", PriceCents: 2000,
+		CategoryID:  sql.NullString{String: "parts", Valid: true},
+		Sku:         sql.NullString{String: "PARENT", Valid: true},
+		IsActive:    yes,
+		IsPremium:   sql.NullBool{Valid: true},
+		HasVariants: yes,
+	})
+	require.NoError(t, err)
+	_, err = q.CreateProductStyle(ctx, db.CreateProductStyleParams{ID: "style", ProductID: "part", Name: "Black", IsPrimary: yes})
+	require.NoError(t, err)
+	_, err = q.UpsertProductSizeConfig(ctx, db.UpsertProductSizeConfigParams{ID: "config", ProductID: "part", SizeID: "size_small", IsEnabled: yes})
+	require.NoError(t, err)
+	_, err = q.CreateProductSku(ctx, db.CreateProductSkuParams{ID: "sku", ProductID: "part", ProductStyleID: "style", SizeID: "size_small", Sku: "PART-BLACK", IsActive: yes})
+	require.NoError(t, err)
+
+	body := seoGet(e, http.MethodGet, "/shop/product/part").Body.String()
+	assert.Contains(t, body, "PART-BLACK")
+	assert.Contains(t, body, "selectedSize.sku")
+	assert.Contains(t, body, `data-fallback="PARENT"`)
+}
