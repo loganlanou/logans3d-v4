@@ -23,7 +23,7 @@ func ShippingSections() []Section {
 			Title: "Shipping times and cost",
 			Points: []string{
 				"In-stock items ship in " + utils.ShippingTimeInStockShort + ".",
-				"Items we print for your order ship in " + utils.ShippingTimeOutOfStockShort + ".",
+				"Items we print for your order ship in " + utils.ShippingTimeOutOfStockShort() + ".",
 				"Shipping cost depends on the size, weight and destination of your order.",
 			},
 		},

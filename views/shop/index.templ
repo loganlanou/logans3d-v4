@@ -147,6 +147,8 @@ templ ProductCard(product ProductWithImage) {
 				</div>
 				if product.Product.StockQuantity.Valid && product.Product.StockQuantity.Int64 > 0 {
 					<span class="text-green-400 text-sm font-medium px-3 py-1 bg-green-400/10 rounded-full border border-green-400/20">In Stock</span>
+				} else if brand.Current().MadeToOrder {
+					<span class="text-amber-400 text-sm font-medium px-3 py-1 bg-amber-400/10 rounded-full border border-amber-400/20">Made to Order</span>
 				} else {
 					<span class="text-red-400 text-sm font-medium px-3 py-1 bg-red-400/10 rounded-full border border-red-400/20">Out of Stock</span>
 				}
@@ -158,7 +160,7 @@ templ ProductCard(product ProductWithImage) {
 				>
 					View Details
 				</a>
-				if product.Product.StockQuantity.Valid && product.Product.StockQuantity.Int64 > 0 {
+				if brand.Current().MadeToOrder || (product.Product.StockQuantity.Valid && product.Product.StockQuantity.Int64 > 0) {
 					<!-- Add to Cart Button -->
 					<button
 						type="button"

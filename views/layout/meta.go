@@ -393,6 +393,9 @@ func (pm PageMeta) ProductSchemaData() map[string]interface{} {
 	availability := "https://schema.org/InStock"
 	if product.StockQuantity.Valid && product.StockQuantity.Int64 <= 0 {
 		availability = "https://schema.org/OutOfStock"
+		if brand.Current().MadeToOrder {
+			availability = "https://schema.org/MadeToOrder"
+		}
 	}
 
 	offers := map[string]interface{}{
