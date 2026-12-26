@@ -48,3 +48,11 @@ func TestHomeWithoutProducts(t *testing.T) {
 	assert.Equal(t, http.StatusOK, rec.Code)
 	assert.NotContains(t, rec.Body.String(), "Featured products")
 }
+
+func TestShippingPageHasNoFixedPrices(t *testing.T) {
+	e, _ := setupTestEcho(t)
+	rec := seoGet(e, http.MethodGet, "/shipping")
+	require.Equal(t, http.StatusOK, rec.Code)
+	assert.Contains(t, rec.Body.String(), "calculated at checkout")
+	assert.NotRegexp(t, `\$\d+\.\d{2} - \$`, rec.Body.String())
+}
